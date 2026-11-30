@@ -1,0 +1,329 @@
+:root {
+  --ink: #0d1b22;
+  --ink-soft: #24353f;
+  --muted: #5c6e78;
+  --paper: #f3f6f4;
+  --paper-2: #e7eee9;
+  --line: rgba(13, 27, 34, 0.12);
+  --accent: #1f6f5b;
+  --accent-soft: #d7ebe4;
+  --hero-top: #0b1a24;
+  --hero-mid: #143044;
+  --hero-glow: #2a6b58;
+  --brand: #f4f7f5;
+  --radius: 14px;
+  --shadow: 0 18px 40px rgba(8, 20, 28, 0.18);
+  --font-display: "Frank Ruhl Libre", "Times New Roman", serif;
+  --font-body: "Heebo", sans-serif;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 1.02rem;
+  line-height: 1.55;
+  background: linear-gradient(180deg, var(--hero-top) 0%, var(--hero-mid) 28%, #1a3a48 42%, #dfe9e4 58%, var(--paper) 100%);
+  background-attachment: fixed;
+}
+
+.atmosphere {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background:
+    radial-gradient(ellipse 90% 55% at 80% -10%, rgba(42, 107, 88, 0.35), transparent 55%),
+    radial-gradient(ellipse 70% 40% at 10% 15%, rgba(120, 170, 190, 0.18), transparent 50%),
+    repeating-linear-gradient(
+      -12deg,
+      transparent,
+      transparent 11px,
+      rgba(255, 255, 255, 0.015) 11px,
+      rgba(255, 255, 255, 0.015) 12px
+    );
+  animation: drift 18s ease-in-out infinite alternate;
+}
+
+@keyframes drift {
+  from { opacity: 0.85; transform: translateY(0); }
+  to { opacity: 1; transform: translateY(-8px); }
+}
+
+.hero,
+.sheet,
+.foot {
+  position: relative;
+  z-index: 1;
+}
+
+.hero {
+  padding: clamp(2.4rem, 8vw, 4.2rem) 1.25rem 1.6rem;
+  max-width: 42rem;
+  margin: 0 auto;
+  color: var(--brand);
+  animation: rise 0.7s ease-out both;
+}
+
+@keyframes rise {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.brand {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(3.4rem, 14vw, 5.2rem);
+  line-height: 0.95;
+  letter-spacing: -0.02em;
+  text-shadow: 0 8px 30px rgba(0, 0, 0, 0.28);
+}
+
+.headline {
+  margin: 0.85rem 0 0.35rem;
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: clamp(1.35rem, 4.5vw, 1.7rem);
+  line-height: 1.25;
+  color: rgba(244, 247, 245, 0.92);
+}
+
+.lede {
+  margin: 0;
+  max-width: 28rem;
+  color: rgba(214, 228, 222, 0.88);
+  font-size: 0.98rem;
+  font-weight: 400;
+}
+
+.sheet {
+  max-width: 42rem;
+  margin: 0 auto;
+  padding: 0 0.85rem 2.5rem;
+  animation: rise 0.85s ease-out 0.12s both;
+}
+
+.block {
+  background: rgba(243, 246, 244, 0.94);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  border-radius: calc(var(--radius) + 4px);
+  box-shadow: var(--shadow);
+  padding: 1.15rem 1rem 0.85rem;
+  margin-bottom: 1rem;
+}
+
+.block h2 {
+  margin: 0 0 0.85rem;
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.bullets {
+  margin: 0;
+  padding: 0 1.1rem 0.35rem 0;
+}
+
+.bullets li {
+  margin-bottom: 0.65rem;
+  color: var(--ink-soft);
+}
+
+.bullets li::marker {
+  color: var(--accent);
+}
+
+.item {
+  border-top: 1px solid var(--line);
+}
+
+.item > summary {
+  list-style: none;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: start;
+  gap: 0.65rem;
+  padding: 0.95rem 0.15rem;
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--ink);
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.item > summary::-webkit-details-marker {
+  display: none;
+}
+
+.item > summary::after {
+  content: "";
+  width: 0.55rem;
+  height: 0.55rem;
+  margin-top: 0.45rem;
+  border-left: 2px solid var(--muted);
+  border-bottom: 2px solid var(--muted);
+  transform: rotate(-45deg);
+  transition: transform 0.22s ease, border-color 0.22s ease;
+  justify-self: end;
+}
+
+.item[open] > summary::after {
+  transform: rotate(135deg);
+  margin-top: 0.55rem;
+  border-color: var(--accent);
+}
+
+.item > summary:hover,
+.item > summary:focus-visible {
+  color: var(--accent);
+  outline: none;
+}
+
+.rank,
+.when {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 2.1rem;
+  height: 1.7rem;
+  padding: 0 0.4rem;
+  border-radius: 8px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.when {
+  font-variant-numeric: tabular-nums;
+  font-family: var(--font-body);
+}
+
+.sum {
+  padding-top: 0.12rem;
+  line-height: 1.35;
+}
+
+.body {
+  padding: 0 0.15rem 1rem;
+  color: var(--ink-soft);
+  animation: openIn 0.28s ease;
+}
+
+@keyframes openIn {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.body p {
+  margin: 0 0 0.75rem;
+}
+
+.sources,
+.doc-note {
+  font-size: 0.9rem;
+  color: var(--muted);
+  line-height: 1.6;
+}
+
+.sources a,
+.doc-note a {
+  color: var(--accent);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.15em;
+}
+
+.sources a:hover,
+.doc-note a:hover {
+  color: var(--ink);
+}
+
+.bills {
+  margin: 0 0 0.85rem;
+  padding: 0 1rem 0 0;
+}
+
+.bills li {
+  margin-bottom: 0.55rem;
+}
+
+.bills.compact li {
+  font-size: 0.94rem;
+}
+
+.nested {
+  margin: 0.4rem 0 0.9rem;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: rgba(231, 238, 233, 0.55);
+  overflow: hidden;
+}
+
+.nested > summary {
+  list-style: none;
+  padding: 0.75rem 0.85rem;
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--ink-soft);
+}
+
+.nested > summary::-webkit-details-marker {
+  display: none;
+}
+
+.nested[open] > summary {
+  border-bottom: 1px solid var(--line);
+  color: var(--accent);
+}
+
+.nested .bills {
+  padding: 0.75rem 1rem 0.85rem 0.35rem;
+  margin: 0;
+}
+
+.empty-bg {
+  font-weight: 500;
+  color: var(--muted);
+}
+
+.foot {
+  max-width: 42rem;
+  margin: 0 auto;
+  padding: 0.25rem 1.25rem 2.4rem;
+  color: var(--muted);
+  font-size: 0.86rem;
+  text-align: center;
+}
+
+@media (min-width: 640px) {
+  .block {
+    padding: 1.35rem 1.35rem 1rem;
+  }
+
+  .item > summary {
+    padding-inline: 0.25rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
