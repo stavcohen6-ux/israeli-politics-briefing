@@ -1,0 +1,64 @@
+name: Daily briefing refresh
+
+# ~07:00 Asia/Jerusalem in winter (IST, UTC+2).
+# In summer (IDT, UTC+3) this fires at 08:00 local — GitHub cron is UTC-only.
+on:
+  schedule:
+    - cron: "0 5 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: daily-briefing
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          # Need a token that can push to main; default GITHUB_TOKEN works for same-repo.
+          fetch-depth: 0
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Setup Python (PDF extract)
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install pypdf
+        run: pip install --quiet pypdf
+
+      - name: Generate today's briefing JSON
+        env:
+          # Optional. If set, after writing data/YYYY-MM-DD.json the job asks
+          # Cursor Cloud Agents to polish Hebrew clustering on main.
+          # Create at https://cursor.com/dashboard → API Keys, then add as a
+          # repo Actions secret named CURSOR_API_KEY.
+          CURSOR_API_KEY: ${{ secrets.CURSOR_API_KEY }}
+          # Set repo secret SKIP_CURSOR_POLISH=1 to keep deterministic-only output
+          # even when CURSOR_API_KEY is present.
+          SKIP_CURSOR_POLISH: ${{ secrets.SKIP_CURSOR_POLISH }}
+        run: node scripts/run-daily.mjs
+
+      - name: Commit and push if changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/*.json
+          if git diff --staged --quiet; then
+            echo "No briefing changes to commit."
+            exit 0
+          fi
+          DATE=$(TZ=Asia/Jerusalem date +%F)
+          git commit -m "Daily briefing ${DATE} (Asia/Jerusalem)"
+          git push origin HEAD:main

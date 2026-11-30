@@ -1,0 +1,145 @@
+/** Minimal RSS/Atom item extractor (no npm deps). */
+
+function decodeEntities(s) {
+  return String(s || "")
+    .replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, "$1")
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/&amp;/g, "&")
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'")
+    .replace(/&apos;/g, "'")
+    .replace(/<[^>]+>/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function tag(block, name) {
+  const re = new RegExp(`<${name}[^>]*>([\\s\\S]*?)</${name}>`, "i");
+  const m = block.match(re);
+  return m ? decodeEntities(m[1]) : "";
+}
+
+function attr(block, name, attrName) {
+  const re = new RegExp(`<${name}[^>]*\\s${attrName}=["']([^"']+)["'][^>]*/?>`, "i");
+  const m = block.match(re);
+  return m ? m[1] : "";
+}
+
+function parseItems(xml) {
+  const items = [];
+  const chunks = xml.split(/<item[\s>]/i).slice(1);
+  for (const chunk of chunks) {
+    const block = chunk.split(/<\/item>/i)[0] || "";
+    const title = tag(block, "title");
+    const link =
+      tag(block, "link") ||
+      attr(block, "link", "href") ||
+      tag(block, "guid");
+    const description = tag(block, "description") || tag(block, "content:encoded");
+    const pubDate = tag(block, "pubDate") || tag(block, "dc:date") || tag(block, "published");
+    if (!title || !link) continue;
+    items.push({ title, url: link, description, publishedAt: pubDate || null });
+  }
+  // Atom fallback
+  if (!items.length) {
+    const entries = xml.split(/<entry[\s>]/i).slice(1);
+    for (const chunk of entries) {
+      const block = chunk.split(/<\/entry>/i)[0] || "";
+      const title = tag(block, "title");
+      const link = attr(block, "link", "href") || tag(block, "id");
+      const description = tag(block, "summary") || tag(block, "content");
+      const pubDate = tag(block, "updated") || tag(block, "published");
+      if (!title || !link) continue;
+      items.push({ title, url: link, description, publishedAt: pubDate || null });
+    }
+  }
+  return items;
+}
+
+export const FEEDS = [
+  { id: "ynet", label: "ynet", url: "https://www.ynet.co.il/Integration/StoryRss2.xml" },
+  { id: "walla", label: "walla", url: "https://rss.walla.co.il/feed/1?type=main" },
+  { id: "maariv", label: "מעריב", url: "https://www.maariv.co.il/Rss/RssFeedsPolitics" },
+  { id: "jpost", label: "JPost", url: "https://www.jpost.com/rss/rssfeedsfrontpage.aspx" },
+  {
+    id: "haaretz-gn",
+    label: "הארץ דרך Google News",
+    url: "https://news.google.com/rss/search?q=site:haaretz.co.il+when:1d&hl=he&gl=IL&ceid=IL:he",
+  },
+  {
+    id: "toi-gn",
+    label: "ToI דרך Google News",
+    url: "https://news.google.com/rss/search?q=site:timesofisrael.com+when:1d&hl=en&gl=IL&ceid=IL:en",
+  },
+  {
+    id: "globes-gn",
+    label: "גלובס דרך Google News",
+    url: "https://news.google.com/rss/search?q=site:globes.co.il+when:1d&hl=he&gl=IL&ceid=IL:he",
+  },
+  {
+    id: "kan-gn",
+    label: "כאן דרך Google News",
+    url: "https://news.google.com/rss/search?q=site:kan.org.il+when:1d&hl=he&gl=IL&ceid=IL:he",
+  },
+];
+
+async function fetchText(url) {
+  const res = await fetch(url, {
+    headers: {
+      "User-Agent": "israeli-politics-briefing-bot/1.0 (+github pages daily refresh)",
+      Accept: "application/rss+xml, application/xml, text/xml, */*",
+    },
+    redirect: "follow",
+  });
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  return res.text();
+}
+
+export async function fetchNewsWindow({ hours = 24, now = new Date() } = {}) {
+  const cutoff = now.getTime() - hours * 3600_000;
+  const results = [];
+  const errors = [];
+
+  await Promise.all(
+    FEEDS.map(async (feed) => {
+      try {
+        const xml = await fetchText(feed.url);
+        const items = parseItems(xml);
+        for (const item of items) {
+          let ts = null;
+          if (item.publishedAt) {
+            const t = Date.parse(item.publishedAt);
+            if (!Number.isNaN(t)) ts = t;
+          }
+          // Google News / some feeds omit usable dates — keep them if query is when:1d
+          if (ts != null && ts < cutoff && !feed.id.endsWith("-gn")) continue;
+          results.push({
+            sourceId: feed.id,
+            sourceLabel: feed.label,
+            title: item.title,
+            url: item.url,
+            description: item.description?.slice(0, 600) || "",
+            publishedAt: item.publishedAt,
+            publishedMs: ts,
+          });
+        }
+      } catch (err) {
+        errors.push({ feed: feed.id, error: String(err?.message || err) });
+      }
+    })
+  );
+
+  // Deduplicate by URL
+  const byUrl = new Map();
+  for (const item of results) {
+    if (!byUrl.has(item.url)) byUrl.set(item.url, item);
+  }
+
+  return {
+    fetchedAt: now.toISOString(),
+    hours,
+    items: [...byUrl.values()],
+    errors,
+  };
+}
