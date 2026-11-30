@@ -1,6 +1,6 @@
 # תדריך — Israeli politics briefing (web)
 
-Mobile-first Hebrew daily politics briefing. Static site for phone reading.
+Mobile-first Hebrew daily politics briefing. Bright static site with a 7-day date picker (today + 6 days back, Asia/Jerusalem).
 
 ## Preview locally
 
@@ -11,4 +11,4 @@ python3 -m http.server 8000 --bind 127.0.0.1
 
 ## Content
 
-Built from the Project daily briefing sample for 30.11.2026: collapsible news, plenary, and committees.
+Briefings live under `data/YYYY-MM-DD.json`. Missing dates show "אין תדריך לתאריך זה עדיין."
