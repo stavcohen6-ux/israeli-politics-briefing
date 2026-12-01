@@ -1,6 +1,7 @@
 /**
  * Soft external background notes for thin committees.
  * Uses only already-fetched allowlisted news (no new host crawls).
+ * Prefer topic/bill background — not blow-by-blow of a sitting already underway.
  * Shown in the UI only after the user taps "רקע חיצוני".
  */
 
@@ -101,6 +102,13 @@ export function needsExternalNote(committee) {
   return false;
 }
 
+/** Coverage of the sitting itself — demote; we want topic background instead. */
+const MEETING_REPORT_RE =
+  /עימות\s+חריף\s+בוועד|הוצא(?:ה)?\s+מהדיון|במהלך\s+הישיבה|בישיבת\s+הוועד|דיון\s+סוער\s+בוועד|חברי\s+הכנסת\s+התעמתו|הישיבה\s+התפרצה/u;
+
+const TOPIC_BACKGROUND_RE =
+  /מה\s+השינוי|למה\s+חשוב|רקע|הסבר|מהות|ההצעה\s+קובעת|נועד(?:ה)?\s+ל|פיצול\s+תפקיד|ביטול\s+החוק|קריאה\s+ראשונה|השפיטה|יועמ["״']?ש|תקציב|תוכנית/u;
+
 function synonymBoost(committeeKeys, hay) {
   let boost = 0;
   for (const group of SYNONYMS) {
@@ -113,7 +121,8 @@ function synonymBoost(committeeKeys, hay) {
 }
 
 function scoreMatch(committeeKeys, item) {
-  const hay = new Set(contentTokens(`${item.title || ""} ${item.description || item.body || ""}`));
+  const blob = `${item.title || ""} ${item.description || item.body || ""}`;
+  const hay = new Set(contentTokens(blob));
   if (!committeeKeys.length || !hay.size) return 0;
   let hits = 0;
   for (const t of committeeKeys) if (hay.has(t)) hits += 1;
@@ -121,7 +130,18 @@ function scoreMatch(committeeKeys, item) {
   const total = hits + syn;
   // Prefer precision: need 2+ subject overlaps (direct and/or synonym group).
   if (total < 2) return 0;
-  return total / Math.max(committeeKeys.length, 2) + total * 0.05;
+  let score = total / Math.max(committeeKeys.length, 2) + total * 0.05;
+  if (TOPIC_BACKGROUND_RE.test(blob)) score += 0.15;
+  if (MEETING_REPORT_RE.test(blob)) score -= 0.35;
+  return score;
+}
+
+function topicKeys(committee) {
+  // Discussion topic = title + agenda/summary substance (not meeting logistics).
+  const agenda = String(committee.summary || "")
+    .replace(/^אין חומרי רקע.*$/u, "")
+    .trim();
+  return [...new Set(contentTokens(`${committee.title || ""} ${agenda}`))];
 }
 
 /**
@@ -129,7 +149,7 @@ function scoreMatch(committeeKeys, item) {
  */
 export function buildExternalNote(committee, newsItems) {
   if (!needsExternalNote(committee)) return null;
-  const keys = [...new Set(contentTokens(committee.title || ""))];
+  const keys = topicKeys(committee);
   if (keys.length < 2) return null;
 
   let best = null;
