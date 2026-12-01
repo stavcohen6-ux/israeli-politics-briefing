@@ -1,10 +1,10 @@
 name: Daily briefing refresh
 
-# ~07:00 Asia/Jerusalem in winter (IST, UTC+2).
-# In summer (IDT, UTC+3) this fires at 08:00 local — GitHub cron is UTC-only.
+# ~07:03 Asia/Jerusalem in winter (IST, UTC+2); ~08:03 in summer (IDT, UTC+3).
+# Non-:00 minute reduces GitHub Actions schedule misses. Cron is UTC-only.
 on:
   schedule:
-    - cron: "0 5 * * *"
+    - cron: "3 5 * * *"
   workflow_dispatch:
 
 permissions:
