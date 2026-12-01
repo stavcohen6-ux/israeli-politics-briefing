@@ -4,6 +4,7 @@ import { weekdayHeFromYmd } from "./jerusalem.mjs";
 import { summarizeSnippets } from "./pdf-extract.mjs";
 import { mergeCommitteeText } from "./agenda-subject.mjs";
 import { clusterSameEventItems, mergeNearDuplicateStories } from "./story-merge.mjs";
+import { attachExternalNotes } from "./external-note.mjs";
 
 const POLITICAL_RE =
   /כנסת|ממשל|קואליצ|אופוזיצ|נתניהו|בנט|איזנקוט|גנץ|לפיד|סמוטריץ|בן גביר|חוק[־\- ]?יסוד|בג["״]ץ|יועמ|פרקליט|תקציב|ועד[הת]|מליאה|גיוס|חרד|התנחל|עזה|חמאס|איראן|ביטחון|משטרה|בחירות|מפלג|שר |שרה |ראש הממשלה|ליכוד|יש עתיד|ש״ס|ש"ס|יהדות התורה|הציונות הדתית|טראמפ/iu;
@@ -59,9 +60,9 @@ function buildChanged({ stories, knesset, previous }) {
   return lines.slice(0, 4);
 }
 
-function buildCommittees(knesset, extracts) {
+function buildCommittees(knesset, extracts, newsItems) {
   const byId = new Map((extracts || []).map((e) => [e.committeeSessionId, e]));
-  return (knesset.committees || []).map((c) => {
+  const base = (knesset.committees || []).map((c) => {
     const extract = byId.get(c.committeeSessionId);
     const summaryFromPdf = extract ? summarizeSnippets(extract.snippets) : null;
     const { summary, agendaNote } = mergeCommitteeText({
@@ -79,6 +80,8 @@ function buildCommittees(knesset, extracts) {
       background: (c.background || []).slice(0, 3).map((b) => ({ label: b.label, url: b.url })),
     };
   });
+  // Soft path: optional רקע חיצוני from already-fetched allowlisted news (reveal via UI button).
+  return attachExternalNotes(base, newsItems);
 }
 
 function stripInternal(plenary) {
@@ -111,8 +114,9 @@ export async function maybeLaunchCursorPolish({ ymd, repoUrl = "https://github.c
     `- Merge near-duplicate same-event stories into one item with combined source links (e.g. multiple outlets on the same Eizenkot–Trump call). Do not invent new events.`,
     `- Keep Knesset plenary (~8–12 priority bills with one-line gists; rest in otherBills) and public committees.`,
     `- Committees with uploads: 2–3 Hebrew sentences from allowlisted PDF text. If there is no usable upload, summarize the official agenda item (keep "ביטול החוק" when that is the bill). Use "אין חומרי רקע" only when neither exists.`,
+    `- Keep optional committees[].externalNote { text, sources[] } when present (allowlisted non-Knesset blurb for the UI button). Do not invent notes; preserve לא מכנסת labeling in the client.`,
     `- Name glosses for non-famous figures; no open-questions / source-limitations sections.`,
-    `- Preserve JSON schema used by app.js (date, weekdayHe, changed, stories[], plenary, committees[]).`,
+    `- Preserve JSON schema used by app.js (date, weekdayHe, changed, stories[], plenary, committees[], optional externalNote).`,
     `Commit and push to main so GitHub Pages redeploys. Do not open a PR.`,
   ].join("\n");
 
@@ -150,7 +154,7 @@ export function composeBriefing({ ymd, news, knesset, extracts, previousBriefing
   const clusters = clusterItems(news.items || []);
   const stories = mergeNearDuplicateStories(clusters.map(storyFromCluster));
   const changed = buildChanged({ stories, knesset, previous: previousBriefing });
-  const committees = buildCommittees(knesset, extracts);
+  const committees = buildCommittees(knesset, extracts, news.items || []);
   return {
     date: ymd,
     weekdayHe: weekdayHeFromYmd(ymd),

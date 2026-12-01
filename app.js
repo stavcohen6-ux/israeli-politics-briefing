@@ -831,6 +831,8 @@
       if (kept && agenda.summary && /ביטול החוק/u.test(agenda.summary) && !/ביטול/u.test(kept) && !/ביטול/u.test(title)) {
         summary = `${agenda.summary} ${kept}`.replace(/\s+/g, " ").trim();
       }
+      // Keep morning-prepared non-Knesset note across live schedule refresh.
+      const externalNote = previous?.externalNote?.text ? previous.externalNote : undefined;
       return {
         time: timeFromStart(session.StartDate),
         title,
@@ -838,6 +840,7 @@
         agendaUrl,
         ...(agenda.agendaNote ? { agendaNote: agenda.agendaNote } : {}),
         background,
+        ...(externalNote ? { externalNote } : {}),
       };
     });
 
@@ -990,6 +993,19 @@
       </details>`;
   }
 
+  function renderExternalNote(note) {
+    if (!note?.text || !note?.sources?.length) return "";
+    return `
+      <div class="external-wrap">
+        <button type="button" class="external-toggle" aria-expanded="false">רקע חיצוני</button>
+        <div class="external-panel" hidden>
+          <p class="external-label">רקע חיצוני · לא מכנסת</p>
+          <p class="external-text">${escapeHtml(note.text)}</p>
+          ${renderSources(note.sources)}
+        </div>
+      </div>`;
+  }
+
   function renderCommittees(committees) {
     return (committees || [])
       .map((c) => {
@@ -1009,6 +1025,7 @@
           <div class="body">
             <p class="${c.summary?.startsWith("אין חומרי רקע") ? "empty-bg" : ""}">${escapeHtml(c.summary || "")}</p>
             <p class="doc-note">${link("סדר יום", c.agendaUrl)}${note}${bg}</p>
+            ${renderExternalNote(c.externalNote)}
           </div>
         </details>`;
       })
@@ -1107,6 +1124,16 @@
         : selectedTopics.concat(topicId);
       saveSelectedTopics(next);
       rerenderFromCurrent(true);
+      return;
+    }
+    const externalToggle = event.target.closest(".external-toggle");
+    if (externalToggle) {
+      const panel = externalToggle.parentElement?.querySelector(".external-panel");
+      if (!panel) return;
+      const open = panel.hasAttribute("hidden");
+      if (open) panel.removeAttribute("hidden");
+      else panel.setAttribute("hidden", "");
+      externalToggle.setAttribute("aria-expanded", open ? "true" : "false");
       return;
     }
     const button = event.target.closest("#refresh-knesset");
