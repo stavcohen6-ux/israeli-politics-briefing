@@ -201,14 +201,21 @@
     return selectedTopics.some((id) => ids.includes(id));
   }
 
-  function prioritize(items, isMatch) {
-    if (!selectedTopics.length || !items?.length) return items || [];
-    const matched = [];
-    const rest = [];
-    for (const item of items) {
-      (isMatch(item) ? matched : rest).push(item);
-    }
-    return matched.concat(rest);
+  function selectedMatchLabels(text) {
+    if (!selectedTopics.length) return [];
+    const matched = new Set(matchingTopicIds(text));
+    return selectedTopics
+      .filter((id) => matched.has(id))
+      .map((id) => topicById(id)?.label)
+      .filter(Boolean);
+  }
+
+  function renderTopicTags(text) {
+    const labels = selectedMatchLabels(text);
+    if (!labels.length) return "";
+    return `<span class="topic-tags" aria-label="תחומים רלוונטיים">${labels
+      .map((label) => `<span class="topic-tag">${escapeHtml(label)}</span>`)
+      .join("")}</span>`;
   }
 
   function storyText(story) {
@@ -333,7 +340,7 @@
   function renderInterestTopics() {
     const count = selectedTopics.length;
     const hint = count
-      ? `${count} נבחרו · התאמות מודגשות למעלה`
+      ? `${count} נבחרו · התאמות מודגשות במקום`
       : "בחירה מרובה · לחיצה נוספת מבטלת";
     return `
       <details class="section topics" id="interest-topics">
@@ -352,18 +359,19 @@
 
   function renderStories(stories) {
     if (!stories?.length) return "";
-    const ordered = prioritize(stories, (story) => matchesSelection(storyText(story)));
+    const filtering = selectedTopics.length ? " filtering" : "";
     return `
-      <section class="section">
+      <section class="section${filtering}">
         <h2>סיפורים מרכזיים</h2>
-        ${ordered
+        ${stories
           .map((story, i) => {
-            const matched = matchesSelection(storyText(story));
+            const text = storyText(story);
+            const matched = matchesSelection(text);
             return `
           <details class="item${matched ? " topic-match" : ""}">
             <summary>
               <span class="rank">${i + 1}</span>
-              <span class="sum">${escapeHtml(story.title)}</span>
+              <span class="sum">${escapeHtml(story.title)}${renderTopicTags(text)}</span>
             </summary>
             <div class="body">
               <p>${escapeHtml(story.body)}</p>
@@ -761,21 +769,23 @@
 
   function renderPlenary(plenary) {
     if (!plenary) return "";
-    const priorityBills = prioritize(plenary.priorityBills || [], (bill) => matchesSelection(billText(bill)));
-    const otherBills = prioritize(plenary.otherBills || [], (line) => matchesSelection(billText(line)));
+    const priorityBills = plenary.priorityBills || [];
+    const otherBills = plenary.otherBills || [];
     const plenaryMatched =
       selectedTopics.length > 0 &&
       [...priorityBills, ...otherBills].some((bill) => matchesSelection(billText(bill)));
     const priority = priorityBills
       .map((b) => {
-        const matched = matchesSelection(billText(b));
-        return `<li class="${matched ? "topic-match" : ""}"><strong>${escapeHtml(b.name)}</strong> — ${escapeHtml(b.gist)}</li>`;
+        const text = billText(b);
+        const matched = matchesSelection(text);
+        return `<li class="${matched ? "topic-match" : ""}"><strong>${escapeHtml(b.name)}</strong> — ${escapeHtml(b.gist)}${renderTopicTags(text)}</li>`;
       })
       .join("");
     const other = otherBills
       .map((line) => {
-        const matched = matchesSelection(billText(line));
-        return `<li class="${matched ? "topic-match" : ""}">${escapeHtml(line)}</li>`;
+        const text = billText(line);
+        const matched = matchesSelection(text);
+        return `<li class="${matched ? "topic-match" : ""}">${escapeHtml(line)}${renderTopicTags(text)}</li>`;
       })
       .join("");
     return `
@@ -804,10 +814,10 @@
   }
 
   function renderCommittees(committees) {
-    const ordered = prioritize(committees || [], (c) => matchesSelection(committeeText(c)));
-    return ordered
+    return (committees || [])
       .map((c) => {
-        const matched = matchesSelection(committeeText(c));
+        const text = committeeText(c);
+        const matched = matchesSelection(text);
         const bg =
           c.background?.length > 0
             ? ` · רקע: ${c.background.map((b) => link(b.label, b.url)).join(" · ")}`
@@ -817,7 +827,7 @@
         <details class="item knesset${matched ? " topic-match" : ""}">
           <summary>
             <span class="when">${escapeHtml(c.time)}</span>
-            <span class="sum">${escapeHtml(c.title)}</span>
+            <span class="sum">${escapeHtml(c.title)}${renderTopicTags(text)}</span>
           </summary>
           <div class="body">
             <p class="${c.summary?.startsWith("אין חומרי רקע") ? "empty-bg" : ""}">${escapeHtml(c.summary || "")}</p>
@@ -834,19 +844,19 @@
   }
 
   function renderBriefing(data) {
+    const filtering = selectedTopics.length ? " filtering" : "";
     const cleaned = (data.changed || []).map((line) =>
       String(line).replace(/^(?:במרכז|גם)\s*:\s*/u, "")
     );
-    const orderedBullets = prioritize(cleaned, (line) => matchesSelection(line));
-    const changed = orderedBullets
+    const changed = cleaned
       .map((line) => {
         const matched = matchesSelection(line);
-        return `<li class="${matched ? "topic-match" : ""}">${escapeHtml(line)}</li>`;
+        return `<li class="${matched ? "topic-match" : ""}">${escapeHtml(line)}${renderTopicTags(line)}</li>`;
       })
       .join("");
     return `
       ${renderInterestTopics()}
-      <section class="section">
+      <section class="section${filtering}">
         <h2>עיקר</h2>
         <ul class="bullets">${changed}</ul>
       </section>
@@ -855,7 +865,7 @@
         <button type="button" id="refresh-knesset" class="refresh">רענון סדר היום</button>
         <p id="refresh-status" class="refresh-status" aria-live="polite"></p>
       </div>
-      <section class="section" id="knesset">
+      <section class="section${filtering}" id="knesset">
         <h2>הכנסת היום</h2>
         <div id="knesset-body">
           ${renderPlenary(data.plenary)}
