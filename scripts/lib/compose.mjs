@@ -23,12 +23,11 @@ function storyFromCluster(cluster) {
   const items = [...cluster.items].sort((a, b) => (b.publishedMs || 0) - (a.publishedMs || 0));
   const primary = items[0];
   const title = primary.title.replace(/\s*-\s*(ynet|וואלה|מעריב|JPost|Haaretz).*$/i, "").trim();
-  const bodies = [];
-  for (const it of items.slice(0, 4)) {
-    const bit = (it.description || it.title).trim();
-    if (bit && !bodies.includes(bit)) bodies.push(bit);
-  }
-  const body = bodies.join(" ").replace(/\s+/g, " ").trim().slice(0, 520);
+  // One short blurb from the lead item — sources carry the other outlets.
+  const body = String(primary.description || primary.title || "")
+    .replace(/\s+/g, " ")
+    .trim()
+    .slice(0, 280);
   const sources = [];
   const seen = new Set();
   for (const it of items) {
