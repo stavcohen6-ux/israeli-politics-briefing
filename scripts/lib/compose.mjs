@@ -2,6 +2,7 @@
 
 import { weekdayHeFromYmd } from "./jerusalem.mjs";
 import { summarizeSnippets } from "./pdf-extract.mjs";
+import { mergeCommitteeText } from "./agenda-subject.mjs";
 
 const POLITICAL_RE =
   /כנסת|ממשל|קואליצ|אופוזיצ|נתניהו|בנט|איזנקוט|גנץ|לפיד|סמוטריץ|בן גביר|חוק[־\- ]?יסוד|בג["״]ץ|יועמ|פרקליט|תקציב|ועד[הת]|מליאה|גיוס|חרד|התנחל|עזה|חמאס|איראן|ביטחון|משטרה|בחירות|מפלג|שר |שרה |ראש הממשלה|ליכוד|יש עתיד|ש״ס|ש"ס|יהדות התורה|הציונות הדתית/iu;
@@ -101,13 +102,12 @@ function buildCommittees(knesset, extracts) {
   return (knesset.committees || []).map((c) => {
     const extract = byId.get(c.committeeSessionId);
     const summaryFromPdf = extract ? summarizeSnippets(extract.snippets) : null;
-    const summary = summaryFromPdf || "אין חומרי רקע";
-    const cleanNote = String(c.note || "").replace(/\s+/g, " ").trim();
-    const note =
-      cleanNote.length <= 90
-        ? cleanNote
-        : cleanNote.slice(0, cleanNote.lastIndexOf(" ", 90) > 40 ? cleanNote.lastIndexOf(" ", 90) : 90);
-    const agendaNote = note || undefined;
+    const { summary, agendaNote } = mergeCommitteeText({
+      title: c.title,
+      items: c.items,
+      note: c.note,
+      pdfSummary: summaryFromPdf,
+    });
     return {
       time: c.time,
       title: c.title,
@@ -147,7 +147,7 @@ export async function maybeLaunchCursorPolish({ ymd, repoUrl = "https://github.c
     `Improve that file in place on branch main (workOnCurrentBranch):`,
     `- Hebrew facts-first; cluster/rank last-24h political news (~5–8 stories).`,
     `- Keep Knesset plenary (~8–12 priority bills with one-line gists; rest in otherBills) and public committees.`,
-    `- Committees with uploads: 2–3 Hebrew sentences from allowlisted PDF text; else only "אין חומרי רקע".`,
+    `- Committees with uploads: 2–3 Hebrew sentences from allowlisted PDF text. If there is no usable upload, summarize the official agenda item (keep "ביטול החוק" when that is the bill). Use "אין חומרי רקע" only when neither exists.`,
     `- Name glosses for non-famous figures; no open-questions / source-limitations sections.`,
     `- Preserve JSON schema used by app.js (date, weekdayHe, changed, stories[], plenary, committees[]).`,
     `Commit and push to main so GitHub Pages redeploys. Do not open a PR.`,

@@ -255,27 +255,92 @@
     return /תור מליאה/u.test(group) || /_tor_/i.test(path);
   }
 
-  function committeeSummary(session, background, previous) {
-    const prev = String(previous?.summary || "");
-    const docketHits = prev.match(/\d{4,}-\d{2}-\d{2}/g) || [];
-    const real =
-      prev &&
-      !prev.startsWith("אין חומרי רקע") &&
-      !prev.startsWith("תקציר:") &&
-      !prev.startsWith("חומרי רקע מצורפים") &&
-      !/@/.test(prev) &&
-      docketHits.length < 2;
-    if (real) return prev;
-    return "אין חומרי רקע";
+  function balanceParens(text) {
+    const open = (text.match(/\(/g) || []).length;
+    const close = (text.match(/\)/g) || []).length;
+    return open > close ? `${text}${")".repeat(open - close)}` : text;
   }
 
-  function agendaNoteFrom(note) {
-    const clean = String(note || "").replace(/\s+/g, " ").trim();
-    if (!clean) return undefined;
-    if (clean.length <= 90) return clean;
-    const cut = clean.slice(0, 90);
-    const last = cut.lastIndexOf(" ");
-    return last > 40 ? cut.slice(0, last) : cut;
+  function cleanItemName(name) {
+    const stripped = String(name || "")
+      .replace(/\s+/g, " ")
+      .replace(/,?\s*התשפ["״'][א-ת]\s*-?\s*\d{0,4}\s*$/u, "")
+      .replace(/[,\s]+$/u, "")
+      .trim();
+    return balanceParens(stripped);
+  }
+
+  function normAgenda(text) {
+    return String(text || "")
+      .replace(/[״"׳']/g, "")
+      .replace(/\s+/g, " ")
+      .replace(/תיקון\s*-\s*/g, "תיקון ")
+      .trim();
+  }
+
+  function coveredByTitle(title, name) {
+    const titled = normAgenda(title);
+    const item = normAgenda(name);
+    if (!item) return true;
+    if (/ביטול החוק/.test(item) && !/ביטול/.test(titled)) return false;
+    const core = item.split("(")[0].replace(/^הצעת\s+/u, "").trim();
+    if (core.length >= 10 && titled.includes(core)) return true;
+    return titled.includes(item.slice(0, Math.min(36, item.length)));
+  }
+
+  function agendaText(title, items, note) {
+    const names = [];
+    for (const item of items || []) {
+      const name = cleanItemName(item?.Name || item?.name || "");
+      if (!name || names.includes(name)) continue;
+      names.push(name);
+    }
+    const parts = String(note || "")
+      .replace(/\s+/g, " ")
+      .split(/(?<=\.)\s+/u)
+      .map((part) => part.replace(/^[-–—:\s]+/u, "").replace(/\.+$/u, "").trim())
+      .filter(Boolean);
+    const logistics = [];
+    const substance = [];
+    for (const part of parts) {
+      if (/תמשך|תימשך|עד שעה|משותפת עם/u.test(part)) logistics.push(part);
+      else substance.push(part);
+    }
+    const missing = names.filter((name) => !coveredByTitle(title, name));
+    const stage = substance.find((part) => /קריאה/u.test(part)) || "";
+    const rest = substance.filter((part) => part !== stage);
+    const lines = [];
+    const asSentence = (text) => {
+      const clean = String(text || "").replace(/\s+/g, " ").trim().replace(/\.+$/u, "");
+      return clean ? `${clean}.` : "";
+    };
+    if (missing.length) {
+      const last = missing[missing.length - 1];
+      const subject = missing.length === 1 ? last : `${missing.slice(0, -1).join(", ")} ו${last}`;
+      lines.push(asSentence(stage ? `${stage} של ${subject}` : subject));
+    } else if (stage && !/קריאה/u.test(title || "")) {
+      lines.push(asSentence(stage));
+    }
+    for (const part of rest) {
+      if (lines.length >= 2) break;
+      lines.push(asSentence(part));
+    }
+    const summary = lines.join(" ").replace(/\s+/g, " ").trim();
+    const noteText = logistics.join(". ");
+    let agendaNote;
+    if (noteText) {
+      agendaNote = noteText.length <= 140 ? noteText : noteText.slice(0, noteText.lastIndexOf(" ", 140) > 40 ? noteText.lastIndexOf(" ", 140) : 140);
+    }
+    return { summary: summary || null, agendaNote };
+  }
+
+  function isDocumentSummary(text) {
+    const prev = String(text || "");
+    if (!prev || prev.startsWith("אין חומרי רקע") || prev.startsWith("תקציר:") || prev.startsWith("חומרי רקע מצורפים")) return false;
+    if (/@/.test(prev)) return false;
+    if ((prev.match(/\d{4,}-\d{2}-\d{2}/g) || []).length >= 2) return false;
+    if (/^(הכנה לקריאה|הצעת |יתרות |החלטת |תמונת |סטאטוס |דיון )/u.test(prev)) return false;
+    return prev.length > 140;
   }
 
   async function fetchKnessetLive(ymd, previousCommittees) {
@@ -291,15 +356,19 @@
       if (id) prevById.set(id, committee);
     }
 
-    const [committeeRows, docRows] = await Promise.all([
+    const sessionIds = publicSessions.map((session) => session.CommitteeSessionID);
+    const [committeeRows, docRows, itemRows] = await Promise.all([
       odataByIds("KNS_Committee", "CommitteeID", publicSessions.map((session) => session.CommitteeID)),
-      odataByIds(
-        "KNS_DocumentCommitteeSession",
-        "CommitteeSessionID",
-        publicSessions.map((session) => session.CommitteeSessionID)
-      ),
+      odataByIds("KNS_DocumentCommitteeSession", "CommitteeSessionID", sessionIds),
+      odataByIds("KNS_CmtSessionItem", "CommitteeSessionID", sessionIds),
     ]);
     const committeesById = new Map(committeeRows.map((row) => [row.CommitteeID, row]));
+    const itemsBySession = new Map();
+    for (const item of itemRows) {
+      const list = itemsBySession.get(item.CommitteeSessionID) || [];
+      list.push(item);
+      itemsBySession.set(item.CommitteeSessionID, list);
+    }
     const docsBySession = new Map();
     const docsNewestFirst = [...docRows].sort((a, b) =>
       String(b.LastUpdatedDate || "").localeCompare(String(a.LastUpdatedDate || ""))
@@ -326,15 +395,21 @@
           url: httpsUrl(doc.FilePath),
         }));
       const previous = prevById.get(String(session.CommitteeSessionID));
+      const title = meta?.Name || `ועדה ${session.CommitteeID}`;
       const agendaUrl = httpsUrl(session.SessionUrl) ||
         `https://main.knesset.gov.il/Activity/committees/Pages/AllCommitteesAgenda.aspx?Tab=3&ItemID=${session.CommitteeSessionID}`;
-      const agendaNote = agendaNoteFrom(session.Note);
+      const agenda = agendaText(title, itemsBySession.get(session.CommitteeSessionID), session.Note);
+      const kept = isDocumentSummary(previous?.summary) ? previous.summary : null;
+      let summary = kept || agenda.summary || "אין חומרי רקע";
+      if (kept && agenda.summary && /ביטול החוק/u.test(agenda.summary) && !/ביטול/u.test(kept) && !/ביטול/u.test(title)) {
+        summary = `${agenda.summary} ${kept}`.replace(/\s+/g, " ").trim();
+      }
       return {
         time: timeFromStart(session.StartDate),
-        title: meta?.Name || `ועדה ${session.CommitteeID}`,
-        summary: committeeSummary(session, background, previous),
+        title,
+        summary,
         agendaUrl,
-        ...(agendaNote ? { agendaNote } : {}),
+        ...(agenda.agendaNote ? { agendaNote: agenda.agendaNote } : {}),
         background,
       };
     });

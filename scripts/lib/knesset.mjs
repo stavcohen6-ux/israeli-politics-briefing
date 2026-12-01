@@ -141,7 +141,29 @@ export async function fetchKnessetDay({ ymd } = {}) {
       agendaUrl: (session.SessionUrl || "").replace(/^http:/, "https:") ||
         `https://main.knesset.gov.il/Activity/committees/Pages/AllCommitteesAgenda.aspx?Tab=3&ItemID=${session.CommitteeSessionID}`,
       background,
+      items: [],
     });
+  }
+
+  const sessionIds = committees.map((c) => c.committeeSessionId).filter(Boolean);
+  const sessionItems = [];
+  for (let i = 0; i < sessionIds.length; i += 12) {
+    const chunk = sessionIds.slice(i, i + 12);
+    const filter = chunk.map((id) => `CommitteeSessionID eq ${Number(id)}`).join(" or ");
+    try {
+      sessionItems.push(...(await odataAll("KNS_CmtSessionItem", { $filter: filter })));
+    } catch {
+      // The agenda subject is optional; a failed item query still leaves the session list.
+    }
+  }
+  const itemsBySession = new Map();
+  for (const item of sessionItems) {
+    const list = itemsBySession.get(item.CommitteeSessionID) || [];
+    list.push({ name: item.Name || "" });
+    itemsBySession.set(item.CommitteeSessionID, list);
+  }
+  for (const committee of committees) {
+    committee.items = itemsBySession.get(committee.committeeSessionId) || [];
   }
 
   let plenary = null;
