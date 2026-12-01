@@ -1,6 +1,6 @@
 /** Deterministic Hebrew briefing composer → site JSON schema. */
 
-import { weekdayHeFromYmd } from "./jerusalem.mjs";
+import { weekdayHeFromYmd, previousJerusalemYmd } from "./jerusalem.mjs";
 import { summarizeSnippets } from "./pdf-extract.mjs";
 import { mergeCommitteeText } from "./agenda-subject.mjs";
 import { clusterSameEventItems, mergeNearDuplicateStories } from "./story-merge.mjs";
@@ -41,21 +41,17 @@ function storyFromCluster(cluster) {
   return { title: title.slice(0, 140), body: body || title, sources };
 }
 
-function buildChanged({ stories, knesset, previous }) {
+function buildChanged({ stories, previous }) {
+  // News-only bullets for the "אתמול" part — Knesset status lives under "היום".
   const lines = [];
   if (!previous) {
     lines.push("אין digest קודם להשוואה — תדריך לפי 24 השעות האחרונות.");
   }
-  if (stories[0]) lines.push(stories[0].title);
-  if (stories[1]) lines.push(stories[1].title);
-  if (knesset.plenary) {
-    lines.push(
-      `בכנסת: מליאה מ־${knesset.plenary.time || "—"} (${knesset.plenary.billCount || knesset.plenary.priorityBills?.length || 0} הצעות); ${knesset.committees.length} ועדות פתוחות.`
-    );
-  } else if (knesset.committees?.length) {
-    lines.push(`בכנסת: ${knesset.committees.length} ועדות פתוחות; אין מליאה מתוזמנת במאגר להיום.`);
-  } else {
-    lines.push("בכנסת: לא נמצאו ישיבות פתוחות במאגר להיום.");
+  for (const story of stories || []) {
+    if (!story?.title) continue;
+    if (lines.includes(story.title)) continue;
+    lines.push(story.title);
+    if (lines.length >= 4) break;
   }
   return lines.slice(0, 4);
 }
@@ -110,13 +106,15 @@ export async function maybeLaunchCursorPolish({ ymd, repoUrl = "https://github.c
     `Daily Israeli politics briefing polish for ${ymd} (Asia/Jerusalem).`,
     `Repo already has data/${ymd}.json from the deterministic GitHub Actions ingest.`,
     `Improve that file in place on branch main (workOnCurrentBranch):`,
-    `- Hebrew facts-first; cluster/rank last-24h political news (~5–8 stories).`,
+    `- Phone UI is two parts: אתמול (news: עיקר + סיפורים מרכזיים) and היום (Knesset: רענון / הכנסת היום / רקע חיצוני).`,
+    `- date = Knesset/"today" Asia/Jerusalem civil day; newsDate = prior civil day (news window label). Keep both.`,
+    `- Hebrew facts-first; cluster/rank last-24h political news (~5–8 stories) into changed[] + stories[] only — no בכנסת status lines in עיקר.`,
     `- Merge near-duplicate same-event stories into one item with combined source links (e.g. multiple outlets on the same Eizenkot–Trump call). Do not invent new events.`,
     `- Keep Knesset plenary (~8–12 priority bills with one-line gists; rest in otherBills) and public committees.`,
     `- Committees with uploads: 2–3 Hebrew sentences from allowlisted PDF text. If there is no usable upload, summarize the official agenda item (keep "ביטול החוק" when that is the bill). Use "אין חומרי רקע" only when neither exists.`,
     `- Keep optional committees[].externalNote { text, sources[] } when present (allowlisted non-Knesset blurb for the UI button). Notes must explain the discussion topic/bill background, not narrate a sitting that already started. Do not invent notes; preserve לא מכנסת labeling in the client.`,
     `- Name glosses for non-famous figures; no open-questions / source-limitations sections.`,
-    `- Preserve JSON schema used by app.js (date, weekdayHe, changed, stories[], plenary, committees[], optional externalNote).`,
+    `- Preserve JSON schema used by app.js (date, newsDate, weekdayHe, changed, stories[], plenary, committees[], optional externalNote).`,
     `Commit and push to main so GitHub Pages redeploys. Do not open a PR.`,
   ].join("\n");
 
@@ -153,11 +151,14 @@ export async function maybeLaunchCursorPolish({ ymd, repoUrl = "https://github.c
 export function composeBriefing({ ymd, news, knesset, extracts, previousBriefing }) {
   const clusters = clusterItems(news.items || []);
   const stories = mergeNearDuplicateStories(clusters.map(storyFromCluster));
-  const changed = buildChanged({ stories, knesset, previous: previousBriefing });
+  const changed = buildChanged({ stories, previous: previousBriefing });
   const committees = buildCommittees(knesset, extracts, news.items || []);
+  const newsDate = previousJerusalemYmd(ymd);
   return {
     date: ymd,
+    newsDate,
     weekdayHe: weekdayHeFromYmd(ymd),
+    newsWeekdayHe: weekdayHeFromYmd(newsDate),
     changed,
     stories,
     plenary: stripInternal(knesset.plenary),
@@ -168,6 +169,7 @@ export function composeBriefing({ ymd, news, knesset, extracts, previousBriefing
       newsItemCount: news.items?.length || 0,
       newsErrors: news.errors || [],
       mode: "deterministic",
+      parts: { news: "אתמול", knesset: "היום" },
     },
   };
 }

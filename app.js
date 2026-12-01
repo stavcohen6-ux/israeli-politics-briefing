@@ -261,6 +261,18 @@
     return `${weekday} · ${d}.${m}.${y}`;
   }
 
+  function previousYmd(ymd) {
+    const dt = parseYmd(ymd);
+    dt.setUTCDate(dt.getUTCDate() - 1);
+    return formatYmd(dt);
+  }
+
+  function newsDateFor(data) {
+    if (data?.newsDate && /^\d{4}-\d{2}-\d{2}$/.test(data.newsDate)) return data.newsDate;
+    if (data?.date) return previousYmd(data.date);
+    return previousYmd(jerusalemNow());
+  }
+
   function decodeText(value) {
     let text = String(value ?? "");
     const named = {
@@ -533,13 +545,22 @@
       </details>`;
   }
 
+  function renderPartHeader(title, ymd, titleId) {
+    const idAttr = titleId ? ` id="${escapeHtml(titleId)}"` : "";
+    return `
+      <header class="part-header">
+        <h2 class="part-title"${idAttr}>${escapeHtml(title)}</h2>
+        <p class="part-date">${escapeHtml(formatHe(ymd))}</p>
+      </header>`;
+  }
+
   function renderStories(stories) {
     // Merge same-event near-duplicates; keep first-seen order (no interest reordering).
     const merged = mergeNearDuplicateStories(stories);
     if (!merged?.length) return "";
     return `
       <section class="section">
-        <h2>סיפורים מרכזיים</h2>
+        <h3>סיפורים מרכזיים</h3>
         ${merged
           .map((story, i) => {
             const text = storyText(story);
@@ -1039,35 +1060,50 @@
 
   function renderIkarBullets(changed) {
     // Always preserve JSON/source order — highlight only, never sort/prioritize.
+    // Drop legacy בכנסת status lines; those belong under היום.
     const lines = Array.isArray(changed) ? changed : [];
     let html = "";
+    let shown = 0;
     for (let i = 0; i < lines.length; i += 1) {
-      const line = String(lines[i] ?? "").replace(/^(?:במרכז|גם)\s*:\s*/u, "");
+      let line = String(lines[i] ?? "").replace(/^(?:במרכז|גם)\s*:\s*/u, "");
+      if (/^בכנסת\s*:/u.test(line)) continue;
       const matched = matchesSelection(line);
       html += `<li class="${matched ? "topic-match" : ""}" data-source-index="${i}">${escapeHtml(line)}${renderTopicTags(line)}</li>`;
+      shown += 1;
+    }
+    if (!shown) {
+      html = `<li class="empty-bg">אין עיקר חדשות לחלון אתמול.</li>`;
     }
     return html;
   }
 
   function renderBriefing(data) {
+    const knessetDate = data.date || jerusalemNow();
+    const newsDate = newsDateFor(data);
     return `
       ${renderInterestTopics()}
-      <section class="section">
-        <h2>עיקר</h2>
-        <ul class="bullets">${renderIkarBullets(data.changed)}</ul>
+      <section class="day-part" aria-labelledby="part-news-title">
+        ${renderPartHeader("אתמול", newsDate, "part-news-title")}
+        <section class="section">
+          <h3>עיקר</h3>
+          <ul class="bullets">${renderIkarBullets(data.changed)}</ul>
+        </section>
+        ${renderStories(data.stories)}
       </section>
-      ${renderStories(data.stories)}
-      <div class="refresh-row">
-        <button type="button" id="refresh-knesset" class="refresh">רענון סדר היום</button>
-        <p id="refresh-status" class="refresh-status" aria-live="polite"></p>
-      </div>
-      <section class="section" id="knesset">
-        <h2>הכנסת היום</h2>
-        <div id="knesset-body">
-          ${renderPlenary(data.plenary)}
-          ${renderCommittees(data.committees)}
-          ${knessetEmpty(data)}
+      <section class="day-part" aria-labelledby="part-knesset-title">
+        ${renderPartHeader("היום", knessetDate, "part-knesset-title")}
+        <div class="refresh-row">
+          <button type="button" id="refresh-knesset" class="refresh">רענון סדר היום</button>
+          <p id="refresh-status" class="refresh-status" aria-live="polite"></p>
         </div>
+        <section class="section" id="knesset">
+          <h3>הכנסת היום</h3>
+          <div id="knesset-body">
+            ${renderPlenary(data.plenary)}
+            ${renderCommittees(data.committees)}
+            ${knessetEmpty(data)}
+          </div>
+        </section>
       </section>`;
   }
 
