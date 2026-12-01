@@ -843,22 +843,25 @@
     return `<p class="empty-bg">לא נמצאו ישיבות פתוחות להיום.</p>`;
   }
 
+  function renderIkarBullets(changed) {
+    // Always preserve JSON/source order — highlight only, never sort/prioritize.
+    const lines = Array.isArray(changed) ? changed : [];
+    let html = "";
+    for (let i = 0; i < lines.length; i += 1) {
+      const line = String(lines[i] ?? "").replace(/^(?:במרכז|גם)\s*:\s*/u, "");
+      const matched = matchesSelection(line);
+      html += `<li class="${matched ? "topic-match" : ""}" data-source-index="${i}">${escapeHtml(line)}${renderTopicTags(line)}</li>`;
+    }
+    return html;
+  }
+
   function renderBriefing(data) {
     const filtering = selectedTopics.length ? " filtering" : "";
-    const cleaned = (data.changed || []).map((line) =>
-      String(line).replace(/^(?:במרכז|גם)\s*:\s*/u, "")
-    );
-    const changed = cleaned
-      .map((line) => {
-        const matched = matchesSelection(line);
-        return `<li class="${matched ? "topic-match" : ""}">${escapeHtml(line)}${renderTopicTags(line)}</li>`;
-      })
-      .join("");
     return `
       ${renderInterestTopics()}
       <section class="section${filtering}">
         <h2>עיקר</h2>
-        <ul class="bullets">${changed}</ul>
+        <ul class="bullets">${renderIkarBullets(data.changed)}</ul>
       </section>
       ${renderStories(data.stories)}
       <div class="refresh-row">

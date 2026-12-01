@@ -4,22 +4,15 @@ Mobile-first Hebrew daily politics briefing. Bright static site with a 7-day dat
 
 ## Public phone URL (no Grok / Cursor login)
 
-Open on any phone browser:
-
-**https://cdn.jsdelivr.net/gh/stavcohen6-ux/israeli-politics-briefing@main/index.html**
-
-### Optional: GitHub Pages (cleaner URL)
-
-This agent can’t flip the Pages toggle (API scope). Once, in GitHub:
-
-1. Repo **Settings → Pages**
-2. **Build and deployment → Source:** GitHub Actions
-
-Then the site will be at:
+Prefer GitHub Pages (updates with each `main` deploy):
 
 **https://stavcohen6-ux.github.io/israeli-politics-briefing/**
 
-(A `Deploy GitHub Pages` workflow is already in `.github/workflows/pages.yml`.)
+Fallback mirror (jsDelivr can lag behind `main` until purged):
+
+**https://cdn.jsdelivr.net/gh/stavcohen6-ux/israeli-politics-briefing@main/index.html**
+
+Pages source: repo **Settings → Pages** → **Build and deployment → Source:** GitHub Actions (`Deploy GitHub Pages` workflow in `.github/workflows/pages.yml`).
 
 ## Automatic daily refresh (~07:00 Asia/Jerusalem)
 
