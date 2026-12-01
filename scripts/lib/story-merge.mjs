@@ -192,20 +192,23 @@ function dedupeSources(sources) {
   return out;
 }
 
+/** Keep one short blurb — do not concatenate every outlet's copy. */
 function mergeBodies(bodies) {
-  const parts = [];
-  const seen = new Set();
-  for (const raw of bodies) {
-    const bit = String(raw || "")
-      .replace(/\s+/g, " ")
-      .trim();
-    if (!bit) continue;
-    const key = bit.slice(0, 80);
-    if (seen.has(key)) continue;
-    seen.add(key);
-    parts.push(bit);
+  const cleaned = (bodies || [])
+    .map((raw) =>
+      String(raw || "")
+        .replace(/\s+/g, " ")
+        .trim()
+    )
+    .filter(Boolean);
+  if (!cleaned.length) return "";
+  // Prefer the first (rank-keeping) body; fall back to the shortest if it is junk-echo.
+  let pick = cleaned[0];
+  const short = [...cleaned].sort((a, b) => a.length - b.length)[0];
+  if (pick.length > 320 && short.length >= 40 && short.length < pick.length * 0.7) {
+    pick = short;
   }
-  return parts.join(" ").replace(/\s+/g, " ").trim().slice(0, 650);
+  return pick.slice(0, 280).trim();
 }
 
 /**

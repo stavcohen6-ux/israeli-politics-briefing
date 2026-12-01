@@ -480,18 +480,19 @@
         .replace(/\s*-\s*(ynet|וואלה|מעריב|JPost|Haaretz|כאן\s*11?).*$/i, "")
         .trim()
         .slice(0, 140);
-      const bodies = [];
-      const seenBody = new Set();
-      for (const s of group) {
-        const bit = String(s.body || s.title || "")
-          .replace(/\s+/g, " ")
-          .trim();
-        if (!bit) continue;
-        const key = bit.slice(0, 80);
-        if (seenBody.has(key)) continue;
-        seenBody.add(key);
-        bodies.push(bit);
+      const bodies = group
+        .map((s) =>
+          String(s.body || s.title || "")
+            .replace(/\s+/g, " ")
+            .trim()
+        )
+        .filter(Boolean);
+      let body = bodies[0] || primary.body || "";
+      const short = [...bodies].sort((a, b) => a.length - b.length)[0];
+      if (body.length > 320 && short && short.length >= 40 && short.length < body.length * 0.7) {
+        body = short;
       }
+      body = String(body).slice(0, 280).trim();
       const sources = [];
       const seenUrl = new Set();
       for (const s of group) {
@@ -505,7 +506,7 @@
       }
       out.push({
         title: title || primary.title,
-        body: bodies.join(" ").slice(0, 650) || primary.body,
+        body: body || primary.body,
         sources,
       });
     }
