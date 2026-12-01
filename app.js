@@ -537,9 +537,8 @@
     // Merge same-event near-duplicates; keep first-seen order (no interest reordering).
     const merged = mergeNearDuplicateStories(stories);
     if (!merged?.length) return "";
-    const filtering = selectedTopics.length ? " filtering" : "";
     return `
-      <section class="section${filtering}">
+      <section class="section">
         <h2>סיפורים מרכזיים</h2>
         ${merged
           .map((story, i) => {
@@ -1034,10 +1033,9 @@
   }
 
   function renderBriefing(data) {
-    const filtering = selectedTopics.length ? " filtering" : "";
     return `
       ${renderInterestTopics()}
-      <section class="section${filtering}">
+      <section class="section">
         <h2>עיקר</h2>
         <ul class="bullets">${renderIkarBullets(data.changed)}</ul>
       </section>
@@ -1046,7 +1044,7 @@
         <button type="button" id="refresh-knesset" class="refresh">רענון סדר היום</button>
         <p id="refresh-status" class="refresh-status" aria-live="polite"></p>
       </div>
-      <section class="section${filtering}" id="knesset">
+      <section class="section" id="knesset">
         <h2>הכנסת היום</h2>
         <div id="knesset-body">
           ${renderPlenary(data.plenary)}
