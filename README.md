@@ -8,9 +8,7 @@ Prefer GitHub Pages (updates with each `main` deploy):
 
 **https://stavcohen6-ux.github.io/israeli-politics-briefing/**
 
-Fallback mirror (jsDelivr can lag behind `main` until purged):
-
-**https://cdn.jsdelivr.net/gh/stavcohen6-ux/israeli-politics-briefing@main/index.html**
+Fallback mirror: prefer a commit-pinned jsDelivr URL if needed — `@main` on jsDelivr can stay stale for hours. Canonical site is GitHub Pages above.
 
 Pages source: repo **Settings → Pages** → **Build and deployment → Source:** GitHub Actions (`Deploy GitHub Pages` workflow in `.github/workflows/pages.yml`).
 
