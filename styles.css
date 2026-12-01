@@ -109,6 +109,35 @@ body {
   font-weight: 500;
 }
 
+.day-part {
+  margin-bottom: 1.15rem;
+}
+
+.part-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin: 0.15rem 0.15rem 0.65rem;
+}
+
+.part-title {
+  margin: 0;
+  font-size: 1.2rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+
+.part-date {
+  margin: 0;
+  font-size: 0.86rem;
+  font-weight: 500;
+  color: var(--muted);
+  text-align: left;
+  white-space: nowrap;
+}
+
 .section {
   background: var(--surface);
   border: 1px solid var(--line);
@@ -117,7 +146,8 @@ body {
   margin-bottom: 0.85rem;
 }
 
-.section h2 {
+.section h2,
+.section h3 {
   margin: 0 0 0.75rem;
   font-size: 1.05rem;
   font-weight: 700;
@@ -147,6 +177,10 @@ body {
   font-size: 1.05rem;
   font-weight: 700;
   color: var(--ink);
+}
+
+.day-part .refresh-row {
+  margin-top: 0.05rem;
 }
 
 .topics-hint {

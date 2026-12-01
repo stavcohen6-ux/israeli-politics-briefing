@@ -42,6 +42,17 @@ export function weekdayHeFromYmd(ymd) {
   return WEEKDAYS_HE[dt.getUTCDay()];
 }
 
+/** Prior Asia/Jerusalem civil day for a Y-M-D (news window label vs knesset day). */
+export function previousJerusalemYmd(ymd) {
+  const [y, m, d] = ymd.split("-").map(Number);
+  const dt = new Date(Date.UTC(y, m - 1, d, 10, 0, 0));
+  dt.setUTCDate(dt.getUTCDate() - 1);
+  const py = dt.getUTCFullYear();
+  const pm = String(dt.getUTCMonth() + 1).padStart(2, "0");
+  const pd = String(dt.getUTCDate()).padStart(2, "0");
+  return `${py}-${pm}-${pd}`;
+}
+
 export function hoursAgoIso(hours, now = new Date()) {
   return new Date(now.getTime() - hours * 3600_000).toISOString();
 }
