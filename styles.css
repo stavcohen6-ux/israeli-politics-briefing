@@ -276,6 +276,53 @@ body {
   cursor: progress;
 }
 
+.external-wrap {
+  margin-top: 0.55rem;
+}
+
+.external-toggle {
+  appearance: none;
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--ink);
+  background: transparent;
+  border: 1px dashed var(--line);
+  border-radius: 8px;
+  padding: 0.35rem 0.65rem;
+  min-height: 2.2rem;
+  cursor: pointer;
+}
+
+.external-toggle:hover,
+.external-toggle:focus-visible {
+  border-color: var(--accent);
+  color: var(--accent);
+  outline: none;
+}
+
+.external-panel {
+  margin-top: 0.45rem;
+  padding: 0.55rem 0.65rem;
+  border-right: 3px solid var(--line);
+  background: color-mix(in srgb, var(--surface) 88%, var(--line));
+  border-radius: 0 8px 8px 0;
+}
+
+.external-label {
+  margin: 0 0 0.35rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: var(--muted);
+}
+
+.external-text {
+  margin: 0 0 0.35rem;
+  font-size: 0.9rem;
+  line-height: 1.45;
+}
+
 .refresh-status {
   margin: 0;
   font-size: 0.82rem;
