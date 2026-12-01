@@ -9,7 +9,17 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Hebrew:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=ikar3" />
+  <link rel="stylesheet" href="styles.css" />
+  <script>
+    // jsDelivr @main can serve week-old JS; send phones to Pages.
+    if (/(^|\.)jsdelivr\.net$/i.test(location.hostname)) {
+      location.replace(
+        "https://stavcohen6-ux.github.io/israeli-politics-briefing/" +
+          location.search +
+          location.hash
+      );
+    }
+  </script>
 </head>
 <body>
   <header class="top">
@@ -26,6 +36,6 @@
     <p class="loading">טוען…</p>
   </main>
 
-  <script src="app.js?v=ikar3"></script>
+  <script src="app.js"></script>
 </body>
 </html>
