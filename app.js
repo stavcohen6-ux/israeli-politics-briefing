@@ -1,6 +1,47 @@
 (() => {
   const WEEKDAYS = ["יום ראשון", "יום שני", "יום שלישי", "יום רביעי", "יום חמישי", "יום שישי", "יום שבת"];
   const INTEREST_STORAGE_KEY = "tadrikh-interest-topics";
+  const GLOSSARY = [
+    {
+      term: "קריאה טרומית",
+      def: "הצבעה ראשונה במליאה: בודקים אם יש רוב בסיסי כדי להמשיך לדון בחוק.",
+    },
+    {
+      term: "קריאה שנייה־שלישית",
+      def: "השלבים האחרונים לפני שהחוק נכנס לספר החוקים, אחרי עבודת הוועדה.",
+    },
+    {
+      term: "קריאה שנייה ושלישית",
+      def: "השלבים האחרונים לפני שהחוק נכנס לספר החוקים, אחרי עבודת הוועדה.",
+    },
+    {
+      term: "הוועדה",
+      def: "פורום קטן יותר של ח״כים שמכין ומעמיק בהצעת חוק או בנושא לפני או אחרי הצבעות במליאה.",
+    },
+    {
+      term: "בוועדה",
+      def: "פורום קטן יותר של ח״כים שמכין ומעמיק בהצעת חוק או בנושא לפני או אחרי הצבעות במליאה.",
+    },
+    {
+      term: "ועדה",
+      def: "פורום קטן יותר של ח״כים שמכין ומעמיק בהצעת חוק או בנושא לפני או אחרי הצבעות במליאה.",
+    },
+    {
+      term: "סיעה",
+      def: "קבוצת ח״כים ממפלגה או רשימה אחת בכנסת.",
+    },
+    {
+      term: "קואליציה",
+      def: "המפלגות שמרכיבות את הממשלה; בדרך כלל יש להן רוב בכנסת.",
+    },
+  ];
+  const GLOSSARY_HINT_TERMS = [
+    "קריאה טרומית",
+    "קריאה שנייה־שלישית",
+    "ועדה",
+    "סיעה",
+    "קואליציה",
+  ];
   const TOPICS = [
     {
       id: "security",
@@ -228,7 +269,268 @@
 
   function billText(bill) {
     if (typeof bill === "string") return bill;
-    return `${bill?.name || ""} ${bill?.gist || ""}`;
+    return `${bill?.name || ""} ${bill?.gist || ""} ${bill?.plainHe || ""}`;
+  }
+
+  function committeeSubjectFromTitle(title) {
+    const t = String(title || "").replace(/\s+/g, " ").trim();
+    if (!t) return "";
+    const billish = t.match(
+      /הוו?עדה\s+המיוחדת\s+לדיון\s+ב(?:הצעת\s+)?(.+?)(?:\s*\(|\s*,?\s*התשפ|\s*$)/u
+    );
+    if (billish?.[1]) {
+      return billish[1].replace(/^הצעת\s+/u, "").trim().slice(0, 90);
+    }
+    return t
+      .replace(/^הוו?עדה\s+(?:הזמנית|המיוחדת|לענייני|ל)\s*/u, "")
+      .replace(/^הוו?עדה\s+/u, "")
+      .trim()
+      .slice(0, 90);
+  }
+
+  function softEmptySummary(committee) {
+    const prev = String(committee?.summary || "").trim();
+    const subject = committeeSubjectFromTitle(committee?.title);
+    if (prev && !/^אין חומרי רקע/u.test(prev)) return prev;
+    if (subject) return `עדיין אין מסמכים רשמיים; הנושא בסדר היום הוא ${subject}.`;
+    return "אין חומרי רקע";
+  }
+
+  function plainHeFromBillClient(bill) {
+    if (!bill) return "";
+    if (typeof bill === "string") {
+      const split = bill.split(/\s+[—–-]\s+/u);
+      return plainHeFromBillClient({ name: split[0], gist: split.slice(1).join(" — ") });
+    }
+    if (bill.plainHe) return bill.plainHe;
+    const hay = `${bill.name || ""} ${bill.gist || ""}`;
+    if (/ביטול\s+החוק/u.test(hay) && /יועמ|יועץ\s+המשפטי/u.test(hay)) {
+      return "מקדמים ביטול חוק שפיצל את תפקיד היועמ״ש — מחזירים מבנה סמכויות קודם.";
+    }
+    if (/ביטול\s+החוק/u.test(hay) && /שפיט|בתי\s+המשפט/u.test(hay)) {
+      return "מקדמים ביטול תיקון שנגע במערכת השפיטה — מחזירים מצב קודם בחוק.";
+    }
+    if (/ביטול\s+החוק/u.test(hay) && /תקשורת|שידור/u.test(hay)) {
+      return "מקדמים ביטול חוק שידורים — משנים מחדש את כללי השוק והפיקוח.";
+    }
+    if (/ביטול\s+החוק/u.test(hay) && bill.name) {
+      return `מקדמים ביטול חוק קיים בנושא ${String(bill.name).slice(0, 70)}.`;
+    }
+    if (bill.gist && !/^דיון\s+בהצעת\s+החוק/u.test(bill.gist)) {
+      return `מהות ההצעה: ${String(bill.gist).slice(0, 100)}`;
+    }
+    if (bill.name) return `הכנסת דנה בהצעת החוק בנושא ${String(bill.name).slice(0, 80)}`;
+    return "";
+  }
+
+  function plainHeFromCommitteeClient(committee) {
+    if (committee?.plainHe) return committee.plainHe;
+    const summary = softEmptySummary(committee);
+    const hay = `${committee?.title || ""} ${summary} ${committee?.agendaNote || ""}`;
+    const subject = committeeSubjectFromTitle(committee?.title);
+    if (/ביטול\s+החוק/u.test(hay) && /יועמ|יועץ\s+המשפטי/u.test(hay)) {
+      return "בוועדה מכינים את ביטול חוק פיצול היועמ״ש לשלבים הבאים בכנסת.";
+    }
+    if (/ביטול\s+החוק/u.test(hay) && /שפיט|בתי\s+המשפט/u.test(hay)) {
+      return "בוועדה מכינים ביטול תיקוני שפיטה — צעד שמחזיר כללים קודמים במערכת המשפט.";
+    }
+    if (/ביטול\s+החוק/u.test(hay) && /תקשורת|שידור/u.test(hay)) {
+      return "בוועדה דנים בביטול חוק השידורים — מה זה ישנה לשוק ולצופים.";
+    }
+    if (/פשיע|אלימות/u.test(hay) && /ערבית/u.test(hay)) {
+      return "דיון בפשיעה ובאלימות בחברה הערבית — מה קורה לאנשים ולביטחון האישי.";
+    }
+    if (/תקומה|נגב|גליל|שיקום/u.test(hay) && /קיצוץ|תקציב/u.test(hay)) {
+      return "נאבקים על תקציבי שיקום בנגב ובגליל — מה יישאר לתושבים.";
+    }
+    if (/תוכנית\s*550|תקאדום|שוויון\s+חברתי/u.test(hay)) {
+      return "עוקבים אחרי תקציבי תוכנית החומש לחברה הערבית — לאן הולך הכסף.";
+    }
+    if (summary && !/^אין חומרי רקע/u.test(summary) && !/^עדיין אין מסמכים/u.test(summary)) {
+      const first = String(summary)
+        .split(/(?<=[.!?…])\s+/u)[0]
+        ?.replace(/\s+/g, " ")
+        .trim();
+      if (first && first.length >= 24 && !/הישיבה\s+תתקיים|בכפוף\s+לאישור/u.test(first)) {
+        return first.length > 120 ? `${first.slice(0, 117)}…` : first;
+      }
+    }
+    if (subject) return `על הפרק בוועדה: ${subject}`;
+    return "";
+  }
+
+  function ensureTakeaways(data) {
+    if (Array.isArray(data?.takeaways) && data.takeaways.length) {
+      return data.takeaways.slice(0, 3).map((line) => String(line || "").trim()).filter(Boolean);
+    }
+    const out = [];
+    const push = (raw) => {
+      const line = String(raw || "")
+        .replace(/\s*-\s*(ynet|וואלה|מעריב|JPost|Haaretz|כאן\s*11?).*$/i, "")
+        .replace(/\s+/g, " ")
+        .trim();
+      if (!line || /^בכנסת\s*:/u.test(line) || /אין digest/u.test(line)) return;
+      if (out.includes(line)) return;
+      out.push(line.length > 110 ? `${line.slice(0, 107)}…` : line);
+    };
+    for (const line of data?.changed || []) {
+      push(line);
+      if (out.length >= 3) break;
+    }
+    for (const story of data?.stories || []) {
+      if (out.length >= 3) break;
+      push(story?.title);
+    }
+    return out;
+  }
+
+  function ensureDayMap(data) {
+    if (data?.dayMap?.news || data?.dayMap?.plenary || data?.dayMap?.committees) {
+      return {
+        news: data.dayMap.news || "",
+        plenary: data.dayMap.plenary || "",
+        committees: data.dayMap.committees || "",
+      };
+    }
+    const takeaways = ensureTakeaways(data);
+    const stories = data?.stories || [];
+    const news =
+      takeaways[0] ||
+      (stories.length ? `יש ${stories.length} סיפורים מרכזיים מחלון החדשות.` : "אין עדיין סיכום חדשות לחלון אתמול.");
+    let plenary = "אין מליאה פתוחה ברשומות להיום.";
+    if (data?.plenary) {
+      const n =
+        (data.plenary.priorityBills || []).length + (data.plenary.otherBills || []).length;
+      const time = data.plenary.time ? `ב־${data.plenary.time}` : "היום";
+      plenary =
+        n > 0
+          ? `במליאה ${time}: כ־${n} הצעות חוק על הפרק — מה שיאושר ישפיע על החוק בפועל.`
+          : `מליאה מתוכננת ${time}; עדיין בלי רשימת הצעות מפורטת.`;
+    }
+    const list = data?.committees || [];
+    let committees = "אין ועדות פתוחות ברשומות להיום.";
+    if (list.length) {
+      const tips = list
+        .map((c) => committeeSubjectFromTitle(c.title) || plainHeFromCommitteeClient(c))
+        .filter(Boolean)
+        .slice(0, 2);
+      const tip = tips.length ? ` בין השאר: ${tips.join("; ")}.` : "";
+      committees = `${list.length} ועדות פתוחות על הפרק.${tip}`.slice(0, 140);
+    }
+    return { news, plenary, committees };
+  }
+
+  function annotateGlossary(text) {
+    const escaped = escapeHtml(text);
+    const terms = [...GLOSSARY].sort((a, b) => b.term.length - a.term.length);
+    // Annotate plain-text segments only so we never wrap inside tags/attributes.
+    return escaped
+      .split(/(<[^>]+>)/g)
+      .map((chunk) => {
+        if (!chunk || chunk.startsWith("<")) return chunk;
+        let segment = chunk;
+        for (const entry of terms) {
+          const needle = escapeHtml(entry.term);
+          if (!needle || !segment.includes(needle)) continue;
+          const pattern = new RegExp(`(?<![\\u0590-\\u05FF])${needle.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?![\\u0590-\\u05FF])`, "g");
+          segment = segment.replace(
+            pattern,
+            `<button type="button" class="glossary-term" aria-label="הסבר: ${needle}" data-term="${needle}" data-def="${escapeHtml(entry.def)}">${needle}</button>`
+          );
+        }
+        return segment;
+      })
+      .join("");
+  }
+
+  function renderPlainLine(plainHe) {
+    if (!plainHe) return "";
+    return `<p class="plain-he"><span class="plain-label">במילים פשוטות</span> ${annotateGlossary(plainHe)}</p>`;
+  }
+
+  function renderFigures(figures) {
+    if (!figures?.length) return "";
+    return `<ul class="figures">${figures
+      .map((fig) => {
+        const role = fig.role ? ` — ${escapeHtml(fig.role)}` : "";
+        const why = fig.whyToday
+          ? `<span class="why-today">למה זה חשוב היום: ${escapeHtml(fig.whyToday)}</span>`
+          : "";
+        return `<li><strong>${escapeHtml(fig.name)}</strong>${role}${why}</li>`;
+      })
+      .join("")}</ul>`;
+  }
+
+  function renderTakeaways(data) {
+    const lines = ensureTakeaways(data);
+    if (!lines.length) return "";
+    return `
+      <section class="section takeaways" aria-labelledby="takeaways-title">
+        <h2 id="takeaways-title">3 נקודות חשובות</h2>
+        <ol class="takeaway-list">
+          ${lines
+            .map((line) => `<li>${annotateGlossary(line)}</li>`)
+            .join("")}
+        </ol>
+      </section>`;
+  }
+
+  function renderDayMap(data) {
+    const map = ensureDayMap(data);
+    return `
+      <section class="section day-map" aria-labelledby="day-map-title">
+        <h2 id="day-map-title">מפת היום</h2>
+        <ul class="day-map-list">
+          <li><span class="map-label">חדשות</span> ${annotateGlossary(map.news)}</li>
+          <li><span class="map-label">מליאה</span> ${annotateGlossary(map.plenary)}</li>
+          <li><span class="map-label">ועדות</span> ${annotateGlossary(map.committees)}</li>
+        </ul>
+      </section>`;
+  }
+
+  function renderGlossaryHint() {
+    return `
+      <details class="section glossary-hint">
+        <summary class="glossary-summary">
+          <span class="glossary-title">מילון קצר</span>
+          <span class="glossary-skip">לא חובה · לחיצה על מונח בטקסט גם מסבירה</span>
+        </summary>
+        <dl class="glossary-list">
+          ${GLOSSARY_HINT_TERMS.map((term) => {
+            const entry = GLOSSARY.find((g) => g.term === term);
+            if (!entry) return "";
+            return `<div class="glossary-item"><dt>${escapeHtml(entry.term)}</dt><dd>${escapeHtml(entry.def)}</dd></div>`;
+          }).join("")}
+        </dl>
+      </details>`;
+  }
+
+  function hideGlossaryPop() {
+    const pop = document.getElementById("glossary-pop");
+    if (pop) pop.hidden = true;
+  }
+
+  function showGlossaryPop(anchor) {
+    let pop = document.getElementById("glossary-pop");
+    if (!pop) {
+      pop = document.createElement("div");
+      pop.id = "glossary-pop";
+      pop.className = "glossary-pop";
+      pop.setAttribute("role", "tooltip");
+      document.body.appendChild(pop);
+    }
+    pop.textContent = anchor.getAttribute("data-def") || "";
+    pop.hidden = false;
+    const rect = anchor.getBoundingClientRect();
+    const width = Math.min(280, window.innerWidth - 24);
+    pop.style.width = `${width}px`;
+    const left = Math.min(
+      Math.max(12, rect.left + rect.width / 2 - width / 2),
+      window.innerWidth - width - 12
+    );
+    const top = rect.bottom + 8 + window.scrollY;
+    pop.style.left = `${left}px`;
+    pop.style.top = `${top}px`;
   }
 
   function jerusalemNow() {
@@ -516,11 +818,13 @@
         }
         if (sources.length >= 6) break;
       }
-      out.push({
+      const mergedStory = {
         title: title || primary.title,
         body: body || primary.body,
         sources,
-      });
+      };
+      if (primary.figures?.length) mergedStory.figures = primary.figures;
+      out.push(mergedStory);
     }
     return out;
   }
@@ -569,10 +873,11 @@
           <details class="item${matched ? " topic-match" : ""}">
             <summary>
               <span class="rank">${i + 1}</span>
-              <span class="sum">${escapeHtml(story.title)}${renderTopicTags(text)}</span>
+              <span class="sum">${annotateGlossary(story.title)}${renderTopicTags(text)}</span>
             </summary>
             <div class="body">
-              <p>${escapeHtml(story.body)}</p>
+              <p>${annotateGlossary(story.body)}</p>
+              ${renderFigures(story.figures)}
               ${renderSources(story.sources)}
             </div>
           </details>`;
@@ -668,8 +973,12 @@
   function gistFromBillName(name) {
     const text = String(name || "").trim();
     const match = text.match(/\(([^)]{8,200})\)/u);
-    if (match) return match[1].replace(/^תיקון\s*[-–—]?\s*/u, "").trim();
-    return `דיון בהצעת החוק: ${shortBillName(text)}`;
+    if (match) {
+      const clause = match[1].replace(/^תיקון\s*[-–—]?\s*/u, "").trim();
+      if (/ביטול\s+החוק/u.test(clause)) return `ביטול החוק — ${shortBillName(text)}`;
+      return clause;
+    }
+    return `מהות ההצעה: ${shortBillName(text)}`;
   }
 
   function allowlistedUrl(url) {
@@ -854,7 +1163,7 @@
       }
       // Keep morning-prepared non-Knesset note across live schedule refresh.
       const externalNote = previous?.externalNote?.text ? previous.externalNote : undefined;
-      return {
+      const draft = {
         time: timeFromStart(session.StartDate),
         title,
         summary,
@@ -862,7 +1171,12 @@
         ...(agenda.agendaNote ? { agendaNote: agenda.agendaNote } : {}),
         background,
         ...(externalNote ? { externalNote } : {}),
+        ...(previous?.plainHe ? { plainHe: previous.plainHe } : {}),
       };
+      draft.summary = softEmptySummary(draft);
+      const plainHe = draft.plainHe || plainHeFromCommitteeClient(draft);
+      if (plainHe) draft.plainHe = plainHe;
+      return draft;
     });
 
     let plenary = null;
@@ -893,14 +1207,22 @@
         const key = item.ItemID || item.Name;
         if (seen.has(key)) continue;
         seen.add(key);
-        bills.push({ name: shortBillName(item.Name), gist: gistFromBillName(item.Name) });
+        const name = shortBillName(item.Name);
+        const gist = gistFromBillName(item.Name);
+        const bill = { name, gist };
+        const plainHe = plainHeFromBillClient(bill);
+        if (plainHe) bill.plainHe = plainHe;
+        bills.push(bill);
       }
       const tor = docs.find(isTorDoc);
       plenary = {
         time: timeFromStart(plenum.StartDate),
         title: "מליאה",
         priorityBills: bills.slice(0, 12),
-        otherBills: bills.slice(12).map((bill) => `${bill.name} — ${bill.gist}`),
+        otherBills: bills.slice(12).map((bill) => {
+          const plain = bill.plainHe ? ` · ${bill.plainHe}` : "";
+          return `${bill.name} — ${bill.gist}${plain}`;
+        }),
         torNote: "מסמך תור מליאה (סדר דיון מתוכנן בכנסת — לא פרוטוקול או סיכום ישיבה)",
         torUrl: tor?.FilePath ? httpsUrl(tor.FilePath) : null,
       };
@@ -979,23 +1301,35 @@
       .map((b) => {
         const text = billText(b);
         const matched = matchesSelection(text);
-        return `<li class="${matched ? "topic-match" : ""}"><strong>${escapeHtml(b.name)}</strong> — ${escapeHtml(b.gist)}${renderTopicTags(text)}</li>`;
+        const plain = plainHeFromBillClient(b);
+        const process = b.gist
+          ? `<details class="nested process"><summary>פרטים</summary><p class="process-line">${annotateGlossary(b.gist)}</p></details>`
+          : "";
+        return `<li class="${matched ? "topic-match" : ""}"><strong>${annotateGlossary(b.name)}</strong>${renderTopicTags(text)}${renderPlainLine(plain)}${process}</li>`;
       })
       .join("");
     const other = otherBills
       .map((line) => {
         const text = billText(line);
         const matched = matchesSelection(text);
-        return `<li class="${matched ? "topic-match" : ""}">${escapeHtml(line)}${renderTopicTags(text)}</li>`;
+        if (typeof line === "string") {
+          const parts = line.split(/\s+·\s+/u);
+          const main = parts[0] || line;
+          const plain = parts[1] || plainHeFromBillClient(line);
+          return `<li class="${matched ? "topic-match" : ""}">${annotateGlossary(main)}${renderTopicTags(text)}${renderPlainLine(plain)}</li>`;
+        }
+        const plain = plainHeFromBillClient(line);
+        return `<li class="${matched ? "topic-match" : ""}"><strong>${annotateGlossary(line.name)}</strong>${renderTopicTags(text)}${renderPlainLine(plain)}</li>`;
       })
       .join("");
     return `
-      <details class="item knesset${plenaryMatched ? " topic-match" : ""}">
+      <details class="item knesset${plenaryMatched ? " topic-match" : ""}" open>
         <summary>
           <span class="when">${escapeHtml(plenary.time)}</span>
-          <span class="sum">${escapeHtml(plenary.title)}</span>
+          <span class="sum">${annotateGlossary(plenary.title || "מליאה")}</span>
         </summary>
         <div class="body">
+          <p class="knesset-lead">מה יעלה להצבעה ומה זה ישנה לאנשים — לא רק שמות הצעות.</p>
           <ul class="bills">${priority}</ul>
           ${
             other
@@ -1007,7 +1341,7 @@
           }
           ${
             plenary.torUrl
-              ? `<p class="doc-note">${escapeHtml(plenary.torNote || "תור מליאה")}: ${link("תור מליאה", plenary.torUrl)}</p>`
+              ? `<details class="nested process"><summary>פרטים</summary><p class="doc-note">${escapeHtml(plenary.torNote || "תור מליאה")}: ${link("תור מליאה", plenary.torUrl)}</p></details>`
               : ""
           }
         </div>
@@ -1030,21 +1364,35 @@
   function renderCommittees(committees) {
     return (committees || [])
       .map((c) => {
-        const text = committeeText(c);
+        const summary = softEmptySummary(c);
+        const plain = plainHeFromCommitteeClient({ ...c, summary });
+        const text = `${committeeText(c)} ${plain}`;
         const matched = matchesSelection(text);
         const bg =
           c.background?.length > 0
             ? ` · רקע: ${c.background.map((b) => link(b.label, b.url)).join(" · ")}`
             : "";
         const note = c.agendaNote ? ` · ${escapeHtml(c.agendaNote)}` : "";
+        const emptyClass =
+          /^אין חומרי רקע/u.test(summary) || /^עדיין אין מסמכים/u.test(summary) ? "empty-bg" : "";
+        const procedural =
+          summary &&
+          plain &&
+          summary !== plain &&
+          !/^עדיין אין מסמכים/u.test(summary) &&
+          !/^אין חומרי רקע/u.test(summary);
+        const processBlock = procedural
+          ? `<details class="nested process"><summary>פרטים</summary><p class="${emptyClass}">${annotateGlossary(summary)}</p></details>`
+          : `<p class="${emptyClass}">${annotateGlossary(summary || "")}</p>`;
         return `
         <details class="item knesset${matched ? " topic-match" : ""}">
           <summary>
             <span class="when">${escapeHtml(c.time)}</span>
-            <span class="sum">${escapeHtml(c.title)}${renderTopicTags(text)}</span>
+            <span class="sum">${annotateGlossary(c.title)}${renderTopicTags(text)}</span>
           </summary>
           <div class="body">
-            <p class="${c.summary?.startsWith("אין חומרי רקע") ? "empty-bg" : ""}">${escapeHtml(c.summary || "")}</p>
+            ${renderPlainLine(plain)}
+            ${processBlock}
             <p class="doc-note">${link("סדר יום", c.agendaUrl)}${note}${bg}</p>
             ${renderExternalNote(c.externalNote)}
           </div>
@@ -1068,7 +1416,7 @@
       let line = String(lines[i] ?? "").replace(/^(?:במרכז|גם)\s*:\s*/u, "");
       if (/^בכנסת\s*:/u.test(line)) continue;
       const matched = matchesSelection(line);
-      html += `<li class="${matched ? "topic-match" : ""}" data-source-index="${i}">${escapeHtml(line)}${renderTopicTags(line)}</li>`;
+      html += `<li class="${matched ? "topic-match" : ""}" data-source-index="${i}">${annotateGlossary(line)}${renderTopicTags(line)}</li>`;
       shown += 1;
     }
     if (!shown) {
@@ -1080,10 +1428,16 @@
   function renderBriefing(data) {
     const knessetDate = data.date || jerusalemNow();
     const newsDate = newsDateFor(data);
+    const map = ensureDayMap(data);
     return `
       ${renderInterestTopics()}
+      ${renderTakeaways(data)}
+      ${renderDayMap(data)}
+      ${renderGlossaryHint()}
       <section class="day-part" aria-labelledby="part-news-title">
         ${renderPartHeader("אתמול", newsDate, "part-news-title")}
+        <p class="part-lead">מה קרה ולמה זה חשוב</p>
+        <p class="part-lead-sub">${annotateGlossary(map.news)}</p>
         <section class="section">
           <h3>עיקר</h3>
           <ul class="bullets">${renderIkarBullets(data.changed)}</ul>
@@ -1092,6 +1446,8 @@
       </section>
       <section class="day-part" aria-labelledby="part-knesset-title">
         ${renderPartHeader("היום", knessetDate, "part-knesset-title")}
+        <p class="part-lead">מה יקרה היום בכנסת</p>
+        <p class="part-lead-sub">${annotateGlossary([map.plenary, map.committees].filter(Boolean).join(" "))}</p>
         <div class="refresh-row">
           <button type="button" id="refresh-knesset" class="refresh">רענון סדר היום</button>
           <p id="refresh-status" class="refresh-status" aria-live="polite"></p>
@@ -1151,6 +1507,14 @@
   });
 
   app.addEventListener("click", (event) => {
+    const glossaryTerm = event.target.closest(".glossary-term");
+    if (glossaryTerm) {
+      event.preventDefault();
+      event.stopPropagation();
+      showGlossaryPop(glossaryTerm);
+      return;
+    }
+    hideGlossaryPop();
     const topicChip = event.target.closest(".topic-chip");
     if (topicChip) {
       const topicId = topicChip.getAttribute("data-topic");
@@ -1176,6 +1540,12 @@
     if (!button || button.disabled) return;
     refreshKnesset();
   });
+
+  document.addEventListener("click", (event) => {
+    if (event.target.closest(".glossary-term") || event.target.closest("#glossary-pop")) return;
+    hideGlossaryPop();
+  });
+  window.addEventListener("scroll", hideGlossaryPop, { passive: true });
 
   const today = jerusalemNow();
   fillDateSelect(today);

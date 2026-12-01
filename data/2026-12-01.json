@@ -64,6 +64,13 @@
           "label": "הארץ דרך Google News",
           "url": "https://news.google.com/rss/articles/CBMiqwFBVV95cUxQNTRVeVloNmRldXZHcDAxTGQzcUZyNkVrTzJrcmUzeHV5bnltWjRSSWotVnNCbnY4dDlCSjdtVlVyOE1JRHlHck1aN2hVdFh1ek9NY0dMWjhZbmxBRlZ2RDk5MzVmcDhFS25yRGlsSDZHMWx3UFdfT3FhYXVIbkxyOUhNWS1QQkJDemdOM2VJcVZQemJXc0V1TlpkUHB0SE1GRU04MzZUNXVuY0k?oc=5"
         }
+      ],
+      "figures": [
+        {
+          "name": "שגריר ארה״ב באו״ם",
+          "role": "נציג ארצות הברית באומות המאוחדות",
+          "whyToday": "לחץ אמריקאי פומבי שקשור להתחייבויות ישראל בעזה."
+        }
       ]
     },
     {
@@ -73,6 +80,13 @@
         {
           "label": "מעריב",
           "url": "https://www.maariv.co.il/news/politics/article-1394055"
+        }
+      ],
+      "figures": [
+        {
+          "name": "גיורא לוי",
+          "role": "מפקדו לשעבר של נפתלי בנט",
+          "whyToday": "מדברים על התיאום בין בנט לאיזנקוט במגעים הפוליטיים."
         }
       ]
     },
@@ -102,17 +116,19 @@
     {
       "time": "09:00",
       "title": "הוועדה המיוחדת לדיון בהצעת חוק התקשורת (שידורים) (תיקון -ביטול החוק), התשפ\"ז-2026 (פ/10/26)",
-      "summary": "אין חומרי רקע",
+      "summary": "עדיין אין מסמכים רשמיים; הנושא בסדר היום הוא חוק התקשורת.",
       "agendaUrl": "https://main.knesset.gov.il/Activity/committees/Pages/AllCommitteesAgenda.aspx?Tab=3&ItemID=2247826",
       "agendaNote": "הישיבה תמשך עד שעה 16:00 ותתחדש לאחר סיום מליאת הכנסת",
-      "background": []
+      "background": [],
+      "plainHe": "בוועדה דנים בביטול חוק השידורים — מה זה ישנה לשוק ולצופים."
     },
     {
       "time": "09:30",
       "title": "הוועדה המיוחדת לדיון בהצעת חוק-יסוד: השפיטה (פ/59/26) והצעת חוק בתי המשפט (פ/102/26)",
       "summary": "הכנה לקריאה שנייה ושלישית של הצעת חוק-יסוד: השפיטה (תיקון מס׳ 4) (תיקון - ביטול החוק) והצעת חוק בתי המשפט (תיקון מס' 105) (תיקון - ביטול החוק). הישיבה תתקיים בכפוף לאישור הצעת החוק לקריאה ראשונה במליאת הכנסת.",
       "agendaUrl": "https://main.knesset.gov.il/Activity/committees/Pages/AllCommitteesAgenda.aspx?Tab=3&ItemID=2247830",
-      "background": []
+      "background": [],
+      "plainHe": "בוועדה מכינים ביטול תיקוני שפיטה — צעד שמחזיר כללים קודמים במערכת המשפט."
     },
     {
       "time": "10:00",
@@ -132,14 +148,16 @@
           "label": "חומר רקע",
           "url": "https://fs.knesset.gov.il/26/Committees/26_cs_bg_16524811.pdf"
         }
-      ]
+      ],
+      "plainHe": "דיון בפשיעה ובאלימות בחברה הערבית — מה קורה לאנשים ולביטחון האישי."
     },
     {
       "time": "10:00",
       "title": "הוועדה הזמנית לענייני כספים",
       "summary": "הצעת תקנות מס חברות מזערי בקבוצה רב-לאומית.",
       "agendaUrl": "https://main.knesset.gov.il/Activity/committees/Pages/AllCommitteesAgenda.aspx?Tab=3&ItemID=2247840",
-      "background": []
+      "background": [],
+      "plainHe": "דיון בוועדה בכסף ובמיסוי: לענייני כספים."
     },
     {
       "time": "10:30",
@@ -151,7 +169,8 @@
           "label": "חומר רקע",
           "url": "https://fs.knesset.gov.il/26/Committees/26_cs_bg_16557138.pdf"
         }
-      ]
+      ],
+      "plainHe": "נאבקים על תקציבי שיקום בנגב ובגליל — מה יישאר לתושבים."
     },
     {
       "time": "10:30",
@@ -167,7 +186,8 @@
             "url": "https://news.google.com/rss/articles/CBMiggFBVV95cUxOQW80ampCb2RaRUNLYkJGM3pNeEhmcnp6X3FJOG51dHNtS3I3N1BGLWhlYW9LdjFYaFVrVmVjaVNKV2ZZMk9QRjdreHJUdkVnTnh5aDI3R1BrdmNyNHhSR0J3Q1hUaXQ4dkwzdXV2TzVheTMydGhsQXlqX1B2bWtrT2F3?oc=5"
           }
         ]
-      }
+      },
+      "plainHe": "בוועדה מכינים את ביטול חוק פיצול היועמ״ש לשלבים הבאים בכנסת."
     },
     {
       "time": "12:00",
@@ -187,14 +207,16 @@
           "label": "חומר רקע",
           "url": "https://fs.knesset.gov.il/26/Committees/26_cs_bg_16527628.pdf"
         }
-      ]
+      ],
+      "plainHe": "עוקבים אחרי תקציבי תוכנית החומש לחברה הערבית — לאן הולך הכסף."
     },
     {
       "time": "12:30",
       "title": "הוועדה הזמנית לענייני כספים",
       "summary": "הצעת צו לעידוד השקעות הון (קביעת תחומי אזורים מיוחדים לעניין מפעלי התיירות (הוראת שעה)).",
       "agendaUrl": "https://main.knesset.gov.il/Activity/committees/Pages/AllCommitteesAgenda.aspx?Tab=3&ItemID=2247841",
-      "background": []
+      "background": [],
+      "plainHe": "דיון בוועדה בכסף ובמיסוי: לענייני כספים."
     },
     {
       "time": "13:30",
@@ -215,7 +237,8 @@
           "label": "חומר רקע",
           "url": "https://fs.knesset.gov.il/26/Committees/26_cs_bg_16561467.pdf"
         }
-      ]
+      ],
+      "plainHe": "נאבקים על תקציבי שיקום בנגב ובגליל — מה יישאר לתושבים."
     },
     {
       "time": "13:30",
@@ -223,7 +246,8 @@
       "summary": "החלטת הממשלה לקיצוץ בתקציבי תוכניות מנהלת תקומה ומנהלת תנופה.",
       "agendaUrl": "https://main.knesset.gov.il/Activity/committees/Pages/AllCommitteesAgenda.aspx?Tab=3&ItemID=2247851",
       "agendaNote": "משותפת עם ועדת הכספים",
-      "background": []
+      "background": [],
+      "plainHe": "נאבקים על תקציבי שיקום בנגב ובגליל — מה יישאר לתושבים."
     },
     {
       "time": "14:30",
@@ -239,7 +263,8 @@
             "url": "https://www.maariv.co.il/news/politics/article-1394220"
           }
         ]
-      }
+      },
+      "plainHe": "עוקבים אחרי תקציבי תוכנית החומש לחברה הערבית — לאן הולך הכסף."
     },
     {
       "time": "18:00",
@@ -259,12 +284,23 @@
           "label": "חומר רקע",
           "url": "https://fs.knesset.gov.il/26/Committees/26_cs_bg_16563207.pdf"
         }
-      ]
+      ],
+      "plainHe": "בוועדה דנים בביטול חוק השידורים — מה זה ישנה לשוק ולצופים."
     }
   ],
   "meta": {
     "storyMerge": "near-duplicate-same-event",
     "storyCountBeforeMerge": 8,
     "storyCountAfterMerge": 6
+  },
+  "takeaways": [
+    "הכנסת אישרה בקריאה ראשונה את ביטול החוק לפיצול תפקיד היועמ\"ש",
+    "איזנקוט הודיע כי שוחח עם טראמפ: \"דנו על איראן ופירוק חמאס\"",
+    "שגריר ארה\"ב באו\"ם: על ישראל למלא את יתר התחייבויותיה בעזה - הארץ"
+  ],
+  "dayMap": {
+    "news": "הכנסת אישרה בקריאה ראשונה את ביטול החוק לפיצול תפקיד היועמ\"ש",
+    "plenary": "אין מליאה פתוחה ברשומות להיום.",
+    "committees": "12 ועדות פתוחות על הפרק. בין השאר: חוק התקשורת; חוק-יסוד: השפיטה"
   }
 }

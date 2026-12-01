@@ -52,10 +52,15 @@ function shortBillName(name) {
 
 function gistFromBillName(name) {
   const s = String(name || "").trim();
+  // Prefer consequence-framed clause from parentheses when present.
   const m = s.match(/\(([^)]{8,200})\)/u);
-  if (m) return m[1].replace(/^תיקון\s*[-–—]?\s*/u, "").trim();
+  if (m) {
+    const clause = m[1].replace(/^תיקון\s*[-–—]?\s*/u, "").trim();
+    if (/ביטול\s+החוק/u.test(clause)) return `ביטול החוק — ${shortBillName(s)}`;
+    return clause;
+  }
   const short = shortBillName(s);
-  return `דיון בהצעת החוק: ${short}`;
+  return `מהות ההצעה: ${short}`;
 }
 
 function isBackgroundDoc(doc) {
