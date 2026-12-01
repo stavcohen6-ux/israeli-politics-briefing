@@ -3,26 +3,10 @@
 import { weekdayHeFromYmd } from "./jerusalem.mjs";
 import { summarizeSnippets } from "./pdf-extract.mjs";
 import { mergeCommitteeText } from "./agenda-subject.mjs";
+import { clusterSameEventItems, mergeNearDuplicateStories } from "./story-merge.mjs";
 
 const POLITICAL_RE =
-  /כנסת|ממשל|קואליצ|אופוזיצ|נתניהו|בנט|איזנקוט|גנץ|לפיד|סמוטריץ|בן גביר|חוק[־\- ]?יסוד|בג["״]ץ|יועמ|פרקליט|תקציב|ועד[הת]|מליאה|גיוס|חרד|התנחל|עזה|חמאס|איראן|ביטחון|משטרה|בחירות|מפלג|שר |שרה |ראש הממשלה|ליכוד|יש עתיד|ש״ס|ש"ס|יהדות התורה|הציונות הדתית/iu;
-
-function tokens(title) {
-  return String(title || "")
-    .toLowerCase()
-    .replace(/[^\p{L}\p{N}\s]/gu, " ")
-    .split(/\s+/u)
-    .filter((t) => t.length > 2);
-}
-
-function jaccard(a, b) {
-  const A = new Set(a);
-  const B = new Set(b);
-  let inter = 0;
-  for (const x of A) if (B.has(x)) inter += 1;
-  const union = A.size + B.size - inter;
-  return union ? inter / union : 0;
-}
+  /כנסת|ממשל|קואליצ|אופוזיצ|נתניהו|בנט|איזנקוט|גנץ|לפיד|סמוטריץ|בן גביר|חוק[־\- ]?יסוד|בג["״]ץ|יועמ|פרקליט|תקציב|ועד[הת]|מליאה|גיוס|חרד|התנחל|עזה|חמאס|איראן|ביטחון|משטרה|בחירות|מפלג|שר |שרה |ראש הממשלה|ליכוד|יש עתיד|ש״ס|ש"ס|יהדות התורה|הציונות הדתית|טראמפ/iu;
 
 function isPolitical(item) {
   const hay = `${item.title} ${item.description || ""}`;
@@ -30,30 +14,9 @@ function isPolitical(item) {
 }
 
 function clusterItems(items) {
-  const political = items.filter(isPolitical);
-  const pool = political.length >= 8 ? political : items;
-  const clusters = [];
-  for (const item of pool) {
-    const toks = tokens(item.title);
-    let best = null;
-    let bestScore = 0;
-    for (const c of clusters) {
-      const score = jaccard(toks, c.tokens);
-      if (score > bestScore) {
-        bestScore = score;
-        best = c;
-      }
-    }
-    if (best && bestScore >= 0.28) {
-      best.items.push(item);
-      // merge tokens lightly
-      for (const t of toks) best.tokens.push(t);
-    } else {
-      clusters.push({ tokens: [...toks], items: [item] });
-    }
-  }
-  clusters.sort((a, b) => b.items.length - a.items.length || (b.items[0].publishedMs || 0) - (a.items[0].publishedMs || 0));
-  return clusters.slice(0, 8);
+  const political = (items || []).filter(isPolitical);
+  const pool = political.length >= 8 ? political : items || [];
+  return clusterSameEventItems(pool, { maxClusters: 8 });
 }
 
 function storyFromCluster(cluster) {
@@ -146,6 +109,7 @@ export async function maybeLaunchCursorPolish({ ymd, repoUrl = "https://github.c
     `Repo already has data/${ymd}.json from the deterministic GitHub Actions ingest.`,
     `Improve that file in place on branch main (workOnCurrentBranch):`,
     `- Hebrew facts-first; cluster/rank last-24h political news (~5–8 stories).`,
+    `- Merge near-duplicate same-event stories into one item with combined source links (e.g. multiple outlets on the same Eizenkot–Trump call). Do not invent new events.`,
     `- Keep Knesset plenary (~8–12 priority bills with one-line gists; rest in otherBills) and public committees.`,
     `- Committees with uploads: 2–3 Hebrew sentences from allowlisted PDF text. If there is no usable upload, summarize the official agenda item (keep "ביטול החוק" when that is the bill). Use "אין חומרי רקע" only when neither exists.`,
     `- Name glosses for non-famous figures; no open-questions / source-limitations sections.`,
@@ -185,7 +149,7 @@ export async function maybeLaunchCursorPolish({ ymd, repoUrl = "https://github.c
 
 export function composeBriefing({ ymd, news, knesset, extracts, previousBriefing }) {
   const clusters = clusterItems(news.items || []);
-  const stories = clusters.map(storyFromCluster);
+  const stories = mergeNearDuplicateStories(clusters.map(storyFromCluster));
   const changed = buildChanged({ stories, knesset, previous: previousBriefing });
   const committees = buildCommittees(knesset, extracts);
   return {
