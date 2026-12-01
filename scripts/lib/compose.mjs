@@ -82,8 +82,8 @@ function buildChanged({ stories, knesset, previous }) {
   if (!previous) {
     lines.push("אין digest קודם להשוואה — תדריך לפי 24 השעות האחרונות.");
   }
-  if (stories[0]) lines.push(`במרכז: ${stories[0].title}`);
-  if (stories[1]) lines.push(`גם: ${stories[1].title}`);
+  if (stories[0]) lines.push(stories[0].title);
+  if (stories[1]) lines.push(stories[1].title);
   if (knesset.plenary) {
     lines.push(
       `בכנסת: מליאה מ־${knesset.plenary.time || "—"} (${knesset.plenary.billCount || knesset.plenary.priorityBills?.length || 0} הצעות); ${knesset.committees.length} ועדות פתוחות.`

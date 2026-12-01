@@ -114,7 +114,7 @@
     if (!stories?.length) return "";
     return `
       <section class="section">
-        <h2>סיפורים מדורגים</h2>
+        <h2>סיפורים מרכזיים</h2>
         ${stories
           .map(
             (story, i) => `
@@ -508,11 +508,11 @@
 
   function renderBriefing(data) {
     const changed = (data.changed || [])
-      .map((line) => `<li>${escapeHtml(line)}</li>`)
+      .map((line) => `<li>${escapeHtml(String(line).replace(/^(?:במרכז|גם)\s*:\s*/u, ""))}</li>`)
       .join("");
     return `
       <section class="section">
-        <h2>מה השתנה מאז אתמול</h2>
+        <h2>עיקר</h2>
         <ul class="bullets">${changed}</ul>
       </section>
       ${renderStories(data.stories)}
