@@ -1,15 +1,50 @@
 /** Minimal RSS/Atom item extractor (no npm deps). */
 
+const NAMED_ENTITIES = {
+  nbsp: " ",
+  amp: "&",
+  lt: "<",
+  gt: ">",
+  quot: '"',
+  apos: "'",
+  hellip: "…",
+  mdash: "—",
+  ndash: "–",
+  lsquo: "’",
+  rsquo: "’",
+  ldquo: "“",
+  rdquo: "”",
+  laquo: "«",
+  raquo: "»",
+};
+
+function entityChar(code) {
+  if (!Number.isFinite(code) || code < 0 || code > 0x10ffff) return "";
+  if (code === 0xa0) return " ";
+  if (code < 32 && code !== 9 && code !== 10 && code !== 13) return "";
+  try {
+    return String.fromCodePoint(code);
+  } catch {
+    return "";
+  }
+}
+
 function decodeEntities(s) {
-  return String(s || "")
-    .replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, "$1")
-    .replace(/&lt;/g, "<")
-    .replace(/&gt;/g, ">")
-    .replace(/&amp;/g, "&")
-    .replace(/&quot;/g, '"')
-    .replace(/&#39;/g, "'")
-    .replace(/&apos;/g, "'")
+  let text = String(s || "").replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, "$1");
+  for (let pass = 0; pass < 3; pass += 1) {
+    const next = text
+      .replace(/&#x([0-9a-fA-F]+);/g, (_, hex) => entityChar(Number.parseInt(hex, 16)))
+      .replace(/&#(\d+);/g, (_, num) => entityChar(Number.parseInt(num, 10)))
+      .replace(/&([a-zA-Z]+);/g, (match, name) => {
+        const value = NAMED_ENTITIES[name.toLowerCase()];
+        return value === undefined ? match : value;
+      });
+    if (next === text) break;
+    text = next;
+  }
+  return text
     .replace(/<[^>]+>/g, " ")
+    .replace(/\u00a0/g, " ")
     .replace(/\s+/g, " ")
     .trim();
 }
@@ -143,3 +178,5 @@ export async function fetchNewsWindow({ hours = 24, now = new Date() } = {}) {
     errors,
   };
 }
+
+export { decodeEntities };

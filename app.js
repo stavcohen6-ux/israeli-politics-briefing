@@ -34,8 +34,42 @@
     return `${weekday} · ${d}.${m}.${y}`;
   }
 
+  function decodeText(value) {
+    let text = String(value ?? "");
+    const named = {
+      nbsp: " ",
+      amp: "&",
+      lt: "<",
+      gt: ">",
+      quot: '"',
+      apos: "'",
+      hellip: "…",
+      mdash: "—",
+      ndash: "–",
+    };
+    for (let pass = 0; pass < 3; pass += 1) {
+      const next = text
+        .replace(/&#x([0-9a-fA-F]+);/g, (_, hex) => {
+          const code = Number.parseInt(hex, 16);
+          if (code === 0xa0) return " ";
+          if (!Number.isFinite(code) || code < 32 || code > 0x10ffff) return "";
+          return String.fromCodePoint(code);
+        })
+        .replace(/&#(\d+);/g, (_, num) => {
+          const code = Number.parseInt(num, 10);
+          if (code === 160) return " ";
+          if (!Number.isFinite(code) || code < 32 || code > 0x10ffff) return "";
+          return String.fromCodePoint(code);
+        })
+        .replace(/&([a-zA-Z]+);/g, (match, name) => named[name.toLowerCase()] ?? match);
+      if (next === text) break;
+      text = next;
+    }
+    return text.replace(/\u00a0/g, " ").replace(/[ \t]{2,}/g, " ");
+  }
+
   function escapeHtml(value) {
-    return String(value)
+    return decodeText(value)
       .replaceAll("&", "&amp;")
       .replaceAll("<", "&lt;")
       .replaceAll(">", "&gt;")
