@@ -13,55 +13,124 @@
       "title": "הקמת ממשלה: בנט־איזנקוט מול החרדים; דחיית אחדות עם נתניהו",
       "body": "בנט אמר כי כ־90% מהנושאים סוכמו מול \"ישר!\" לקראת הסכם קואליציוני עם איזנקוט, וכי ממתינים למתווה גיוס מוסכם. איזנקוט דחה את הצעת האחדות של נתניהו (\"זו הצטרפות לקואליציית נתניהו נוספת\"), שיגר מסר על \"ימי מבחן\", ובגוש השינוי מדווחים על היערכות להשבעת ממשלה בשבוע הבא — ואם השיחות עם החרדים ייכשלו, על קואליציה של כ־48 ח\"כים.",
       "sources": [
-        { "label": "JPost — Bennett 90%", "url": "https://www.jpost.com/israel-news/politics-and-diplomacy/article-916637" },
-        { "label": "ynet — מסר איזנקוט / בנט", "url": "https://www.ynet.co.il/news/article/skevebiyme" },
-        { "label": "JPost — Eisenkot rejects unity", "url": "https://www.jpost.com/israel-news/politics-and-diplomacy/article-916614" },
-        { "label": "ynet — תוכנית לכישלון מו\"מ עם החרדים", "url": "https://www.ynet.co.il/news/article/rkeo9mijqg" }
+        {
+          "label": "JPost — Bennett 90%",
+          "url": "https://www.jpost.com/israel-news/politics-and-diplomacy/article-916637"
+        },
+        {
+          "label": "ynet — מסר איזנקוט / בנט",
+          "url": "https://www.ynet.co.il/news/article/skevebiyme"
+        },
+        {
+          "label": "JPost — Eisenkot rejects unity",
+          "url": "https://www.jpost.com/israel-news/politics-and-diplomacy/article-916614"
+        },
+        {
+          "label": "ynet — תוכנית לכישלון מו\"מ עם החרדים",
+          "url": "https://www.ynet.co.il/news/article/rkeo9mijqg"
+        }
       ]
     },
     {
       "title": "יהדות התורה: דרישות תפקידים והסתייגות ממתווה הגיוס",
       "body": "יהדות התורה דרשה את תפקיד יו\"ר הכנסת במגעים מול נציגי איזנקוט. הרב משה הלל הירש — המנהיג הרוחני של דגל התורה — אמר שאינו מתרשם שיגיעו להסכמות עם גוש השינוי. מעריב דיווח על לחץ מצד הליכוד על הרבנים למנוע הצטרפות ליהדות התורה לממשלת איזנקוט, ועל דרישת חתימות מצד החרדים על מתווה הגיוס.",
       "sources": [
-        { "label": "walla — דרישת יו\"ר הכנסת", "url": "https://www.walla.co.il/news/israel/383963850" },
-        { "label": "ynet — הרב הירש", "url": "https://www.ynet.co.il/news/article/h16uvxijmg" },
-        { "label": "מעריב — לחץ הליכוד", "url": "https://www.maariv.co.il/news/politics/article-1393853" }
+        {
+          "label": "walla — דרישת יו\"ר הכנסת",
+          "url": "https://www.walla.co.il/news/israel/383963850"
+        },
+        {
+          "label": "ynet — הרב הירש",
+          "url": "https://www.ynet.co.il/news/article/h16uvxijmg"
+        },
+        {
+          "label": "מעריב — לחץ הליכוד",
+          "url": "https://www.maariv.co.il/news/politics/article-1393853"
+        }
+      ],
+      "figures": [
+        {
+          "name": "הרב משה הלל הירש",
+          "role": "המנהיג הרוחני של דגל התורה"
+        }
       ]
     },
     {
       "title": "כוח ייצוב בעזה ומועצת השלום באו\"ם",
       "body": "ישראל אישרה/קידמה כניסת כוח ייצוב בינלאומי (ISF); לפי דיווחים נבחן פיילוט ראשוני. ניקולאי מלאדנוב — נציג מועצת השלום לעזה (לשעבר מתאם האו״ם למזרח התיכון) — אמר באו\"ם שישראל עמדה רק חלקית בהתחייבויותיה וקרא להפסיק תקיפות שאינן מענה לאיום מיידי. הארץ דיווח כי בעזה סבורים שהחלטת הקבינט נועדה למשוך זמן; מעריב הביא אזהרה של אלוף (מיל׳) גיורא איילנד — ראש המועצה לביטחון לאומי לשעבר — מפני פיגועים עם כניסת הכוח.",
       "sources": [
-        { "label": "JPost — Mladenov", "url": "https://www.jpost.com/middle-east/article-916631" },
-        { "label": "ynet — מלאדנוב", "url": "https://www.ynet.co.il/news/article/hkksyqsjxg" },
-        { "label": "walla — מלאדנוב", "url": "https://www.walla.co.il/news/israel/383963858" },
-        { "label": "JPost — ISF entry", "url": "https://www.jpost.com/middle-east/article-916607" },
-        { "label": "הארץ דרך Google News", "url": "https://news.google.com/rss/articles/CBMiqwFBVV95cUxOWUVvclhiaDRackRQeWxNX2NRd19iUDE5Nnp0Q1F1eDgtcmNsa2xPeng0bEszRG1KZ212QVRZYU4zVzVXbnBjVVVVU1RjMGx6cHRNUTA1N01DemtZSU02ZEVNUWtRSVNnV0pBNThzTXF6X09xSEprei0tSkd1MzZqV2ZfSk1pTUVraUszSklOamxGb1RhZUtqMXV1Wi05U3RtV0tZdHVUVTdib00?oc=5" },
-        { "label": "מעריב — איילנד", "url": "https://www.maariv.co.il/news/politics/article-1393935" }
+        {
+          "label": "JPost — Mladenov",
+          "url": "https://www.jpost.com/middle-east/article-916631"
+        },
+        {
+          "label": "ynet — מלאדנוב",
+          "url": "https://www.ynet.co.il/news/article/hkksyqsjxg"
+        },
+        {
+          "label": "walla — מלאדנוב",
+          "url": "https://www.walla.co.il/news/israel/383963858"
+        },
+        {
+          "label": "JPost — ISF entry",
+          "url": "https://www.jpost.com/middle-east/article-916607"
+        },
+        {
+          "label": "הארץ דרך Google News",
+          "url": "https://news.google.com/rss/articles/CBMiqwFBVV95cUxOWUVvclhiaDRackRQeWxNX2NRd19iUDE5Nnp0Q1F1eDgtcmNsa2xPeng0bEszRG1KZ212QVRZYU4zVzVXbnBjVVVVU1RjMGx6cHRNUTA1N01DemtZSU02ZEVNUWtRSVNnV0pBNThzTXF6X09xSEprei0tSkd1MzZqV2ZfSk1pTUVraUszSklOamxGb1RhZUtqMXV1Wi05U3RtV0tZdHVUVTdib00?oc=5"
+        },
+        {
+          "label": "מעריב — איילנד",
+          "url": "https://www.maariv.co.il/news/politics/article-1393935"
+        }
       ]
     },
     {
       "title": "טראמפ: אין תמיכה בתקיפה ישראלית באיראן לפני ממשלה חדשה",
       "body": "Times of Israel דיווח כי טראמפ אמר שאינו תומך בתקיפה ישראלית באיראן עד שתוקם ממשלה חדשה — קישור בין לוח הזמנים הביטחוני לבין המו\"מ הקואליציוני בישראל.",
       "sources": [
-        { "label": "ToI דרך Google News", "url": "https://news.google.com/rss/articles/CBMitgFBVV95cUxPX3hwQm9CXzRsOGwtSlJFUHNjTEUwa1FTbW1zNlhpU043TTRUYnVfektoVUlZUklSbXdKM0REc0ZJVDFOZDJ2WDB6T3NLMkNkQmhfZVJvVjRrb1BnZl93UEcwR04xdWhtMHFQcFZOYUt3dWtTQnBydndtdzBaOEV4SmVJRkpKRXhZZnBQYVdMdVNiS0hmWC1BTl8xTV82RzNYOFZSQ0JLbllldDFnS1Z2WlZTSnJid9IBuwFBVV95cUxNS29SQmlPSXRYOGMtTWI5X3lLTG5lLTlwbnpIV3c0VXpQQW00VUI5UmdRU0FHMVd4V3lZZDRvQWplUDJsbHlILTN2T3lVekJmX2RxUzhOSGZRcmM5Y2NWVk1EdkRmZkx1R0ltRnRHWGFrYVM4SDNCZ29kSnJUbU9jOGxGa29EaF83TnNxRk8zMVdDUkJ0TVp2YlNTSXNFSk4yc0lMc3VTNWVKc1FpajVpUGJSODlBY1FVbjRJ?oc=5" }
+        {
+          "label": "ToI דרך Google News",
+          "url": "https://news.google.com/rss/articles/CBMitgFBVV95cUxPX3hwQm9CXzRsOGwtSlJFUHNjTEUwa1FTbW1zNlhpU043TTRUYnVfektoVUlZUklSbXdKM0REc0ZJVDFOZDJ2WDB6T3NLMkNkQmhfZVJvVjRrb1BnZl93UEcwR04xdWhtMHFQcFZOYUt3dWtTQnBydndtdzBaOEV4SmVJRkpKRXhZZnBQYVdMdVNiS0hmWC1BTl8xTV82RzNYOFZSQ0JLbllldDFnS1Z2WlZTSnJid9IBuwFBVV95cUxNS29SQmlPSXRYOGMtTWI5X3lLTG5lLTlwbnpIV3c0VXpQQW00VUI5UmdRU0FHMVd4V3lZZDRvQWplUDJsbHlILTN2T3lVekJmX2RxUzhOSGZRcmM5Y2NWVk1EdkRmZkx1R0ltRnRHWGFrYVM4SDNCZ29kSnJUbU9jOGxGa29EaF83TnNxRk8zMVdDUkJ0TVp2YlNTSXNFSk4yc0lMc3VTNWVKc1FpajVpUGJSODlBY1FVbjRJ?oc=5"
+        }
       ]
     },
     {
       "title": "כתב אישום ברצח נתנאל שקרון ומהומה בבית הדין הצבאי",
       "body": "הוגש כתב אישום (כולל בקשה לעונש מוות, לפי דיווחים) נגד קדרי סמארה — הנאשם ברצח נתנאל שקרון ז״ל; בדיון נרשמה תקרית סביב סנגורית שעוכבה לחקירה בחשד לאיומים על בן גביר.",
       "sources": [
-        { "label": "ynet — כתב אישום / מהומה", "url": "https://www.ynet.co.il/news/article/hkcmfbo1xe" },
-        { "label": "walla — סנגורית / בן גביר", "url": "https://www.walla.co.il/news/israel/383963870" },
-        { "label": "כאן 11 דרך Google News", "url": "https://news.google.com/rss/articles/CBMiZ0FVX3lxTE1UNGRBdWxqZmhkNklsaU5ZTDlyQnF5NnlFZ1ZxN3o0ek9aVlNmVlNHZ2JFOXc5M2M1UW1ZNEE4VERMdlAtVWhhbjlVeTg2R2RqMUZxYV9kSjYzTTRnWjV2OGpHR2RKTVE?oc=5" }
+        {
+          "label": "ynet — כתב אישום / מהומה",
+          "url": "https://www.ynet.co.il/news/article/hkcmfbo1xe"
+        },
+        {
+          "label": "walla — סנגורית / בן גביר",
+          "url": "https://www.walla.co.il/news/israel/383963870"
+        },
+        {
+          "label": "כאן 11 דרך Google News",
+          "url": "https://news.google.com/rss/articles/CBMiZ0FVX3lxTE1UNGRBdWxqZmhkNklsaU5ZTDlyQnF5NnlFZ1ZxN3o0ek9aVlNmVlNHZ2JFOXc5M2M1UW1ZNEE4VERMdlAtVWhhbjlVeTg2R2RqMUZxYV9kSjYzTTRnWjV2OGpHR2RKTVE?oc=5"
+        }
+      ],
+      "figures": [
+        {
+          "name": "קדרי סמארה",
+          "role": "נאשם בתיק רצח שסוקר בתקשורת"
+        }
       ]
     },
     {
       "title": "עימות משפטי סביב תיקי נתניהו",
       "body": "ynet דיווח על עימות חריף בין אביחי מנדלבליט לבין פרקליט נתניהו סביב פרשת הרפז. מעריב הביא הערכה של עו״ד ינון סרטל — סגן פרקליט המדינה לשעבר — כי תיקים 2000 ו־4000 חלשים וכי הדרמה הגדולה בתיק 1000.",
       "sources": [
-        { "label": "ynet — מנדלבליט", "url": "https://www.ynet.co.il/news/article/rj1111ubiyxx" },
-        { "label": "מעריב — תיקים", "url": "https://www.maariv.co.il/news/law/article-1393892" }
+        {
+          "label": "ynet — מנדלבליט",
+          "url": "https://www.ynet.co.il/news/article/rj1111ubiyxx"
+        },
+        {
+          "label": "מעריב — תיקים",
+          "url": "https://www.maariv.co.il/news/law/article-1393892"
+        }
       ]
     }
   ],
@@ -69,16 +138,56 @@
     "time": "16:00",
     "title": "מליאה",
     "priorityBills": [
-      { "name": "חוק-יסוד: השפיטה", "gist": "מוצע לקבוע שעניינים צבאיים בעלי אופי מבצעי ומלחמתי אינם שפיטים ושבית המשפט אינו מוסמך לדון בהם." },
-      { "name": "פקודת המשטרה", "gist": "ביטול סעיפים שהעניקו לשר סמכויות נרחבות בניהול המשטרה, במטרה לצמצם כפיפות פוליטית ולהשיב עצמאות לגוף." },
-      { "name": "איסור טיפול המרה לקטין", "gist": "איסור על מתן טיפול המרה לקטין או הפנייתו לטיפול כזה, להגנה על כבודו, חירותו ובריאותו." },
-      { "name": "ועדות חקירה", "gist": "מתן סמכות למליאת הכנסת, ברוב חבריה ועל בסיס בקשה של לפחות 40 ח״כים, להקים ועדת חקירה בעניין בעל חשיבות ציבורית חיונית." },
-      { "name": "ריבונות מעלה אדומים", "gist": "החלת המשפט, השיפוט והמינהל של מדינת ישראל על שטח מעלה אדומים." },
-      { "name": "תחבורה ציבורית בשבת", "gist": "הרשאת רשויות מקומיות להפעיל תחבורה ציבורית ביום מנוחה ובליל שישי, בין היתר אל מוקדי בילוי." },
-      { "name": "הגנה על עיתונאים", "gist": "הוספת עבירת תקיפת עיתונאי או איש צוותו בחוק העונשין כשהתקיפה קשורה למילוי התפקיד." },
-      { "name": "שלילת קצבאות ממחבלים", "gist": "הרחבת שלילת גמלאות מביטוח לאומי והורדת רף המאסר לעבירות עם מניע לאומני או זיקה לטרור." },
-      { "name": "סיוע ללומדי תורה", "gist": "התניית סיוע כלכלי ללומדי תורה וסטודנטים נזקקים במילוי חובות לפי חוק שירות ביטחון." },
-      { "name": "חוקי עזר בימי מנוחה", "gist": "ביטול סמכות שר הפנים לעכב או לחסום פרסום חוקי עזר על פתיחת עסקים בשבת ובימי מנוחה." }
+      {
+        "name": "חוק-יסוד: השפיטה",
+        "gist": "מוצע לקבוע שעניינים צבאיים בעלי אופי מבצעי ומלחמתי אינם שפיטים ושבית המשפט אינו מוסמך לדון בהם.",
+        "plainHe": "מהות ההצעה: מוצע לקבוע שעניינים צבאיים בעלי אופי מבצעי ומלחמתי אינם שפיטים ושבית המשפט אינו מוסמך לדון בהם"
+      },
+      {
+        "name": "פקודת המשטרה",
+        "gist": "ביטול סעיפים שהעניקו לשר סמכויות נרחבות בניהול המשטרה, במטרה לצמצם כפיפות פוליטית ולהשיב עצמאות לגוף.",
+        "plainHe": "מהות ההצעה: ביטול סעיפים שהעניקו לשר סמכויות נרחבות בניהול המשטרה, במטרה לצמצם כפיפות פוליטית ולהשיב עצמאות לגוף"
+      },
+      {
+        "name": "איסור טיפול המרה לקטין",
+        "gist": "איסור על מתן טיפול המרה לקטין או הפנייתו לטיפול כזה, להגנה על כבודו, חירותו ובריאותו.",
+        "plainHe": "מהות ההצעה: איסור על מתן טיפול המרה לקטין או הפנייתו לטיפול כזה, להגנה על כבודו, חירותו ובריאותו"
+      },
+      {
+        "name": "ועדות חקירה",
+        "gist": "מתן סמכות למליאת הכנסת, ברוב חבריה ועל בסיס בקשה של לפחות 40 ח״כים, להקים ועדת חקירה בעניין בעל חשיבות ציבורית חיונית.",
+        "plainHe": "מהות ההצעה: מתן סמכות למליאת הכנסת, ברוב חבריה ועל בסיס בקשה של לפחות 40 ח״כים, להקים ועדת חקירה בעניין בעל חשיבות…"
+      },
+      {
+        "name": "ריבונות מעלה אדומים",
+        "gist": "החלת המשפט, השיפוט והמינהל של מדינת ישראל על שטח מעלה אדומים.",
+        "plainHe": "מהות ההצעה: החלת המשפט, השיפוט והמינהל של מדינת ישראל על שטח מעלה אדומים"
+      },
+      {
+        "name": "תחבורה ציבורית בשבת",
+        "gist": "הרשאת רשויות מקומיות להפעיל תחבורה ציבורית ביום מנוחה ובליל שישי, בין היתר אל מוקדי בילוי.",
+        "plainHe": "מהות ההצעה: הרשאת רשויות מקומיות להפעיל תחבורה ציבורית ביום מנוחה ובליל שישי, בין היתר אל מוקדי בילוי"
+      },
+      {
+        "name": "הגנה על עיתונאים",
+        "gist": "הוספת עבירת תקיפת עיתונאי או איש צוותו בחוק העונשין כשהתקיפה קשורה למילוי התפקיד.",
+        "plainHe": "מחמירים את ההגנה הפלילית על עיתונאים ואנשי צוות בעת מילוי התפקיד."
+      },
+      {
+        "name": "שלילת קצבאות ממחבלים",
+        "gist": "הרחבת שלילת גמלאות מביטוח לאומי והורדת רף המאסר לעבירות עם מניע לאומני או זיקה לטרור.",
+        "plainHe": "מהות ההצעה: הרחבת שלילת גמלאות מביטוח לאומי והורדת רף המאסר לעבירות עם מניע לאומני או זיקה לטרור"
+      },
+      {
+        "name": "סיוע ללומדי תורה",
+        "gist": "התניית סיוע כלכלי ללומדי תורה וסטודנטים נזקקים במילוי חובות לפי חוק שירות ביטחון.",
+        "plainHe": "מהות ההצעה: התניית סיוע כלכלי ללומדי תורה וסטודנטים נזקקים במילוי חובות לפי חוק שירות ביטחון"
+      },
+      {
+        "name": "חוקי עזר בימי מנוחה",
+        "gist": "ביטול סמכות שר הפנים לעכב או לחסום פרסום חוקי עזר על פתיחת עסקים בשבת ובימי מנוחה.",
+        "plainHe": "מהות ההצעה: ביטול סמכות שר הפנים לעכב או לחסום פרסום חוקי עזר על פתיחת עסקים בשבת ובימי מנוחה"
+      }
     ],
     "otherBills": [
       "התגמולים לנפגעי פעולות איבה — קבורה בחלקה לבחירת המשפחה",
@@ -124,23 +233,26 @@
     {
       "time": "09:00",
       "title": "הוועדה המסדרת",
-      "summary": "אין חומרי רקע",
+      "summary": "עדיין אין מסמכים רשמיים; הנושא בסדר היום הוא המסדרת.",
       "agendaUrl": "http://main.knesset.gov.il/Activity/committees/Pages/AllCommitteesAgenda.aspx?Tab=3&ItemID=2247765",
-      "background": []
+      "background": [],
+      "plainHe": "על הפרק בוועדה: המסדרת"
     },
     {
       "time": "09:00",
       "title": "ועדה מיוחדת לחוק־יסוד: השפיטה ולחוק בתי המשפט",
-      "summary": "אין חומרי רקע · ייתכנו הצבעות",
+      "summary": "עדיין אין מסמכים רשמיים; הנושא בסדר היום הוא ועדה מיוחדת לחוק־יסוד: השפיטה ולחוק בתי המשפט.",
       "agendaUrl": "http://main.knesset.gov.il/Activity/committees/Pages/AllCommitteesAgenda.aspx?Tab=3&ItemID=2247829",
-      "background": []
+      "background": [],
+      "plainHe": "על הפרק בוועדה: ועדה מיוחדת לחוק־יסוד: השפיטה ולחוק בתי המשפט"
     },
     {
       "time": "09:00",
       "title": "ועדה מיוחדת לחוק היועץ המשפטי לממשלה",
-      "summary": "אין חומרי רקע · ייתכנו הצבעות",
+      "summary": "עדיין אין מסמכים רשמיים; הנושא בסדר היום הוא ועדה מיוחדת לחוק היועץ המשפטי לממשלה.",
       "agendaUrl": "http://main.knesset.gov.il/Activity/committees/Pages/AllCommitteesAgenda.aspx?Tab=3&ItemID=2247845",
-      "background": []
+      "background": [],
+      "plainHe": "על הפרק בוועדה: ועדה מיוחדת לחוק היועץ המשפטי לממשלה"
     },
     {
       "time": "09:00",
@@ -149,24 +261,36 @@
       "agendaUrl": "http://main.knesset.gov.il/Activity/committees/Pages/AllCommitteesAgenda.aspx?Tab=3&ItemID=2247855",
       "agendaNote": "עד כ־14:00",
       "background": [
-        { "label": "מסמך רקע", "url": "https://fs.knesset.gov.il/26/Committees/26_cs_bg_16529384.pdf" },
-        { "label": "עתירות/נספחים", "url": "https://fs.knesset.gov.il/26/Committees/26_cs_bg_16529366.pdf" },
-        { "label": "מכתב ייעוץ משפטי", "url": "https://fs.knesset.gov.il/26/Committees/26_cs_bg_16529349.pdf" }
-      ]
+        {
+          "label": "מסמך רקע",
+          "url": "https://fs.knesset.gov.il/26/Committees/26_cs_bg_16529384.pdf"
+        },
+        {
+          "label": "עתירות/נספחים",
+          "url": "https://fs.knesset.gov.il/26/Committees/26_cs_bg_16529366.pdf"
+        },
+        {
+          "label": "מכתב ייעוץ משפטי",
+          "url": "https://fs.knesset.gov.il/26/Committees/26_cs_bg_16529349.pdf"
+        }
+      ],
+      "plainHe": "תקציר: לפי מסמך רקע של משרד התקשורת, הדיון נסוב על מעבר מאסדרה ישנה (כבלים/לוויין ושני רגולטורים) לאסדרה אחודה…"
     },
     {
       "time": "10:00",
       "title": "הוועדה הזמנית לענייני כספים",
-      "summary": "אין חומרי רקע",
+      "summary": "עדיין אין מסמכים רשמיים; הנושא בסדר היום הוא לענייני כספים.",
       "agendaUrl": "http://main.knesset.gov.il/Activity/committees/Pages/AllCommitteesAgenda.aspx?Tab=3&ItemID=2247839",
-      "background": []
+      "background": [],
+      "plainHe": "על הפרק בוועדה: לענייני כספים"
     },
     {
       "time": "11:00",
       "title": "הוועדה המיוחדת לשוויון חברתי־כלכלי",
-      "summary": "אין חומרי רקע",
+      "summary": "עדיין אין מסמכים רשמיים; הנושא בסדר היום הוא לשוויון חברתי־כלכלי.",
       "agendaUrl": "http://main.knesset.gov.il/Activity/committees/Pages/AllCommitteesAgenda.aspx?Tab=3&ItemID=2247727",
-      "background": []
+      "background": [],
+      "plainHe": "עוקבים אחרי תקציבי תוכנית החומש לחברה הערבית — לאן הולך הכסף."
     },
     {
       "time": "11:00",
@@ -174,10 +298,20 @@
       "summary": "תקציר: חומרי רקע מגורמים חיצוניים מתארים המשך גל אלימות — כ־144 קורבנות במחצית הראשונה של 2026 ושיעור פענוח נמוך — ומציגים את הפשיעה גם כמשבר רווחה ונפש, כולל איומים על עובדים סוציאליים. ד״ר ערן שמיר־בורר — מנהל המרכז לביטחון לאומי ודמוקרטיה במכון הישראלי לדמוקרטיה — מציע במסמך מדיניות קבינט ייעודי, תוכנית חומש וצמצום פוליטיזציה של מינויים במשטרה.",
       "agendaUrl": "http://main.knesset.gov.il/Activity/committees/Pages/AllCommitteesAgenda.aspx?Tab=3&ItemID=2247783",
       "background": [
-        { "label": "דוח מעקב", "url": "https://fs.knesset.gov.il/26/Committees/26_cs_bg_16552164.pdf" },
-        { "label": "איגוד העו״ס", "url": "https://fs.knesset.gov.il/26/Committees/26_cs_bg_16524780.pdf" },
-        { "label": "מכון הישראלי לדמוקרטיה", "url": "https://fs.knesset.gov.il/26/Committees/26_cs_bg_16521001.pdf" }
-      ]
+        {
+          "label": "דוח מעקב",
+          "url": "https://fs.knesset.gov.il/26/Committees/26_cs_bg_16552164.pdf"
+        },
+        {
+          "label": "איגוד העו״ס",
+          "url": "https://fs.knesset.gov.il/26/Committees/26_cs_bg_16524780.pdf"
+        },
+        {
+          "label": "מכון הישראלי לדמוקרטיה",
+          "url": "https://fs.knesset.gov.il/26/Committees/26_cs_bg_16521001.pdf"
+        }
+      ],
+      "plainHe": "דיון בפשיעה ובאלימות בחברה הערבית — מה קורה לאנשים ולביטחון האישי."
     },
     {
       "time": "12:00",
@@ -185,10 +319,30 @@
       "summary": "תקציר: חומרי הרקע כוללים את נוסח חוק העמדה לדין (טבח שמיני עצרת) להסדרת העמדה לדין בבית משפט צבאי, ופרוטוקולים קודמים של ועדת החוקה על חקיקה ופיקוח תקציבי ליישום. הישיבה היום ממשיכה את קו הפיקוח על יישום החוק מול משרדי הביטחון, המשפטים וביטחון לאומי.",
       "agendaUrl": "http://main.knesset.gov.il/Activity/committees/Pages/AllCommitteesAgenda.aspx?Tab=3&ItemID=2247731",
       "background": [
-        { "label": "פרוטוקול קודם", "url": "https://fs.knesset.gov.il/26/Committees/26_cs_bg_16553899.pdf" },
-        { "label": "נוסח החוק", "url": "https://fs.knesset.gov.il/26/Committees/26_cs_bg_16553867.pdf" },
-        { "label": "פיקוח תקציבי", "url": "https://fs.knesset.gov.il/26/Committees/26_cs_bg_16553864.pdf" }
-      ]
+        {
+          "label": "פרוטוקול קודם",
+          "url": "https://fs.knesset.gov.il/26/Committees/26_cs_bg_16553899.pdf"
+        },
+        {
+          "label": "נוסח החוק",
+          "url": "https://fs.knesset.gov.il/26/Committees/26_cs_bg_16553867.pdf"
+        },
+        {
+          "label": "פיקוח תקציבי",
+          "url": "https://fs.knesset.gov.il/26/Committees/26_cs_bg_16553864.pdf"
+        }
+      ],
+      "plainHe": "תקציר: חומרי הרקע כוללים את נוסח חוק העמדה לדין (טבח שמיני עצרת) להסדרת העמדה לדין בבית משפט צבאי, ופרוטוקולים קודמים…"
     }
-  ]
+  ],
+  "takeaways": [
+    "מגעי הקמת ממשלה סביב גוש איזנקוט/בנט מול יהדות התורה, ודחיית הצעת אחדות של נתניהו",
+    "בזירה הביטחונית־מדינית: קידום כניסת כוח ייצוב בינלאומי לעזה וביקורת נציג מועצת השלום באו\"ם; טראמפ קשר תקיפה…",
+    "הקמת ממשלה: בנט־איזנקוט מול החרדים; דחיית אחדות עם נתניהו"
+  ],
+  "dayMap": {
+    "news": "מגעי הקמת ממשלה סביב גוש איזנקוט/בנט מול יהדות התורה, ודחיית הצעת אחדות של נתניהו",
+    "plenary": "במליאה ב־16:00: כ־45 הצעות חוק על הפרק — מה שיאושר ישפיע על החוק בפועל.",
+    "committees": "8 ועדות פתוחות על הפרק. בין השאר: המסדרת; ועדה מיוחדת לחוק־יסוד: השפיטה ולחוק בתי המשפט"
+  }
 }

@@ -5,6 +5,14 @@ import { summarizeSnippets } from "./pdf-extract.mjs";
 import { mergeCommitteeText } from "./agenda-subject.mjs";
 import { clusterSameEventItems, mergeNearDuplicateStories } from "./story-merge.mjs";
 import { attachExternalNotes } from "./external-note.mjs";
+import {
+  buildDayMap,
+  buildTakeaways,
+  enrichBills,
+  enrichCommittee,
+  enrichStoryWho,
+  plainHeFromBill,
+} from "./plain-language.mjs";
 
 const POLITICAL_RE =
   /כנסת|ממשל|קואליצ|אופוזיצ|נתניהו|בנט|איזנקוט|גנץ|לפיד|סמוטריץ|בן גביר|חוק[־\- ]?יסוד|בג["״]ץ|יועמ|פרקליט|תקציב|ועד[הת]|מליאה|גיוס|חרד|התנחל|עזה|חמאס|איראן|ביטחון|משטרה|בחירות|מפלג|שר |שרה |ראש הממשלה|ליכוד|יש עתיד|ש״ס|ש"ס|יהדות התורה|הציונות הדתית|טראמפ/iu;
@@ -77,16 +85,34 @@ function buildCommittees(knesset, extracts, newsItems) {
     };
   });
   // Soft path: optional רקע חיצוני from already-fetched allowlisted news (reveal via UI button).
-  return attachExternalNotes(base, newsItems);
+  return attachExternalNotes(base, newsItems).map(enrichCommittee);
 }
 
 function stripInternal(plenary) {
   if (!plenary) return null;
+  const priorityBills = enrichBills(
+    (plenary.priorityBills || []).map((b) => ({
+      name: b.name,
+      gist: b.gist,
+      plainHe: b.plainHe || plainHeFromBill(b),
+    }))
+  );
+  const otherBills = (plenary.otherBills || []).map((line) => {
+    if (typeof line === "string") {
+      const split = line.split(/\s+[—–-]\s+/u);
+      const name = split[0] || line;
+      const gist = split.slice(1).join(" — ") || line;
+      const plainHe = plainHeFromBill({ name, gist });
+      return plainHe ? `${name} — ${gist} · ${plainHe}` : line;
+    }
+    const plainHe = line.plainHe || plainHeFromBill(line);
+    return plainHe ? { ...line, plainHe } : line;
+  });
   return {
     time: plenary.time,
     title: plenary.title,
-    priorityBills: (plenary.priorityBills || []).map((b) => ({ name: b.name, gist: b.gist })),
-    otherBills: plenary.otherBills || [],
+    priorityBills,
+    otherBills,
     torNote: plenary.torNote,
     torUrl: plenary.torUrl,
   };
@@ -113,8 +139,9 @@ export async function maybeLaunchCursorPolish({ ymd, repoUrl = "https://github.c
     `- Keep Knesset plenary (~8–12 priority bills with one-line gists; rest in otherBills) and public committees.`,
     `- Committees with uploads: 2–3 Hebrew sentences from allowlisted PDF text. If there is no usable upload, summarize the official agenda item (keep "ביטול החוק" when that is the bill). Use "אין חומרי רקע" only when neither exists.`,
     `- Keep optional committees[].externalNote { text, sources[] } when present (allowlisted non-Knesset blurb for the UI button). Notes must explain the discussion topic/bill background, not narrate a sitting that already started. Do not invent notes; preserve לא מכנסת labeling in the client.`,
-    `- Name glosses for non-famous figures; no open-questions / source-limitations sections.`,
-    `- Preserve JSON schema used by app.js (date, newsDate, weekdayHe, changed, stories[], plenary, committees[], optional externalNote).`,
+    `- Name glosses for non-famous figures + optional figures[].whyToday when context is enough (no speculation); no open-questions / source-limitations sections.`,
+    `- Ordinary-reader fields: takeaways[] (≤3 plain Hebrew from עיקר/news), dayMap {news,plenary,committees}, bills/committees plainHe (“במילים פשוטות”), softer empty summaries when agenda subject exists.`,
+    `- Preserve JSON schema used by app.js (date, newsDate, weekdayHe, changed, stories[], takeaways, dayMap, plenary, committees[], optional externalNote / plainHe / figures).`,
     `Commit and push to main so GitHub Pages redeploys. Do not open a PR.`,
   ].join("\n");
 
@@ -150,18 +177,23 @@ export async function maybeLaunchCursorPolish({ ymd, repoUrl = "https://github.c
 
 export function composeBriefing({ ymd, news, knesset, extracts, previousBriefing }) {
   const clusters = clusterItems(news.items || []);
-  const stories = mergeNearDuplicateStories(clusters.map(storyFromCluster));
+  const stories = mergeNearDuplicateStories(clusters.map(storyFromCluster)).map(enrichStoryWho);
   const changed = buildChanged({ stories, previous: previousBriefing });
   const committees = buildCommittees(knesset, extracts, news.items || []);
+  const plenary = stripInternal(knesset.plenary);
+  const takeaways = buildTakeaways({ changed, stories });
+  const dayMap = buildDayMap({ stories, changed, plenary, committees });
   const newsDate = previousJerusalemYmd(ymd);
   return {
     date: ymd,
     newsDate,
     weekdayHe: weekdayHeFromYmd(ymd),
     newsWeekdayHe: weekdayHeFromYmd(newsDate),
+    takeaways,
+    dayMap,
     changed,
     stories,
-    plenary: stripInternal(knesset.plenary),
+    plenary,
     committees,
     meta: {
       generatedAt: new Date().toISOString(),
@@ -170,6 +202,7 @@ export function composeBriefing({ ymd, news, knesset, extracts, previousBriefing
       newsErrors: news.errors || [],
       mode: "deterministic",
       parts: { news: "אתמול", knesset: "היום" },
+      plainLanguage: true,
     },
   };
 }
