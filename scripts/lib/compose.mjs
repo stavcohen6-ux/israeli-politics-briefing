@@ -114,7 +114,7 @@ export async function maybeLaunchCursorPolish({ ymd, repoUrl = "https://github.c
     `- Merge near-duplicate same-event stories into one item with combined source links (e.g. multiple outlets on the same Eizenkot–Trump call). Do not invent new events.`,
     `- Keep Knesset plenary (~8–12 priority bills with one-line gists; rest in otherBills) and public committees.`,
     `- Committees with uploads: 2–3 Hebrew sentences from allowlisted PDF text. If there is no usable upload, summarize the official agenda item (keep "ביטול החוק" when that is the bill). Use "אין חומרי רקע" only when neither exists.`,
-    `- Keep optional committees[].externalNote { text, sources[] } when present (allowlisted non-Knesset blurb for the UI button). Do not invent notes; preserve לא מכנסת labeling in the client.`,
+    `- Keep optional committees[].externalNote { text, sources[] } when present (allowlisted non-Knesset blurb for the UI button). Notes must explain the discussion topic/bill background, not narrate a sitting that already started. Do not invent notes; preserve לא מכנסת labeling in the client.`,
     `- Name glosses for non-famous figures; no open-questions / source-limitations sections.`,
     `- Preserve JSON schema used by app.js (date, weekdayHe, changed, stories[], plenary, committees[], optional externalNote).`,
     `Commit and push to main so GitHub Pages redeploys. Do not open a PR.`,
