@@ -101,19 +101,13 @@ function buildCommittees(knesset, extracts) {
   return (knesset.committees || []).map((c) => {
     const extract = byId.get(c.committeeSessionId);
     const summaryFromPdf = extract ? summarizeSnippets(extract.snippets) : null;
-    const hasUploads = (c.background || []).length > 0;
-    let summary =
-      summaryFromPdf ||
-      (hasUploads ? "חומרי רקע מצורפים (ללא תקציר אוטומטי)" : "אין חומרי רקע");
-    if (!summaryFromPdf && c.note && /הצבע/u.test(c.note)) {
-      summary = `${summary} · ייתכנו הצבעות`;
-    } else if (!summaryFromPdf && c.note) {
-      const note = c.note.replace(/\s+/g, " ").trim().slice(0, 80);
-      if (note && !hasUploads) summary = `${summary} · ${note}`;
-    }
-    const agendaNote = /עד שעה|תימשך|תמשך/u.test(c.note || "")
-      ? c.note.replace(/\s+/g, " ").trim().slice(0, 60)
-      : undefined;
+    const summary = summaryFromPdf || "אין חומרי רקע";
+    const cleanNote = String(c.note || "").replace(/\s+/g, " ").trim();
+    const note =
+      cleanNote.length <= 90
+        ? cleanNote
+        : cleanNote.slice(0, cleanNote.lastIndexOf(" ", 90) > 40 ? cleanNote.lastIndexOf(" ", 90) : 90);
+    const agendaNote = note || undefined;
     return {
       time: c.time,
       title: c.title,

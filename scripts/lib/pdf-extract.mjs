@@ -6,7 +6,8 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 const MAX_BYTES = 2.5 * 1024 * 1024;
-const MAX_CHARS = 4000;
+const MAX_CHARS = 14000;
+const MAX_PAGES = 12;
 const MAX_DOCS = 24;
 const MAX_PER_COMMITTEE = 3;
 
@@ -33,10 +34,13 @@ except Exception as e:
     sys.exit(0)
 path = Path(sys.argv[1])
 max_chars = int(sys.argv[2])
+max_pages = int(sys.argv[3]) if len(sys.argv) > 3 else 12
 try:
     reader = PdfReader(str(path))
     parts = []
-    for page in reader.pages:
+    for i, page in enumerate(reader.pages):
+        if i >= max_pages:
+            break
         t = page.extract_text() or ""
         parts.append(t)
         if sum(len(p) for p in parts) >= max_chars:
@@ -69,7 +73,7 @@ function extractPdfBuffer(buf) {
   try {
     writeFileSync(pdfPath, buf);
     writeFileSync(pyPath, PY);
-    const run = spawnSync("python3", [pyPath, pdfPath, String(MAX_CHARS)], {
+    const run = spawnSync("python3", [pyPath, pdfPath, String(MAX_CHARS), String(MAX_PAGES)], {
       encoding: "utf8",
       maxBuffer: 2 * 1024 * 1024,
     });
@@ -116,15 +120,127 @@ export async function extractCommitteeSnippets(committees) {
   return out;
 }
 
-export function summarizeSnippets(snippets) {
-  const texts = (snippets || [])
-    .filter((s) => s.ok && s.text)
-    .map((s) => s.text.replace(/\s+/g, " ").trim())
+function hebrewLetters(text) {
+  return text.match(/\p{Script=Hebrew}/gu) || [];
+}
+
+function isMostlyReversed(text) {
+  const sample = text.slice(0, 3000);
+  const reversed = sample.match(/ןודנה|הדעוה|תסנכה|שקבנ|ידבוכמ|לולכמ|(?:^|\s)יכ(?:\s|$)|(?:^|\s)תא(?:\s|$)/g) || [];
+  const tokens = sample.split(/\s+/).filter(Boolean);
+  const singles = tokens.filter((token) => /^[\p{Script=Hebrew}]$/u.test(token)).length;
+  return reversed.length >= 3 || (tokens.length > 30 && singles / tokens.length > 0.06);
+}
+
+function stripContactNoise(text) {
+  return text
+    .replace(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi, " ")
+    .replace(/https?:\/\/\S+|www\.\S+/gi, " ")
+    .replace(/(?:טל(?:פון)?|פקס|נייד)\s*:?\s*[\d\-]{7,}/g, " ")
+    .replace(/דוא["״']ל\s*:?/g, " ")
+    .replace(/\b\d{2,3}-\d{5,8}\b/g, " ")
+    .replace(/\b\d{4,6}-\d{2}-\d{2,4}\b/g, " ")
+    .replace(/[ \t]{2,}/g, " ")
+    .trim();
+}
+
+function usableSentence(text) {
+  const sentence = text
+    .replace(/\s+/g, " ")
+    .replace(/([\p{Script=Hebrew}]{2,})(מפונים|האוכלוסייה)/gu, "$1 $2")
+    .replace(/(?<=\p{Script=Hebrew})[,.]?\s*\d{1,2}(?=\s|$)/gu, "")
+    .replace(/^[.\s;:|]+/u, "")
+    .trim();
+  if (sentence.length < 40 || sentence.length > 380) return "";
+  if (/[\p{Script=Hebrew}]{18,}/u.test(sentence)) return "";
+  if (/[\p{Script=Hebrew}]\d|\d[\p{Script=Hebrew}]/u.test(sentence)) return "";
+  if (/ןודנה|הדעוה|תסנכה|שקבנ|ידבוכמ|םוימ|לש |ונא /.test(sentence)) return "";
+  const hebrew = hebrewLetters(sentence).length;
+  const letters = (sentence.match(/\p{L}/gu) || []).length;
+  if (hebrew < 25 || !letters || hebrew / letters < 0.72) return "";
+  const digits = (sentence.match(/\d/g) || []).length;
+  if (digits / sentence.length > 0.12) return "";
+  if (/@|www\.|פקס|דוא["״']ל|טלפון|ע"י ב"כ|העותר|המשיב|לכבוד/.test(sentence)) return "";
+  if (/^(שלום רב|בכבוד|על החתום|ראש |מנכ|\d)/.test(sentence)) return "";
+  if (/(?:^|\s)[\p{Script=Hebrew}](?:\s|$)/u.test(sentence)) return "";
+  if (/(?:^|\s)(?:תא|יכ|לש|לע|לולכמ|איבהל|שקבנ)(?:\s|$)/.test(sentence)) return "";
+  if (/בע"מ|מרח'|ח"כ|חה"כ|ע"ר|[\p{Script=Hebrew}]{6,}מנהלת|מנהלת[\p{Script=Hebrew}]{3,}/u.test(sentence)) return "";
+  if (/טל|מייל|פקס|קרית בן|\d{5}/.test(sentence)) return "";
+  if (/רח'|רחוב |לפניכם|אתגרי המחר|www\.|הוא מנהל|היא מנהלת/.test(sentence)) return "";
+  if (sentence.length < 60) return "";
+  return sentence.replace(/[;:,|\s]+$/u, "").replace(/\.+$/u, "") + ".";
+}
+
+function sentenceScore(sentence) {
+  let score = 1;
+  if (/מבקש|נבקש|עניינ|השפעה|קיצוץ|תקציב|עתיר|שיקום|פשיעה|אלימות|רווחה|שידור|מחקר|ועדה|ביטחון|חוק /.test(sentence)) {
+    score += 4;
+  }
+  if (sentence.length > 90) score += 2;
+  return score;
+}
+
+function subjectSentence(text) {
+  const match = text.match(/הנדון\s*:\s*(.{12,300})/u);
+  if (!match) return "";
+  const raw = match[1]
+    .split(/\||ט״ו |תשפ["״]|לקראת הדיון|\d{1,2}\.\d{1,2}\.\d{2,4}/u)[0]
+    .replace(/\s+/g, " ")
+    .trim();
+  const clipped = raw.length > 180 ? raw.slice(0, raw.lastIndexOf(" ", 180)) : raw;
+  return usableSentence(clipped);
+}
+
+function summarizeDocument(raw) {
+  const text = String(raw || "").replace(/ð/g, "").replace(/\u0000/g, "");
+  if (isMostlyReversed(text)) return null;
+  const flat = stripContactNoise(text)
+    .replace(/\s+/g, " ")
+    .replace(/היקף (הפשיעה|האלימות|החיים)/g, "היקף. $1")
+    .trim();
+  if (!flat) return null;
+  const subject = subjectSentence(flat);
+  const pieces = flat
+    .split(/(?<=[\.!?])\s+|(?:\s{2,})/u)
+    .map(usableSentence)
     .filter(Boolean);
-  if (!texts.length) return null;
-  const joined = texts.join(" ").slice(0, 1200);
-  // Rough sentence split for Hebrew / Latin periods
-  const parts = joined.split(/(?<=[\.!?…״"])\s+/u).filter((p) => p.length > 20);
-  const pick = (parts.length ? parts : [joined]).slice(0, 3).join(" ");
-  return `תקציר: ${pick}`.slice(0, 900);
+  const unique = [];
+  for (const piece of pieces) {
+    if (subject && (piece.includes(subject.slice(0, 24)) || subject.includes(piece.slice(0, 24)))) continue;
+    if (subject && /^(הוא|היא|הם|זה|לכך|לכן)(?:\s|$)/.test(piece)) continue;
+    if (sentenceScore(piece) < 3) continue;
+    if (!unique.some((have) => have.slice(0, 40) === piece.slice(0, 40))) unique.push(piece);
+  }
+  const chosen = [];
+  if (subject) chosen.push(subject.endsWith(".") ? subject : `${subject}.`);
+  for (const piece of unique) {
+    if (chosen.length >= 3) break;
+    chosen.push(piece);
+  }
+  if (!chosen.length) return null;
+  const summary = chosen
+    .join(" ")
+    .replace(/\s+/g, " ")
+    .replace(/ +([,.;:])/g, "$1")
+    .replace(/,(\p{Script=Hebrew})/gu, ", $1")
+    .trim();
+  if (hebrewLetters(summary).length < 40) return null;
+  if (summary.length <= 460) return summary;
+  const cut = summary.slice(0, 460);
+  const lastStop = cut.lastIndexOf(". ");
+  if (lastStop > 120) return cut.slice(0, lastStop + 1).trim();
+  const lastSpace = cut.lastIndexOf(" ");
+  return `${cut.slice(0, lastSpace > 120 ? lastSpace : 460).replace(/[,\s]+$/u, "")}.`;
+}
+
+export function summarizeSnippets(snippets) {
+  let best = null;
+  for (const snippet of snippets || []) {
+    if (!snippet?.ok || !snippet.text) continue;
+    const summary = summarizeDocument(snippet.text);
+    if (!summary) continue;
+    const score = (/^דרישה |^הצורך |^לקראת |^עניינ/.test(summary) ? 200 : 0) + Math.min(summary.length, 320);
+    if (!best || score > best.score) best = { summary, score };
+  }
+  return best ? best.summary : null;
 }

@@ -256,24 +256,26 @@
   }
 
   function committeeSummary(session, background, previous) {
-    const prev = previous?.summary || "";
-    const kept =
-      prev && !prev.startsWith("אין חומרי רקע") && !prev.startsWith("חומרי רקע מצורפים");
-    if (kept) return prev;
-    const hasUploads = background.length > 0;
-    let summary = hasUploads ? "חומרי רקע מצורפים (ללא תקציר אוטומטי)" : "אין חומרי רקע";
-    const note = String(session.Note || "");
-    if (note && /הצבע/u.test(note)) summary = `${summary} · ייתכנו הצבעות`;
-    else if (note && !hasUploads) {
-      const short = note.replace(/\s+/g, " ").trim().slice(0, 80);
-      if (short) summary = `${summary} · ${short}`;
-    }
-    return summary;
+    const prev = String(previous?.summary || "");
+    const docketHits = prev.match(/\d{4,}-\d{2}-\d{2}/g) || [];
+    const real =
+      prev &&
+      !prev.startsWith("אין חומרי רקע") &&
+      !prev.startsWith("תקציר:") &&
+      !prev.startsWith("חומרי רקע מצורפים") &&
+      !/@/.test(prev) &&
+      docketHits.length < 2;
+    if (real) return prev;
+    return "אין חומרי רקע";
   }
 
   function agendaNoteFrom(note) {
-    if (!/עד שעה|תימשך|תמשך/u.test(note || "")) return undefined;
-    return String(note).replace(/\s+/g, " ").trim().slice(0, 60);
+    const clean = String(note || "").replace(/\s+/g, " ").trim();
+    if (!clean) return undefined;
+    if (clean.length <= 90) return clean;
+    const cut = clean.slice(0, 90);
+    const last = cut.lastIndexOf(" ");
+    return last > 40 ? cut.slice(0, last) : cut;
   }
 
   async function fetchKnessetLive(ymd, previousCommittees) {
