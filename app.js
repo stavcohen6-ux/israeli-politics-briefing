@@ -1,8 +1,228 @@
 (() => {
   const WEEKDAYS = ["יום ראשון", "יום שני", "יום שלישי", "יום רביעי", "יום חמישי", "יום שישי", "יום שבת"];
+  const INTEREST_STORAGE_KEY = "tadrikh-interest-topics";
+  const TOPICS = [
+    {
+      id: "security",
+      label: "ביטחון",
+      patterns: [
+        /ביטחון/u,
+        /צה["״']?ל/u,
+        /חמאס/u,
+        /חיזבאללה/u,
+        /איראן/u,
+        /עזה/u,
+        /רקטות?/u,
+        /תקיפ/u,
+        /מיגון/u,
+        /גיוס/u,
+        /שירות ביטחון/u,
+        /מחבל/u,
+        /טרור/u,
+        /כיפת ברזל/u,
+        /מבצע/u,
+        /חטופ/u,
+        /רפיח/u,
+        /לבנון/u,
+        /סוריה/u,
+        /יירוט/u,
+        /פשיעה.*ערבית|אלימות.*ערבית/u,
+      ],
+    },
+    {
+      id: "law",
+      label: "משפט וחוקה",
+      patterns: [
+        /משפט/u,
+        /חוק[-־]?יסוד/u,
+        /חוקה/u,
+        /יועמ["״']?ש/u,
+        /יועץ המשפטי/u,
+        /בג["״']?ץ/u,
+        /בית המשפט/u,
+        /השפיטה/u,
+        /פרקליט/u,
+        /כתב אישום/u,
+        /חקיר/u,
+        /שופט/u,
+        /משטרה/u,
+        /הפיכה/u,
+        /שפיט/u,
+        /ועדת חקירה/u,
+        /תיק(?:ים)?\s*\d{3,4}/u,
+        /נשיא(?:ת)? העליון/u,
+      ],
+    },
+    {
+      id: "economy",
+      label: "כלכלה",
+      patterns: [
+        /כלכל/u,
+        /תקציב/u,
+        /מס(?:ים| )\b/u,
+        /מס\s/u,
+        /כספים/u,
+        /השקע/u,
+        /יוקר המחיה/u,
+        /אינפלצ/u,
+        /בנק/u,
+        /שכר/u,
+        /מענק/u,
+        /מימון/u,
+        /תעסוק/u,
+        /שוק/u,
+        /עסקים/u,
+        /מסים/u,
+        /מעמ/u,
+        /דיור/u,
+        /נדל["״']ן/u,
+        /קיצוץ/u,
+        /תקציבי/u,
+      ],
+    },
+    {
+      id: "society",
+      label: "חברה ורווחה",
+      patterns: [
+        /חברה/u,
+        /רווח/u,
+        /חינוך/u,
+        /בריאות/u,
+        /דיור ציבורי/u,
+        /קצבאות?/u,
+        /ביטוח לאומי/u,
+        /שוויון/u,
+        /רווחה/u,
+        /נשים/u,
+        /ילדים/u,
+        /נכים|נכות/u,
+        /פנסיה/u,
+        /עובדים/u,
+        /הסברה חברת/u,
+        /אוכלוסי/u,
+        /שיקום/u,
+        /מפונ/u,
+        /נגב|גליל/u,
+        /ערבית/u,
+        /חרד/u,
+      ],
+    },
+    {
+      id: "coalition",
+      label: "פוליטיקה קואליציונית",
+      patterns: [
+        /קואליצ/u,
+        /ממשל/u,
+        /הקמת ממשלה/u,
+        /מו["״']מ/u,
+        /הסכם קואליציוני/u,
+        /אופוזיצ/u,
+        /מפלג/u,
+        /ראש הממשלה/u,
+        /נתניהו/u,
+        /איזנקוט/u,
+        /בנט/u,
+        /ליכוד/u,
+        /יהדות התורה/u,
+        /ש["״']?ס/u,
+        /גוש/u,
+        /השבע/u,
+        /ח["״']?כים/u,
+        /בחירות/u,
+        /כנסת.*ממשל|ממשל.*כנסת/u,
+      ],
+    },
+    {
+      id: "foreign",
+      label: "מדיניות חוץ",
+      patterns: [
+        /מדיניות חוץ/u,
+        /ארה["״']?ב|אמריק/u,
+        /טראמפ/u,
+        /או["״']ם/u,
+        /שגריר/u,
+        /דיפלומט/u,
+        /הסכמי אברהם/u,
+        /מצרים|ירדן|סעודי/u,
+        /אירופה|בריטניה|צרפת|גרמניה/u,
+        /בינלאומ/u,
+        /סנקצי/u,
+        /בית הלבן/u,
+        /מזכיר המדינה/u,
+        /שלום/u,
+        /נורמליז/u,
+        /וושינגטון/u,
+      ],
+    },
+  ];
+
   const app = document.getElementById("app");
   const select = document.getElementById("date-select");
   let loadToken = 0;
+  let selectedTopics = loadSelectedTopics();
+
+  function loadSelectedTopics() {
+    try {
+      const raw = localStorage.getItem(INTEREST_STORAGE_KEY);
+      if (!raw) return [];
+      const parsed = JSON.parse(raw);
+      if (!Array.isArray(parsed)) return [];
+      const allowed = new Set(TOPICS.map((topic) => topic.id));
+      return [...new Set(parsed.filter((id) => allowed.has(id)))];
+    } catch {
+      return [];
+    }
+  }
+
+  function saveSelectedTopics(ids) {
+    selectedTopics = [...new Set(ids)];
+    try {
+      localStorage.setItem(INTEREST_STORAGE_KEY, JSON.stringify(selectedTopics));
+    } catch {
+      /* ignore quota / private mode */
+    }
+  }
+
+  function topicById(id) {
+    return TOPICS.find((topic) => topic.id === id);
+  }
+
+  function matchingTopicIds(text) {
+    const haystack = String(text || "");
+    if (!haystack.trim()) return [];
+    return TOPICS.filter((topic) => topic.patterns.some((pattern) => pattern.test(haystack))).map(
+      (topic) => topic.id
+    );
+  }
+
+  function matchesSelection(text) {
+    if (!selectedTopics.length) return false;
+    const ids = matchingTopicIds(text);
+    return selectedTopics.some((id) => ids.includes(id));
+  }
+
+  function prioritize(items, isMatch) {
+    if (!selectedTopics.length || !items?.length) return items || [];
+    const matched = [];
+    const rest = [];
+    for (const item of items) {
+      (isMatch(item) ? matched : rest).push(item);
+    }
+    return matched.concat(rest);
+  }
+
+  function storyText(story) {
+    return `${story?.title || ""} ${story?.body || ""}`;
+  }
+
+  function committeeText(committee) {
+    return `${committee?.title || ""} ${committee?.summary || ""} ${committee?.agendaNote || ""}`;
+  }
+
+  function billText(bill) {
+    if (typeof bill === "string") return bill;
+    return `${bill?.name || ""} ${bill?.gist || ""}`;
+  }
 
   function jerusalemNow() {
     const parts = new Intl.DateTimeFormat("en-CA", {
@@ -110,15 +330,37 @@
       .join("")}</ul>`;
   }
 
+  function renderInterestTopics() {
+    const count = selectedTopics.length;
+    const hint = count
+      ? `${count} נבחרו · התאמות מודגשות למעלה`
+      : "בחירה מרובה · לחיצה נוספת מבטלת";
+    return `
+      <details class="section topics" id="interest-topics">
+        <summary class="topics-summary">
+          <span class="topics-title">תחומי עניין</span>
+          <span class="topics-hint">${escapeHtml(hint)}</span>
+        </summary>
+        <div class="topic-chips" role="group" aria-label="תחומי עניין">
+          ${TOPICS.map((topic) => {
+            const pressed = selectedTopics.includes(topic.id);
+            return `<button type="button" class="topic-chip${pressed ? " selected" : ""}" data-topic="${escapeHtml(topic.id)}" aria-pressed="${pressed ? "true" : "false"}">${escapeHtml(topic.label)}</button>`;
+          }).join("")}
+        </div>
+      </details>`;
+  }
+
   function renderStories(stories) {
     if (!stories?.length) return "";
+    const ordered = prioritize(stories, (story) => matchesSelection(storyText(story)));
     return `
       <section class="section">
         <h2>סיפורים מרכזיים</h2>
-        ${stories
-          .map(
-            (story, i) => `
-          <details class="item">
+        ${ordered
+          .map((story, i) => {
+            const matched = matchesSelection(storyText(story));
+            return `
+          <details class="item${matched ? " topic-match" : ""}">
             <summary>
               <span class="rank">${i + 1}</span>
               <span class="sum">${escapeHtml(story.title)}</span>
@@ -127,8 +369,8 @@
               <p>${escapeHtml(story.body)}</p>
               ${renderSources(story.sources)}
             </div>
-          </details>`
-          )
+          </details>`;
+          })
           .join("")}
       </section>`;
   }
@@ -519,17 +761,25 @@
 
   function renderPlenary(plenary) {
     if (!plenary) return "";
-    const priority = (plenary.priorityBills || [])
-      .map(
-        (b) =>
-          `<li><strong>${escapeHtml(b.name)}</strong> — ${escapeHtml(b.gist)}</li>`
-      )
+    const priorityBills = prioritize(plenary.priorityBills || [], (bill) => matchesSelection(billText(bill)));
+    const otherBills = prioritize(plenary.otherBills || [], (line) => matchesSelection(billText(line)));
+    const plenaryMatched =
+      selectedTopics.length > 0 &&
+      [...priorityBills, ...otherBills].some((bill) => matchesSelection(billText(bill)));
+    const priority = priorityBills
+      .map((b) => {
+        const matched = matchesSelection(billText(b));
+        return `<li class="${matched ? "topic-match" : ""}"><strong>${escapeHtml(b.name)}</strong> — ${escapeHtml(b.gist)}</li>`;
+      })
       .join("");
-    const other = (plenary.otherBills || [])
-      .map((line) => `<li>${escapeHtml(line)}</li>`)
+    const other = otherBills
+      .map((line) => {
+        const matched = matchesSelection(billText(line));
+        return `<li class="${matched ? "topic-match" : ""}">${escapeHtml(line)}</li>`;
+      })
       .join("");
     return `
-      <details class="item knesset">
+      <details class="item knesset${plenaryMatched ? " topic-match" : ""}">
         <summary>
           <span class="when">${escapeHtml(plenary.time)}</span>
           <span class="sum">${escapeHtml(plenary.title)}</span>
@@ -554,15 +804,17 @@
   }
 
   function renderCommittees(committees) {
-    return (committees || [])
+    const ordered = prioritize(committees || [], (c) => matchesSelection(committeeText(c)));
+    return ordered
       .map((c) => {
+        const matched = matchesSelection(committeeText(c));
         const bg =
           c.background?.length > 0
             ? ` · רקע: ${c.background.map((b) => link(b.label, b.url)).join(" · ")}`
             : "";
         const note = c.agendaNote ? ` · ${escapeHtml(c.agendaNote)}` : "";
         return `
-        <details class="item knesset">
+        <details class="item knesset${matched ? " topic-match" : ""}">
           <summary>
             <span class="when">${escapeHtml(c.time)}</span>
             <span class="sum">${escapeHtml(c.title)}</span>
@@ -582,10 +834,18 @@
   }
 
   function renderBriefing(data) {
-    const changed = (data.changed || [])
-      .map((line) => `<li>${escapeHtml(String(line).replace(/^(?:במרכז|גם)\s*:\s*/u, ""))}</li>`)
+    const cleaned = (data.changed || []).map((line) =>
+      String(line).replace(/^(?:במרכז|גם)\s*:\s*/u, "")
+    );
+    const orderedBullets = prioritize(cleaned, (line) => matchesSelection(line));
+    const changed = orderedBullets
+      .map((line) => {
+        const matched = matchesSelection(line);
+        return `<li class="${matched ? "topic-match" : ""}">${escapeHtml(line)}</li>`;
+      })
       .join("");
     return `
+      ${renderInterestTopics()}
       <section class="section">
         <h2>עיקר</h2>
         <ul class="bullets">${changed}</ul>
@@ -603,6 +863,19 @@
           ${knessetEmpty(data)}
         </div>
       </section>`;
+  }
+
+  function rerenderFromCurrent(keepTopicsOpen) {
+    if (!currentBriefing) return;
+    const topicsOpen = keepTopicsOpen || document.getElementById("interest-topics")?.open;
+    const refreshStatus = document.getElementById("refresh-status");
+    const statusText = refreshStatus?.textContent || "";
+    const statusError = refreshStatus?.classList.contains("error") || false;
+    app.innerHTML = renderBriefing(currentBriefing);
+    const topics = document.getElementById("interest-topics");
+    if (topics && topicsOpen) topics.open = true;
+    if (statusText) setRefreshStatus(statusText, statusError);
+    bindItemToggles(app);
   }
 
   async function loadDate(ymd) {
@@ -636,6 +909,17 @@
   });
 
   app.addEventListener("click", (event) => {
+    const topicChip = event.target.closest(".topic-chip");
+    if (topicChip) {
+      const topicId = topicChip.getAttribute("data-topic");
+      if (!topicById(topicId)) return;
+      const next = selectedTopics.includes(topicId)
+        ? selectedTopics.filter((id) => id !== topicId)
+        : selectedTopics.concat(topicId);
+      saveSelectedTopics(next);
+      rerenderFromCurrent(true);
+      return;
+    }
     const button = event.target.closest("#refresh-knesset");
     if (!button || button.disabled) return;
     refreshKnesset();
