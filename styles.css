@@ -194,6 +194,12 @@ body {
   border-color: rgba(15, 118, 110, 0.35);
 }
 
+.filtering .item:not(.topic-match),
+.filtering .bullets li:not(.topic-match),
+.filtering .bills li:not(.topic-match) {
+  opacity: 0.45;
+}
+
 .item.topic-match {
   background: linear-gradient(90deg, var(--accent-soft) 0%, transparent 72%);
   border-radius: 8px;
@@ -217,6 +223,27 @@ body {
   border-radius: 8px;
   padding: 0.2rem 0.45rem 0.2rem 0.2rem;
   margin-right: -0.2rem;
+}
+
+.topic-tags {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  margin-inline-start: 0.4rem;
+  vertical-align: middle;
+}
+
+.topic-tag {
+  display: inline-block;
+  font-size: 0.72rem;
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--accent);
+  background: var(--accent-soft);
+  border: 1px solid rgba(15, 118, 110, 0.28);
+  border-radius: 999px;
+  padding: 0.12rem 0.42rem;
+  white-space: nowrap;
 }
 
 .refresh-row {
