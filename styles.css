@@ -194,11 +194,7 @@ body {
   border-color: rgba(15, 118, 110, 0.35);
 }
 
-.filtering .item:not(.topic-match),
-.filtering .bullets li:not(.topic-match),
-.filtering .bills li:not(.topic-match) {
-  opacity: 0.45;
-}
+/* Non-matches stay full-strength; only .topic-match gets the accent highlight. */
 
 .item.topic-match {
   background: linear-gradient(90deg, var(--accent-soft) 0%, transparent 72%);
