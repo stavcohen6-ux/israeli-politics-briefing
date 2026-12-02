@@ -384,9 +384,28 @@
     return pick;
   }
 
-  function outletLabelFromUrl(url, fallback) {
+  function cleanSourceLabel(label, url) {
+    let out = String(label || "")
+      .replace(/\s*דרך\s+Google\s+News\s*/giu, " ")
+      .replace(/\s+/g, " ")
+      .trim()
+      .replace(/\s*[—–-]\s*.*$/u, "")
+      .trim();
+    if (/^כאן(?:\s*11)?$/u.test(out)) out = "כאן";
+    if (/^times\s*of\s*israel$/iu.test(out) || /^toi$/iu.test(out)) out = "ToI";
+    if (/^haaretz$/iu.test(out)) out = "הארץ";
+    if (/^jerusalem\s*post$/iu.test(out)) out = "JPost";
+    // Prefer a real publisher host; for Google News URLs keep the cleaned outlet label.
+    const fromUrl = outletLabelFromHost(url);
+    if (fromUrl) return fromUrl;
+    if (out && !/google\s*news/iu.test(out) && out !== "מקור") return out;
+    return out || "מקור";
+  }
+
+  function outletLabelFromHost(url) {
     try {
       const host = new URL(url).hostname.toLowerCase();
+      if (host.includes("news.google.com")) return "";
       if (host.includes("ynet.co.il")) return "ynet";
       if (host.includes("walla.co.il")) return "walla";
       if (host.includes("maariv.co.il")) return "מעריב";
@@ -396,9 +415,91 @@
       if (host.includes("timesofisrael.com")) return "ToI";
       if (host.includes("kan.org.il")) return "כאן";
     } catch {
-      /* keep fallback */
+      /* ignore */
     }
-    return fallback || "מקור";
+    return "";
+  }
+
+  function outletLabelFromUrl(url, fallback) {
+    return outletLabelFromHost(url) || cleanSourceLabel(fallback, url);
+  }
+
+  const FIGURE_ROLES = [
+    { re: /גיורא\s+לוי/u, name: "גיורא לוי", role: "מפקדו לשעבר של נפתלי בנט" },
+    { re: /משה\s+הלל\s+הירש/u, name: "הרב משה הלל הירש", role: "המנהיג הרוחני של דגל התורה" },
+    { re: /שגריר\s+ארה["״']?ב\s+באו["״']?ם/u, name: "שגריר ארה״ב באו״ם", role: "נציג ארצות הברית באומות המאוחדות" },
+    { re: /חנמאל\s+דורפמן/u, name: "ח״כ חנמאל דורפמן", role: "חבר כנסת" },
+    { re: /קדרי\s+סמארה/u, name: "קדרי סמארה", role: "נאשם בתיק רצח שסוקר בתקשורת" },
+    { re: /נעם\s+תיבון/u, name: "נעם תיבון", role: "חבר כנסת מיש עתיד" },
+    { re: /רם\s+בן[\s\-־]?ברק/u, name: "רם בן ברק", role: "חבר כנסת מיש עתיד" },
+    { re: /בן[\s\-־]?שטרית/u, name: "ח״כ בן שטרית", role: "חבר כנסת מישראל ביתנו" },
+    { re: /מלאדנוב|ניקולאי\s+מלאדנוב/u, name: "ניקולאי מלאדנוב", role: "נציג מועצת השלום לעזה" },
+    { re: /גיורא\s+איילנד/u, name: "גיורא איילנד", role: "אלוף (מיל׳), ראש המל״ל לשעבר" },
+    { re: /אביחי\s+מנדלבליט/u, name: "אביחי מנדלבליט", role: "היועץ המשפטי לממשלה לשעבר" },
+    { re: /ינון\s+סרטל/u, name: "עו״ד ינון סרטל", role: "סגן פרקליט המדינה לשעבר" },
+  ];
+  const HOUSEHOLD_NAMES = new Set([
+    "נתניהו",
+    "בנימין נתניהו",
+    "בנט",
+    "נפתלי בנט",
+    "איזנקוט",
+    "גדי איזנקוט",
+    "גנץ",
+    "לפיד",
+    "סמוטריץ",
+    "בן גביר",
+    "דרעי",
+    "הרצוג",
+    "טראמפ",
+    "דונלד טראמפ",
+    "חמאס",
+    "חיזבאללה",
+  ]);
+
+  function enrichFiguresFromText(story) {
+    if (story?.figures?.length) return story.figures;
+    const text = `${story?.title || ""} ${story?.body || ""}`;
+    const figures = [];
+    const seen = new Set();
+    for (const entry of FIGURE_ROLES) {
+      if (!entry.re.test(text)) continue;
+      if (HOUSEHOLD_NAMES.has(entry.name) || seen.has(entry.name)) continue;
+      seen.add(entry.name);
+      figures.push({ name: entry.name, role: entry.role });
+    }
+    return figures;
+  }
+
+  function looksLikeOutcomeText(text) {
+    const t = String(text || "").replace(/\s+/g, " ").trim();
+    if (!t || t.length < 28) return false;
+    if (/^עדיין אין מסמכים|^אין חומרי רקע|^הנושא בסדר היום|^על הפרק בוועדה/u.test(t)) {
+      return false;
+    }
+    if (/^(הכנה לקריאה|הישיבה תתקיים|בכפוף לאישור|בוועדה מכינים|בוועדה דנים)/u.test(t)) {
+      return false;
+    }
+    return /אישר(?:ה|ו)?|אושר(?:ה)?|הצביע(?:ה|ו)?|נדחתה?|הוחלט|סיימ(?:ה|ו)|דנ(?:ה|ו)\s+היום|לדברי|הודעת\s+הדוברות/u.test(
+      t
+    );
+  }
+
+  function agendaSubjectFramingClient(committee) {
+    const subject = committeeSubjectFromTitle(committee?.title);
+    if (subject) return `הנושא בסדר היום הוא ${subject}.`;
+    return softEmptySummary(committee);
+  }
+
+  function parseKnessetLocalMs(iso) {
+    const raw = String(iso || "").trim();
+    if (!raw) return NaN;
+    if (/Z$|[+-]\d{2}:\d{2}$/.test(raw)) return Date.parse(raw);
+    const m = raw.match(/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})(?::(\d{2}))?/);
+    if (!m) return Date.parse(raw);
+    const month = Number(m[2]);
+    const offset = month >= 4 && month <= 10 ? "+03:00" : "+02:00";
+    return Date.parse(`${m[1]}-${m[2]}-${m[3]}T${m[4]}:${m[5]}:${m[6] || "00"}${offset}`);
   }
 
   function plainHeFromBillClient(bill) {
@@ -533,7 +634,7 @@
 
   function renderFigures(figures) {
     if (!figures?.length) return "";
-    return `<ul class="figures">${figures
+    return `<ul class="figures" aria-label="מי זה">${figures
       .map((fig) => {
         const role = fig.role ? ` — ${escapeHtml(fig.role)}` : "";
         const why = fig.whyToday
@@ -700,19 +801,46 @@
 
   function renderSources(sources) {
     if (!sources?.length) return "";
-    const seen = new Set();
+    const seenUrl = new Set();
+    const seenLabel = new Set();
     const items = [];
     for (const s of sources) {
       if (!s?.url) continue;
-      const label = outletLabelFromUrl(s.url, s.label);
-      const key = `${label}|${s.url}`;
-      if (seen.has(key)) continue;
-      seen.add(key);
-      items.push(`<li>${link(label, s.url)}</li>`);
+      const href = s.originalUrl || s.url;
+      const label = cleanSourceLabel(s.label, href);
+      if (seenUrl.has(href) || seenLabel.has(label)) continue;
+      seenUrl.add(href);
+      seenLabel.add(label);
+      items.push(`<li>${link(label, href)}</li>`);
       if (items.length >= 6) break;
     }
     if (!items.length) return "";
     return `<ul class="sources">${items.join("")}</ul>`;
+  }
+
+  /** Collapse repeated «חומר רקע» into one link or “N מסמכים”. */
+  function renderBackgroundLinks(background) {
+    const docs = [];
+    const seenUrl = new Set();
+    for (const doc of background || []) {
+      if (!doc?.url || seenUrl.has(doc.url)) continue;
+      seenUrl.add(doc.url);
+      docs.push({
+        label: String(doc.label || "חומר רקע").replace(/\s*-\s*.*$/u, "").trim() || "חומר רקע",
+        url: doc.url,
+      });
+    }
+    if (!docs.length) return "";
+    if (docs.length === 1) {
+      return ` · ${link(docs[0].label, docs[0].url)}`;
+    }
+    const generic = docs.every((d) => /^(חומר רקע|מסמך רקע)$/u.test(d.label));
+    const allSameLabel = docs.every((d) => d.label === docs[0].label);
+    if (generic || allSameLabel) {
+      const links = docs.map((d, i) => `<li>${link(`מסמך ${i + 1}`, d.url)}</li>`).join("");
+      return ` · <details class="bg-docs"><summary>${docs.length} מסמכים</summary><ul class="sources">${links}</ul></details>`;
+    }
+    return ` · רקע: ${docs.map((d) => link(d.label, d.url)).join(" · ")}`;
   }
 
   /** Client-side same-event merge so published JSON (and future days) collapse near-duplicates. */
@@ -872,7 +1000,7 @@
         if (!src?.url || seenUrl.has(src.url)) continue;
         seenUrl.add(src.url);
         sources.push({
-          label: outletLabelFromUrl(src.url, src.label || "מקור"),
+          label: cleanSourceLabel(src.label || "מקור", src.url),
           url: src.url,
         });
         if (sources.length >= 6) break;
@@ -882,7 +1010,11 @@
         body,
         sources,
       };
-      if (primary.figures?.length) mergedStory.figures = primary.figures;
+      const figures =
+        primary.figures?.length
+          ? primary.figures
+          : group.map((s) => s.figures).find((f) => f?.length);
+      if (figures?.length) mergedStory.figures = figures;
       out.push(mergedStory);
     }
     return out;
@@ -940,7 +1072,7 @@
             </summary>
             <div class="body">
               ${bodyHtml}
-              ${renderFigures(story.figures)}
+              ${renderFigures(enrichFiguresFromText(story))}
               ${renderSources(story.sources)}
             </div>
           </details>`;
@@ -1066,7 +1198,12 @@
 
   function isBackgroundDoc(doc) {
     const group = String(doc.GroupTypeDesc || "");
-    return /רקע|מסמך|חומר/u.test(group) && !/פרוטוקול|סיכום ישיבה/u.test(group);
+    return /רקע|מסמך|חומר/u.test(group) && !/פרוטוקול|סיכום ישיבה|הודעה לעיתונות/u.test(group);
+  }
+
+  function isOutcomeDoc(doc) {
+    const group = String(doc.GroupTypeDesc || "");
+    return /הודעה לעיתונות|סיכום ישיבה|פרוטוקול ועדה/u.test(group);
   }
 
   function isTorDoc(doc) {
@@ -1202,7 +1339,8 @@
 
     const committees = publicSessions.map((session) => {
       const meta = committeesById.get(session.CommitteeID);
-      const background = (docsBySession.get(session.CommitteeSessionID) || [])
+      const sessionDocs = docsBySession.get(session.CommitteeSessionID) || [];
+      const background = sessionDocs
         .filter(isBackgroundDoc)
         .filter((doc) => allowlistedUrl(doc.FilePath))
         .filter(
@@ -1210,16 +1348,27 @@
             /PDF|DOCX|WORD|OOXML/i.test(String(doc.ApplicationDesc || "")) ||
             /\.pdf($|\?)/i.test(doc.FilePath)
         )
-        .slice(0, 3)
+        .slice(0, 6)
         .map((doc) => ({
           label: String(doc.GroupTypeDesc || "מסמך רקע").replace(/\s*-\s*.*$/u, "").trim() || "מסמך רקע",
           url: httpsUrl(doc.FilePath),
         }));
+      const hasOutcomeDocs = sessionDocs.some(isOutcomeDoc);
+      const cancelled = session.StatusID === 193 || session.StatusDesc === "מבוטלת";
+      const finishMs = parseKnessetLocalMs(session.FinishDate);
+      const finishedByClock = Number.isFinite(finishMs) && finishMs <= Date.now();
+      const sessionEnded = Boolean(cancelled || finishedByClock || hasOutcomeDocs);
       const previous = prevById.get(String(session.CommitteeSessionID));
       const title = meta?.Name || `ועדה ${session.CommitteeID}`;
       const agendaUrl = httpsUrl(session.SessionUrl) ||
         `https://main.knesset.gov.il/Activity/committees/Pages/AllCommitteesAgenda.aspx?Tab=3&ItemID=${session.CommitteeSessionID}`;
       const agenda = agendaText(title, itemsBySession.get(session.CommitteeSessionID), session.Note);
+      const keptOutcome =
+        previous?.outcomeSummary && looksLikeOutcomeText(previous.outcomeSummary)
+          ? previous.outcomeSummary
+          : looksLikeOutcomeText(previous?.summary)
+            ? previous.summary
+            : null;
       const kept = isDocumentSummary(previous?.summary) ? previous.summary : null;
       let summary = kept || agenda.summary || "אין חומרי רקע";
       if (kept && agenda.summary && /ביטול החוק/u.test(agenda.summary) && !/ביטול/u.test(kept) && !/ביטול/u.test(title)) {
@@ -1236,10 +1385,22 @@
         background,
         ...(externalNote ? { externalNote } : {}),
         ...(previous?.plainHe ? { plainHe: previous.plainHe } : {}),
+        ...(sessionEnded ? { sessionEnded: true } : {}),
+        ...(cancelled ? { cancelled: true } : {}),
+        ...(keptOutcome ? { outcomeSummary: keptOutcome } : {}),
       };
-      const plainHe = draft.plainHe || plainHeFromCommitteeClient(draft);
-      if (plainHe) draft.plainHe = plainHe;
-      draft.summary = coherentCommitteeSummary(draft);
+      if (sessionEnded) {
+        if (keptOutcome) {
+          draft.summary = keptOutcome;
+        } else if (!looksLikeOutcomeText(draft.summary)) {
+          draft.summary = agendaSubjectFramingClient(draft);
+          draft.plainHe = draft.summary;
+        }
+      } else {
+        const plainHe = draft.plainHe || plainHeFromCommitteeClient(draft);
+        if (plainHe) draft.plainHe = plainHe;
+        draft.summary = coherentCommitteeSummary(draft);
+      }
       return draft;
     });
 
@@ -1431,13 +1592,17 @@
         const blurb = coherentCommitteeSummary(c);
         const text = `${committeeText(c)} ${blurb}`;
         const matched = matchesSelection(text);
-        const bg =
-          c.background?.length > 0
-            ? ` · רקע: ${c.background.map((b) => link(b.label, b.url)).join(" · ")}`
-            : "";
+        const bg = renderBackgroundLinks(c.background);
         const note = c.agendaNote ? ` · ${escapeHtml(c.agendaNote)}` : "";
         const emptyClass =
           /^אין חומרי רקע/u.test(blurb) || /^עדיין אין מסמכים/u.test(blurb) ? "empty-bg" : "";
+        // When the sitting ended without outcome text, avoid future-tense cards.
+        let displayBlurb = blurb || "";
+        if ((c.sessionEnded || c.cancelled) && !looksLikeOutcomeText(displayBlurb)) {
+          displayBlurb = agendaSubjectFramingClient(c);
+        } else if (c.outcomeSummary && looksLikeOutcomeText(c.outcomeSummary)) {
+          displayBlurb = c.outcomeSummary;
+        }
         return `
         <details class="item knesset${matched ? " topic-match" : ""}">
           <summary>
@@ -1445,7 +1610,7 @@
             <span class="sum">${escapeHtml(c.title)}${renderTopicTags(text)}</span>
           </summary>
           <div class="body">
-            <p class="committee-summary ${emptyClass}">${escapeHtml(blurb || "")}</p>
+            <p class="committee-summary ${emptyClass}">${escapeHtml(displayBlurb || "")}</p>
             <p class="doc-note">${link("סדר יום", c.agendaUrl)}${note}${bg}</p>
             ${renderExternalNote(c.externalNote)}
           </div>

@@ -1,5 +1,7 @@
 /** Minimal RSS/Atom item extractor (no npm deps). */
 
+import { cleanSourceLabel, isGoogleNewsUrl } from "./sources.mjs";
+
 const NAMED_ENTITIES = {
   nbsp: " ",
   amp: "&",
@@ -61,6 +63,36 @@ function attr(block, name, attrName) {
   return m ? m[1] : "";
 }
 
+/** Google News RSS often includes <source url="https://www.haaretz.co.il">הארץ</source>. */
+function sourceMeta(block) {
+  const m = block.match(/<source\b([^>]*)>([\s\S]*?)<\/source>/i);
+  if (!m) return { label: "", homepage: "" };
+  const attrs = m[1] || "";
+  const homepage = (attrs.match(/\burl=["']([^"']+)["']/i) || [])[1] || "";
+  const label = decodeEntities(m[2] || "");
+  return { label, homepage };
+}
+
+/** Best-effort original article URL from description HTML (when present). */
+function originalFromDescription(description, feedHomepage) {
+  const hrefs = [...String(description || "").matchAll(/\bhref=["']([^"']+)["']/gi)].map((m) => m[1]);
+  for (const href of hrefs) {
+    if (!href || isGoogleNewsUrl(href)) continue;
+    try {
+      const host = new URL(href).hostname.toLowerCase();
+      if (feedHomepage) {
+        const want = new URL(feedHomepage).hostname.toLowerCase().replace(/^www\./, "");
+        if (host.replace(/^www\./, "").endsWith(want.replace(/^www\./, ""))) return href;
+      }
+      // Accept any non-GN http(s) article-looking link.
+      if (/^https?:/i.test(href)) return href;
+    } catch {
+      /* ignore */
+    }
+  }
+  return "";
+}
+
 function parseItems(xml) {
   const items = [];
   const chunks = xml.split(/<item[\s>]/i).slice(1);
@@ -73,8 +105,17 @@ function parseItems(xml) {
       tag(block, "guid");
     const description = tag(block, "description") || tag(block, "content:encoded");
     const pubDate = tag(block, "pubDate") || tag(block, "dc:date") || tag(block, "published");
+    const source = sourceMeta(block);
     if (!title || !link) continue;
-    items.push({ title, url: link, description, publishedAt: pubDate || null });
+    const originalUrl = originalFromDescription(description, source.homepage);
+    items.push({
+      title,
+      url: link,
+      description,
+      publishedAt: pubDate || null,
+      sourceLabelHint: source.label || "",
+      originalUrl: originalUrl || "",
+    });
   }
   // Atom fallback
   if (!items.length) {
@@ -86,7 +127,7 @@ function parseItems(xml) {
       const description = tag(block, "summary") || tag(block, "content");
       const pubDate = tag(block, "updated") || tag(block, "published");
       if (!title || !link) continue;
-      items.push({ title, url: link, description, publishedAt: pubDate || null });
+      items.push({ title, url: link, description, publishedAt: pubDate || null, sourceLabelHint: "", originalUrl: "" });
     }
   }
   return items;
@@ -99,22 +140,22 @@ export const FEEDS = [
   { id: "jpost", label: "JPost", url: "https://www.jpost.com/rss/rssfeedsfrontpage.aspx" },
   {
     id: "haaretz-gn",
-    label: "הארץ דרך Google News",
+    label: "הארץ",
     url: "https://news.google.com/rss/search?q=site:haaretz.co.il+when:1d&hl=he&gl=IL&ceid=IL:he",
   },
   {
     id: "toi-gn",
-    label: "ToI דרך Google News",
+    label: "ToI",
     url: "https://news.google.com/rss/search?q=site:timesofisrael.com+when:1d&hl=en&gl=IL&ceid=IL:en",
   },
   {
     id: "globes-gn",
-    label: "גלובס דרך Google News",
+    label: "גלובס",
     url: "https://news.google.com/rss/search?q=site:globes.co.il+when:1d&hl=he&gl=IL&ceid=IL:he",
   },
   {
     id: "kan-gn",
-    label: "כאן דרך Google News",
+    label: "כאן",
     url: "https://news.google.com/rss/search?q=site:kan.org.il+when:1d&hl=he&gl=IL&ceid=IL:he",
   },
 ];
@@ -149,11 +190,17 @@ export async function fetchNewsWindow({ hours = 24, now = new Date() } = {}) {
           }
           // Google News / some feeds omit usable dates — keep them if query is when:1d
           if (ts != null && ts < cutoff && !feed.id.endsWith("-gn")) continue;
+          const label = cleanSourceLabel(item.sourceLabelHint || feed.label, item.originalUrl || item.url);
+          const url = item.originalUrl && !isGoogleNewsUrl(item.originalUrl) ? item.originalUrl : item.url;
           results.push({
             sourceId: feed.id,
-            sourceLabel: feed.label,
+            sourceLabel: label,
             title: item.title,
-            url: item.url,
+            url,
+            // Keep GN redirect target when we already swapped to a direct URL.
+            ...(item.originalUrl && url === item.originalUrl && isGoogleNewsUrl(item.url)
+              ? { googleNewsUrl: item.url }
+              : {}),
             description: item.description?.slice(0, 600) || "",
             publishedAt: item.publishedAt,
             publishedMs: ts,

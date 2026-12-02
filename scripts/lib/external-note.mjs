@@ -5,6 +5,8 @@
  * Shown in the UI only after the user taps "רקע חיצוני".
  */
 
+import { normalizeSource } from "./sources.mjs";
+
 const STOP = new Set([
   "ועדה",
   "וועדה",
@@ -173,11 +175,17 @@ export function buildExternalNote(committee, newsItems) {
 
   const sources = [];
   if (best.url && hostOk(best.url)) {
-    sources.push({ label: best.sourceLabel || best.sources?.[0]?.label || "מקור", url: best.url });
+    const normalized = normalizeSource({
+      label: best.sourceLabel || best.sources?.[0]?.label || "מקור",
+      url: best.url,
+      originalUrl: best.originalUrl,
+    });
+    if (normalized) sources.push(normalized);
   } else if (Array.isArray(best.sources)) {
     for (const s of best.sources) {
-      if (s?.url && hostOk(s.url)) {
-        sources.push({ label: s.label || "מקור", url: s.url });
+      const normalized = normalizeSource(s);
+      if (normalized && hostOk(normalized.url)) {
+        sources.push(normalized);
         break;
       }
     }

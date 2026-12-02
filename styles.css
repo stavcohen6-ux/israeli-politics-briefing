@@ -648,6 +648,27 @@ body {
   font-weight: 500;
 }
 
+.bg-docs {
+  display: inline;
+}
+
+.bg-docs > summary {
+  display: inline;
+  cursor: pointer;
+  color: var(--accent);
+  font-weight: 600;
+  list-style: none;
+}
+
+.bg-docs > summary::-webkit-details-marker {
+  display: none;
+}
+
+.bg-docs .sources {
+  margin: 0.35rem 0 0;
+  padding-inline-start: 1rem;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
