@@ -182,7 +182,7 @@ function takeawayFromText(text) {
 }
 
 /**
- * Up to 3 short plain-Hebrew takeaways from עיקר/news (source order).
+ * Up to 3 short plain-Hebrew takeaways from changed[]/news (source order).
  */
 export function buildTakeaways({ changed, stories }) {
   const out = [];
