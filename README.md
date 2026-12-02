@@ -12,16 +12,16 @@ Fallback mirror: prefer a commit-pinned jsDelivr URL if needed — `@main` on js
 
 Pages source: repo **Settings → Pages** → **Build and deployment → Source:** GitHub Actions (`Deploy GitHub Pages` workflow in `.github/workflows/pages.yml`).
 
-## Automatic daily refresh (~07:00 Asia/Jerusalem)
+## Automatic daily refresh (~07:03 Asia/Jerusalem)
 
 Workflow: `.github/workflows/daily-briefing.yml`
 
 | | |
 | --- | --- |
-| Schedule | GitHub Actions cron `0 5 * * *` **UTC** |
-| Local time | **07:00** in winter (IST, UTC+2); **08:00** in summer (IDT, UTC+3) — Actions cron is UTC-only |
+| Schedule | Dual+catch-up GitHub Actions crons **UTC**: `3 5 * * *` (primary), `33 5 * * *` (backup), `3 6 * * *` (late catch-up). Non-:00 minutes + extras mitigate GitHub schedule skips. |
+| Local time | Primary **~07:03** in winter (IST, UTC+2); **~08:03** in summer (IDT, UTC+3) — Actions cron is UTC-only. Backup ~+30m; late catch-up ~+60m from primary. |
 | What it does | Ingest last ~24h headlines (RSS / Google News) + that day’s Knesset plenary & public committees (OData) + allowlisted PDF snippets → write `data/YYYY-MM-DD.json` → commit & push `main` → Pages redeploys |
-| Manual run | Actions → **Daily briefing refresh** → **Run workflow** |
+| Manual run | Actions → **Daily briefing refresh** → **Run workflow** (use if the morning file is missing) |
 
 ### Secrets (optional but recommended for Hebrew polish)
 
