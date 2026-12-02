@@ -2,11 +2,12 @@ name: Daily briefing refresh
 
 # ~07:03 Asia/Jerusalem in winter (IST, UTC+2); ~08:03 in summer (IDT, UTC+3).
 # Non-:00 minutes reduce GitHub Actions schedule misses. Cron is UTC-only.
-# Dual schedule: primary + backup 30m later if GitHub skips the first tick.
-# Optional late catch-up (~08:03 IST winter) if both early slots were dropped.
+# Primary + early backups (~+10m/+20m) + 30m backup + late catch-up (~08:03 IST winter).
 on:
   schedule:
     - cron: "3 5 * * *"
+    - cron: "13 5 * * *"
+    - cron: "23 5 * * *"
     - cron: "33 5 * * *"
     - cron: "3 6 * * *"
   workflow_dispatch:
