@@ -29,16 +29,26 @@
           "url": "https://www.ynet.co.il/news/article/rkf9a94t1mx"
         },
         {
-          "label": "כאן דרך Google News",
+          "label": "כאן",
           "url": "https://news.google.com/rss/articles/CBMiggFBVV95cUxQejVYakdDcVNhdG4waUVxWUNWQ3A3T1FDUnMwQkNhZ2dmb3RXdGFtTXBwRGppOXY0RWRiS285S2pCdk8yOHdabE01Q0RJRXBVdTVEbDY3Y1NVLUxmMkdCYjJYR1JsaXFaNFEwbjBPeER2T3ZsVHlpQzViU19PYjVkTUpR?oc=5"
         },
         {
-          "label": "הארץ דרך Google News",
+          "label": "הארץ",
           "url": "https://news.google.com/rss/articles/CBMinAFBVV95cUxQMlFjdnA4ZHlJc1dBT1BEWkw0dHJtaFRiUWRnT3lPeUQxNktqazJCM3Zod1dsQmtFQktfUDVKQzJVcXVaaWZVekpZNWFrX2JlRGhXeDJhR2ppYllYZ19HTHlzclkzcUJjUm5ZdVlzUC1YdDZubzVPM2g4UV9pdzh2ZUlzM0dhd0dfdzZ0V3FwOEJ2YndvQ2tSZjhPQ3M?oc=5"
         },
         {
-          "label": "כאן דרך Google News",
+          "label": "כאן",
           "url": "https://news.google.com/rss/articles/CBMibkFVX3lxTE1RUFNuQTVlOWFZRFBzWmVrNmtwREZWQkZnQkFvQUE2ZlB0UEUtSG05ZzdialJrbEpLZXVlVHZDZFhURjRJWnRWUnIzaDAyd091alprX3AweDZRUnNnRXdVSi00STFiZ09nMDE0ajJn?oc=5"
+        }
+      ],
+      "figures": [
+        {
+          "name": "נעם תיבון",
+          "role": "חבר כנסת מיש עתיד"
+        },
+        {
+          "name": "רם בן ברק",
+          "role": "חבר כנסת מיש עתיד"
         }
       ]
     },
@@ -55,11 +65,11 @@
           "url": "https://www.maariv.co.il/news/politics/article-1394172"
         },
         {
-          "label": "כאן דרך Google News",
+          "label": "כאן",
           "url": "https://news.google.com/rss/articles/CBMiZ0FVX3lxTFBGa1gxR1FoQ3Z5dUkwVENCSFRkRXNhR2t0MTJxQkZybUtqYXFvZGxoc3QxSTh2ckJRZnoyMDVTdkZJTS1lLTBmeUh0aXozZWttV3pON2NWOXBqLWR6MWk3WjVSWjJPbjg?oc=5"
         },
         {
-          "label": "כאן דרך Google News",
+          "label": "כאן",
           "url": "https://news.google.com/rss/articles/CBMiggFBVV95cUxPeFhHV1BiMGNhY1Y5bDVlQVZybkVWVkxxQWVUMTBYUk10TG8yMXpBUVVzNUVtejB6ZkZrLVFmdUhlOWc2dE40TDZRbC1lOHB4ZHhpSWFEYWwtZ3BZazlaUENYcmN6Q09zSkhUR0ZKc2ZjWDRyZnVoOWdHU1VUcHoyNGVn?oc=5"
         }
       ]
@@ -73,15 +83,15 @@
           "url": "https://www.maariv.co.il/news/politics/article-1394308"
         },
         {
-          "label": "הארץ דרך Google News",
+          "label": "הארץ",
           "url": "https://news.google.com/rss/articles/CBMiqAFBVV95cUxNVDJPLTVEQ08zX0tlTnhNTFpNbVpEa2hEWnlRT0hoMzlnRktXY3kxZUd1OVA4SV9tVUYxRDhrQnU5LUZnWTlMOEltSU8tNEpYSklBLUdjQjJOYXB5Xy1oNVZrek1xOXRyaU5kWHpfb1pTMlNWM0lEUFhiUWROcmNOM3JRMDZCMEMtZ2hwSVJSTGxNWXROUmNvLTlVQ0NoRm9OOG9acnYzVVg?oc=5"
         },
         {
-          "label": "הארץ דרך Google News",
+          "label": "הארץ",
           "url": "https://news.google.com/rss/articles/CBMioAFBVV95cUxQN0pySkhDTjlpQU9Ec3ZNbEtVVlN3YzNfVnJ0dWt2a2pFRnBuUGtqQ051Ni1rYTRYcEpRRDVOSEhaZ2U2Skxld1l1TzVNUTJKcURlVWVhcFEzQUdCUWxVeHJFWmZ2ZkZIckpYSjBrQW1CZUNId2QtMFZNZVlrcGFCSFV5ajlCSU9wVE1IamdPNC1POG5QVlBZZ2xkbDhEWHFn?oc=5"
         },
         {
-          "label": "כאן דרך Google News",
+          "label": "כאן",
           "url": "https://news.google.com/rss/articles/CBMiggFBVV95cUxQMEpUS0RwcjZEel9qeGZBSmt4UUMxbTFVLXdLMkJIRGxDNDlxQ1VYaVBMNFV6VEEyV2FnWVJ6U3pTNUpoNllidU9zRl9kUFhieU5lSWVxWTNpVzBJNU9CcDBMend3MktaRFVFTmhncnpQZnNybnVfU3c0UTFpWFRYbVRB?oc=5"
         }
       ]
@@ -99,11 +109,11 @@
           "url": "https://www.maariv.co.il/news/politics/article-1394168"
         },
         {
-          "label": "כאן דרך Google News",
+          "label": "כאן",
           "url": "https://news.google.com/rss/articles/CBMiggFBVV95cUxNbkRmVm1Sdmxfb1dQZGd0dEQtVXZvSGNBTHhjb3hJYldSbXNhZkRueC1QS1V6SjR2NGNTa1ZYeDdyeTl6Nm93cDNROTVVVUhESEtMTW96N0gtdU1IbDh0elBoem1iT01RMy1LNU9RVnpfa2dsQkNNYl9BNHBfTndtSEV3?oc=5"
         },
         {
-          "label": "כאן דרך Google News",
+          "label": "כאן",
           "url": "https://news.google.com/rss/articles/CBMiggFBVV95cUxPLXBBY2c3d3Y3OTRBemZBSHRGbkZEWlNKdlpnMnFySDVGNXkyUm9NaXhHVmJ5MzVaZnZZZk9CR1dTWjREVW5MNWw4eDlNRUxfcVZUQWpBZTJjZ1FpNjRXRlhMc3IyQloyVmVsVXJLOGtSVUY3SzFNem1HUktKV3d1SEV3?oc=5"
         }
       ]
@@ -113,15 +123,15 @@
       "body": "דיווחים קושרים בין קצב הרכבת הממשלה בישראל לבין עמדת טראמפ לגבי תקיפה אפשרית באיראן — כך שהמו\"מ הקואליציוני משפיע גם על לוח הזמנים הביטחוני.",
       "sources": [
         {
-          "label": "כאן דרך Google News",
+          "label": "כאן",
           "url": "https://news.google.com/rss/articles/CBMiZ0FVX3lxTE9kNXh0WEJiOWNBdDA2cXJXMTAzWmlhbnRvQVFuNG5mTFA1ZmhtM0U1R1ZNNDVxTzgxT0ZPeXJvNGkySmlKRkhxTnpYWWpCNndtWlFieEhRbHJRTGpjZjhBVGZpQmdyd0k?oc=5"
         },
         {
-          "label": "כאן דרך Google News",
+          "label": "כאן",
           "url": "https://news.google.com/rss/articles/CBMiggFBVV95cUxOOEJvUUNrallEUUJSNkJKdE1ra0VsTUU2dVVNQzRTdmp1eWU0SS1OU0g1blZ4NENaQU1QMGozQlNLcGExM0N6amlmVl9VanZNS050emIzMng4ZWN6RHQ4MzBsNFRXV0RBOUg4TmxXbTh2dHRBbmJhdTdETkxjMmpoblpB?oc=5"
         },
         {
-          "label": "הארץ דרך Google News",
+          "label": "הארץ",
           "url": "https://news.google.com/rss/articles/CBMinwFBVV95cUxQVXc4VTFYQVdING9TT0FkTU1jNmFLamstNjQzYTR0Y1BvbEhrMWRsQklLR2RNM3FOUTlwaU5HSUlLYzlZWEFXTVF5R2NpRV9yN0ZPTWhHV0Y3SG80bjFQTTFuSzN6UWxRTm1ReGZoYzZqaXJLNWVGX3JJQ0xuaVJNUmV4Z2o0MjlrazduaU9ubm15dFNJaTNINk9OQU04NjQ?oc=5"
         }
       ]
@@ -131,15 +141,15 @@
       "body": "בנט מעכב אישור לממשלה שתישען על הרשימה המשותפת, ומקשה על איזנקוט לסגור את הרכב הקואליציה במתכונת מיעוט.",
       "sources": [
         {
-          "label": "כאן דרך Google News",
+          "label": "כאן",
           "url": "https://news.google.com/rss/articles/CBMiZ0FVX3lxTE5aTy1fNVBRV0l4M1IxR01yakRzek5LOVhiNGNIU0JXMm9fcGhjdWJLVEphYkRjZ3JVQ1lLc2Y0VktKRnM4QzJ4dGlkclVUMncxd3QxYTBDVy1yS1FCNndtOGcxVTZoQjQ?oc=5"
         },
         {
-          "label": "הארץ דרך Google News",
+          "label": "הארץ",
           "url": "https://news.google.com/rss/articles/CBMirAFBVV95cUxNV2lXdzBudnhCNEJOc0ptWkJoeEJjRVFuZmNqOGtIX2xSMVlVeVIzRUk2eVdOekVQb1Uxand1LWM0XzRWeTRvbGlaRGR3SjVlZW1nTnZFX1BxcVlkTEFRM3dMYTVCZjYyZm9UYkdYdHFock9tNlBCZXFmZVloN1hocmVzc256OVcxT3BibUU4S0xMcGtaUElfbTF0YVpJQTFFMjd2SzhkbWQwekVi?oc=5"
         },
         {
-          "label": "הארץ דרך Google News",
+          "label": "הארץ",
           "url": "https://news.google.com/rss/articles/CBMinAFBVV95cUxPampLN0xmR3dYYW8zR0MtREg4c1YtNHBFUVJwX2todkpyQXpGd0I0RnMyeHpoNlc4NEppZk92ZjdlNHd3Tmd1S2REM0xlR1dxRVZjaFJqRE1HbFRaTUZxWFZ6TWtCZmJXRmtWejRVdjRuQlJZbkRjZU9QUEUzcVllcFNCalE3Skk2cXg5Mnp6X0lBWG8yTzVpa182YUU?oc=5"
         }
       ]
@@ -153,11 +163,11 @@
           "url": "https://www.ynet.co.il/news/article/s1xwsd21ml"
         },
         {
-          "label": "כאן דרך Google News",
+          "label": "כאן",
           "url": "https://news.google.com/rss/articles/CBMiggFBVV95cUxPV1VFc09DVHRSYlA0XzN3aEVQZ1FDUkstUjcxRURnQS14SXlDSEFmQkNWZXFNU19ybjY2elVsQ2F0N1htcGl5Y1RiVldjTW1udG12TEZsOFZBNHdyeVp0aDJjYXJDSWlZeV9lYVVENUU0MEJDVHMyYU1jT0hIeFFXVFBR?oc=5"
         },
         {
-          "label": "הארץ דרך Google News",
+          "label": "הארץ",
           "url": "https://news.google.com/rss/articles/CBMipgFBVV95cUxORkFFWWUwcDE0ay1UR3AwTU9pZEZwdTg0R2dUVXE4a2lLNlRzc1lRdXZoRVhrZVRoeTdMOXZtMGtKZGJnMl9WYmxMSkdNZHlYRmJid3R4N05tMkxlRFBrcGt2UHM2VWdjWGJKOFNJUmtZdDNRR0lkcXlhdnFMNC1fUm5RSnRIVXFVeWRSNnFLSDZNYW1uaTM4WjdzcEFtMXJkX20yeVVB?oc=5"
         }
       ]
@@ -174,6 +184,12 @@
           "label": "מעריב",
           "url": "https://www.maariv.co.il/news/politics/article-1394384"
         }
+      ],
+      "figures": [
+        {
+          "name": "ח״כ בן שטרית",
+          "role": "חבר כנסת מישראל ביתנו"
+        }
       ]
     }
   ],
@@ -182,23 +198,29 @@
     {
       "time": "08:30",
       "title": "הוועדה המיוחדת לדיון בהצעת חוק היועץ המשפטי לממשלה (חוות דעת, ייצוג ופיקוח) (תיקון - ביטול החוק), התשפ\"ז-2026 פ/ 48/26",
-      "summary": "בוועדה מכינים את ביטול חוק פיצול היועמ״ש לשלבים הבאים בכנסת.",
+      "summary": "הנושא בסדר היום הוא חוק היועץ המשפטי לממשלה.",
       "agendaUrl": "https://main.knesset.gov.il/Activity/committees/Pages/AllCommitteesAgenda.aspx?Tab=3&ItemID=2247889",
       "background": [],
-      "plainHe": "בוועדה מכינים את ביטול חוק פיצול היועמ״ש לשלבים הבאים בכנסת."
+      "plainHe": "הנושא בסדר היום הוא חוק היועץ המשפטי לממשלה.",
+      "cancelled": true,
+      "sessionEnded": true,
+      "statusDesc": "מבוטלת"
     },
     {
       "time": "09:00",
       "title": "הוועדה המיוחדת לדיון בהצעת חוק-יסוד: השפיטה (פ/59/26) והצעת חוק בתי המשפט (פ/102/26)",
-      "summary": "בוועדה מכינים ביטול תיקוני שפיטה — צעד שמחזיר כללים קודמים במערכת המשפט.",
+      "summary": "הנושא בסדר היום הוא חוק-יסוד: השפיטה.",
       "agendaUrl": "https://main.knesset.gov.il/Activity/committees/Pages/AllCommitteesAgenda.aspx?Tab=3&ItemID=2247831",
       "background": [],
-      "plainHe": "בוועדה מכינים ביטול תיקוני שפיטה — צעד שמחזיר כללים קודמים במערכת המשפט"
+      "plainHe": "הנושא בסדר היום הוא חוק-יסוד: השפיטה.",
+      "cancelled": true,
+      "sessionEnded": true,
+      "statusDesc": "מבוטלת"
     },
     {
       "time": "09:00",
       "title": "הוועדה המיוחדת לדיון בהצעת חוק התקשורת (שידורים) (תיקון -ביטול החוק), התשפ\"ז-2026 (פ/10/26)",
-      "summary": "בוועדה דנים בביטול חוק השידורים — מה זה ישנה לשוק ולצופים. הישיבה מוקדשת להנמקת הסתייגויות ולהצבעות.",
+      "summary": "הנושא בסדר היום הוא חוק התקשורת.",
       "agendaUrl": "https://main.knesset.gov.il/Activity/committees/Pages/AllCommitteesAgenda.aspx?Tab=3&ItemID=2247833",
       "agendaNote": "הישיבה תמשך עד שעה 11:00 ותתחדש לאחר סיום מליאת הכנסת הישיבה תוקדש להנמקת הסתייגויות והצבעות",
       "background": [
@@ -215,7 +237,10 @@
           "url": "https://fs.knesset.gov.il/26/Committees/26_cs_bg_16612662.pdf"
         }
       ],
-      "plainHe": "בוועדה דנים בביטול חוק השידורים — מה זה ישנה לשוק ולצופים."
+      "plainHe": "הנושא בסדר היום הוא חוק התקשורת.",
+      "cancelled": true,
+      "sessionEnded": true,
+      "statusDesc": "מבוטלת"
     },
     {
       "time": "09:00",
@@ -223,7 +248,10 @@
       "summary": "צווי הריסה ופינויים ביישובים הערבים-בדואים בנגב. הישיבה תתקיים בנוכחות שר התפוצות והמאבק באנטישמיות, השר עמיחי שיקלי, ומנכ\"ל משרדו.",
       "agendaUrl": "https://main.knesset.gov.il/Activity/committees/Pages/AllCommitteesAgenda.aspx?Tab=3&ItemID=2247838",
       "background": [],
-      "plainHe": "דיון בצווי הריסה ופינויים ביישובים בדואיים בנגב — מה קורה לתושבים."
+      "plainHe": "דיון בצווי הריסה ופינויים ביישובים בדואיים בנגב — מה קורה לתושבים.",
+      "cancelled": true,
+      "sessionEnded": true,
+      "statusDesc": "מבוטלת"
     },
     {
       "time": "09:30",
@@ -231,7 +259,10 @@
       "summary": "הצעת צו לעידוד השקעות הון (קביעת תחומי אזורים מיוחדים לעניין מפעלי התיירות (הוראת שעה)).",
       "agendaUrl": "https://main.knesset.gov.il/Activity/committees/Pages/AllCommitteesAgenda.aspx?Tab=3&ItemID=2247928",
       "background": [],
-      "plainHe": "דיון בוועדה בכסף ובמיסוי: לענייני כספים."
+      "plainHe": "דיון בוועדה בכסף ובמיסוי: לענייני כספים.",
+      "cancelled": true,
+      "sessionEnded": true,
+      "statusDesc": "מבוטלת"
     },
     {
       "time": "09:45",
@@ -239,7 +270,10 @@
       "summary": "שינויים בתקציב לשנת 2026",
       "agendaUrl": "https://main.knesset.gov.il/Activity/committees/Pages/AllCommitteesAgenda.aspx?Tab=3&ItemID=2247848",
       "background": [],
-      "plainHe": "שינויים בתקציב לשנת 2026"
+      "plainHe": "שינויים בתקציב לשנת 2026",
+      "cancelled": true,
+      "sessionEnded": true,
+      "statusDesc": "מבוטלת"
     }
   ]
 }

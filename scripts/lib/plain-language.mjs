@@ -30,13 +30,20 @@ const WELL_KNOWN = new Set([
   "חיזבאללה",
 ]);
 
-/** Non-famous figures → short Hebrew role (first mention). */
+/** Non-famous figures → short Hebrew role (first mention). Prefer omit over inventing. */
 const ROLE_BY_NAME = [
   { re: /גיורא\s+לוי/u, name: "גיורא לוי", role: "מפקדו לשעבר של נפתלי בנט" },
   { re: /משה\s+הלל\s+הירש/u, name: "הרב משה הלל הירש", role: "המנהיג הרוחני של דגל התורה" },
   { re: /שגריר\s+ארה["״']?ב\s+באו["״']?ם/u, name: "שגריר ארה״ב באו״ם", role: "נציג ארצות הברית באומות המאוחדות" },
   { re: /חנמאל\s+דורפמן/u, name: "ח״כ חנמאל דורפמן", role: "חבר כנסת" },
   { re: /קדרי\s+סמארה/u, name: "קדרי סמארה", role: "נאשם בתיק רצח שסוקר בתקשורת" },
+  { re: /נעם\s+תיבון/u, name: "נעם תיבון", role: "חבר כנסת מיש עתיד" },
+  { re: /רם\s+בן[\s\-־]?ברק/u, name: "רם בן ברק", role: "חבר כנסת מיש עתיד" },
+  { re: /בן[\s\-־]?שטרית/u, name: "ח״כ בן שטרית", role: "חבר כנסת מישראל ביתנו" },
+  { re: /מלאדנוב|ניקולאי\s+מלאדנוב/u, name: "ניקולאי מלאדנוב", role: "נציג מועצת השלום לעזה" },
+  { re: /גיורא\s+איילנד/u, name: "גיורא איילנד", role: "אלוף (מיל׳), ראש המל״ל לשעבר" },
+  { re: /אביחי\s+מנדלבליט/u, name: "אביחי מנדלבליט", role: "היועץ המשפטי לממשלה לשעבר" },
+  { re: /ינון\s+סרטל/u, name: "עו״ד ינון סרטל", role: "סגן פרקליט המדינה לשעבר" },
 ];
 
 function clipOneLine(text, max = 120) {
@@ -389,7 +396,44 @@ function whyTodayFromStory(text, name) {
   if (/שגריר/u.test(name) && /עזה|התחייבות/u.test(t)) {
     return "לחץ אמריקאי פומבי שקשור להתחייבויות ישראל בעזה.";
   }
+  if (/תיבון|בן ברק/u.test(name) && /תיק|שר|סגן\s+שר|יש\s+עתיד/u.test(t)) {
+    return "חלק מחלוקת התפקידים לקראת הממשלה המסתמנת.";
+  }
+  if (/בן\s*שטרית/u.test(name) && /איומ|רדיפ|שכול/u.test(t)) {
+    return "דיווח על איומים על ח״כ שכול על רקע המאבק הפוליטי.";
+  }
   return "";
+}
+
+/** Detect whether official copy already narrates what happened (not just agenda). */
+export function looksLikeOutcomeText(text) {
+  const t = String(text || "").replace(/\s+/g, " ").trim();
+  if (!t || t.length < 28) return false;
+  if (/^עדיין אין מסמכים|^אין חומרי רקע|^הנושא בסדר היום|^על הפרק בוועדה/u.test(t)) {
+    return false;
+  }
+  // Future / logistics agenda tone — not an outcome.
+  if (/^(הכנה לקריאה|הישיבה תתקיים|בכפוף לאישור|בוועדה מכינים|בוועדה דנים)/u.test(t)) {
+    return false;
+  }
+  return /אישר(?:ה|ו)?|אושר(?:ה)?|הצביע(?:ה|ו)?|נדחתה?|הוחלט|סיימ(?:ה|ו)|דנ(?:ה|ו)\s+היום|לדברי|ממסרה?\s+הוועדה|הודעת\s+הדוברות/u.test(
+    t
+  );
+}
+
+/**
+ * Agenda-subject framing when the sitting ended/cancelled but no official outcome text.
+ * Never invents votes or decisions.
+ */
+export function agendaSubjectFraming(committee) {
+  const subject =
+    String(committee?.agendaSubject || "").trim() ||
+    subjectFromCommitteeTitle(committee?.title) ||
+    "";
+  if (subject) {
+    return `הנושא בסדר היום הוא ${clipOneLine(subject, 90)}.`;
+  }
+  return softEmptySummary(committee);
 }
 
 /**
@@ -470,9 +514,33 @@ export function coherentCommitteeSummary(committee) {
   return summary || plainHe;
 }
 
+/**
+ * Prefer official outcome copy when the session ended; else agenda subject — never invent.
+ */
+export function committeeCopyForState(committee) {
+  const outcome = String(committee?.outcomeSummary || "").trim();
+  const ended = Boolean(committee?.sessionEnded || committee?.cancelled);
+  if (ended && outcome && looksLikeOutcomeText(outcome) && !summaryLooksLikeJunk(outcome)) {
+    return outcome;
+  }
+  const raw = String(committee?.summary || "").trim();
+  if (ended && looksLikeOutcomeText(raw) && !summaryLooksLikeJunk(raw)) {
+    return raw;
+  }
+  if (ended) {
+    return agendaSubjectFraming({ ...committee, summary: "" });
+  }
+  return coherentCommitteeSummary(committee);
+}
+
 export function enrichCommittee(committee) {
-  const summary = coherentCommitteeSummary(committee);
-  const plainHe = plainHeFromCommittee({ ...committee, summary, plainHe: undefined });
+  const summary = committeeCopyForState(committee);
+  // When ended without outcome, avoid future-tense "מכינים/דנים" glosses.
+  const ended = Boolean(committee?.sessionEnded || committee?.cancelled);
+  let plainHe = plainHeFromCommittee({ ...committee, summary, plainHe: undefined });
+  if (ended && plainHe && /מכינים|דנים ב/u.test(plainHe) && !looksLikeOutcomeText(summary)) {
+    plainHe = agendaSubjectFraming(committee);
+  }
   return {
     ...committee,
     summary,
@@ -480,4 +548,4 @@ export function enrichCommittee(committee) {
   };
 }
 
-export { subjectFromCommitteeTitle };
+export { subjectFromCommitteeTitle, ROLE_BY_NAME, WELL_KNOWN };

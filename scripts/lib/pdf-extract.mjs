@@ -1,6 +1,6 @@
 /** Allowlisted Knesset PDF text extract via python3+pypdf. */
 
-import { spawnSync } from "node:child_process";
+import { spawnSync, execFileSync } from "node:child_process";
 import { mkdtempSync, writeFileSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -88,33 +88,87 @@ function extractPdfBuffer(buf) {
   }
 }
 
+function extractDocxBuffer(buf) {
+  // Minimal DOCX → text via zip + word/document.xml (no npm deps).
+  const dir = mkdtempSync(join(tmpdir(), "knesset-docx-"));
+  const docxPath = join(dir, "doc.docx");
+  try {
+    writeFileSync(docxPath, buf);
+    // unzip -p is widely available on the Actions runner / local linux.
+    const xml = execFileSync("unzip", ["-p", docxPath, "word/document.xml"], {
+      encoding: "utf8",
+      maxBuffer: 4 * 1024 * 1024,
+    });
+    const text = String(xml || "")
+      .replace(/<w:tab\/>/g, " ")
+      .replace(/<\/w:p>/g, "\n")
+      .replace(/<[^>]+>/g, " ")
+      .replace(/&amp;/g, "&")
+      .replace(/&lt;/g, "<")
+      .replace(/&gt;/g, ">")
+      .replace(/&quot;/g, '"')
+      .replace(/&#(\d+);/g, (_, n) => {
+        const code = Number(n);
+        return Number.isFinite(code) ? String.fromCodePoint(code) : "";
+      })
+      .replace(/\s+/g, " ")
+      .trim()
+      .slice(0, MAX_CHARS);
+    return { ok: Boolean(text), text };
+  } catch (err) {
+    return { ok: false, error: String(err?.message || err) };
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+}
+
+function extractAnyBuffer(buf, url) {
+  if (/\.pdf($|\?)/i.test(url)) return extractPdfBuffer(buf);
+  if (/\.docx($|\?)/i.test(url)) return extractDocxBuffer(buf);
+  return { ok: false, error: "unsupported_type" };
+}
+
 export async function extractCommitteeSnippets(committees) {
   let total = 0;
   const out = [];
   for (const c of committees) {
-    const docs = (c.background || []).filter((d) => /\.pdf($|\?)/i.test(d.url)).slice(0, MAX_PER_COMMITTEE);
+    const background = (c.background || [])
+      .filter((d) => /\.pdf($|\?)/i.test(d.url))
+      .slice(0, MAX_PER_COMMITTEE);
+    // Prefer press releases for outcome tone; protocols are often too long/late.
+    const outcomes = (c.outcomeDocs || [])
+      .filter((d) => /\.(pdf|docx)($|\?)/i.test(d.url))
+      .slice(0, 2);
+    const docs = [...outcomes, ...background];
     const snippets = [];
+    const outcomeSnippets = [];
     for (const doc of docs) {
       if (total >= MAX_DOCS) break;
       total += 1;
       const dl = await download(doc.url);
       if (!dl.ok) {
-        snippets.push({ url: doc.url, label: doc.label, ok: false, error: dl.error });
+        const row = { url: doc.url, label: doc.label, ok: false, error: dl.error };
+        snippets.push(row);
+        if (outcomes.includes(doc)) outcomeSnippets.push(row);
         continue;
       }
-      const extracted = extractPdfBuffer(dl.buf);
-      snippets.push({
+      const extracted = extractAnyBuffer(dl.buf, doc.url);
+      const row = {
         url: doc.url,
         label: doc.label,
         ok: !!extracted.ok,
         text: extracted.ok ? extracted.text : "",
         error: extracted.ok ? undefined : extracted.error,
-      });
+        kind: outcomes.includes(doc) ? "outcome" : "background",
+      };
+      snippets.push(row);
+      if (row.kind === "outcome") outcomeSnippets.push(row);
     }
     out.push({
       committeeSessionId: c.committeeSessionId,
       title: c.title,
       snippets,
+      outcomeSnippets,
     });
   }
   return out;

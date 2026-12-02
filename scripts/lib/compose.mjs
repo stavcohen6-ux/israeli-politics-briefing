@@ -9,12 +9,14 @@ import {
   mergeNearDuplicateStories,
 } from "./story-merge.mjs";
 import { attachExternalNotes } from "./external-note.mjs";
+import { normalizeSource } from "./sources.mjs";
 import {
   buildDayMap,
   buildTakeaways,
   enrichBills,
   enrichCommittee,
   enrichStoryWho,
+  looksLikeOutcomeText,
   plainHeFromBill,
   pickDistinctBlurb,
   stripOutletSuffix,
@@ -61,10 +63,16 @@ function storyFromCluster(cluster) {
     ...items.filter((it) => !isDirectOutletUrl(it.url)),
   ];
   for (const it of ordered) {
-    const key = it.url;
+    const normalized = normalizeSource({
+      label: it.sourceLabel,
+      url: it.url,
+      originalUrl: it.originalUrl,
+    });
+    if (!normalized) continue;
+    const key = normalized.url;
     if (seen.has(key)) continue;
     seen.add(key);
-    sources.push({ label: it.sourceLabel, url: it.url });
+    sources.push(normalized);
     if (sources.length >= 4) break;
   }
   return { title: title || String(primary.title || "").slice(0, 140), body, sources };
@@ -90,6 +98,11 @@ function buildCommittees(knesset, extracts, newsItems) {
   const base = (knesset.committees || []).map((c) => {
     const extract = byId.get(c.committeeSessionId);
     const summaryFromPdf = extract ? summarizeSnippets(extract.snippets) : null;
+    const outcomeFromDocs = extract
+      ? summarizeSnippets(extract.outcomeSnippets || extract.snippets?.filter((s) => s.kind === "outcome") || [])
+      : null;
+    const outcomeSummary =
+      outcomeFromDocs && looksLikeOutcomeText(outcomeFromDocs) ? outcomeFromDocs : undefined;
     const { summary, agendaNote } = mergeCommitteeText({
       title: c.title,
       items: c.items,
@@ -103,6 +116,11 @@ function buildCommittees(knesset, extracts, newsItems) {
       agendaUrl: c.agendaUrl,
       ...(agendaNote ? { agendaNote } : {}),
       background: (c.background || []).slice(0, 3).map((b) => ({ label: b.label, url: b.url })),
+      ...(c.sessionEnded ? { sessionEnded: true } : {}),
+      ...(c.cancelled ? { cancelled: true } : {}),
+      ...(c.statusDesc ? { statusDesc: c.statusDesc } : {}),
+      ...(c.finishDate ? { finishDate: c.finishDate } : {}),
+      ...(outcomeSummary ? { outcomeSummary } : {}),
     };
   });
   // Soft path: optional רקע חיצוני from already-fetched allowlisted news (reveal via UI button).

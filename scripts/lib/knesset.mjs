@@ -65,13 +65,48 @@ function gistFromBillName(name) {
 
 function isBackgroundDoc(doc) {
   const g = String(doc.GroupTypeDesc || "");
-  return /רקע|מסמך|חומר/u.test(g) && !/פרוטוקול|סיכום ישיבה/u.test(g);
+  return /רקע|מסמך|חומר/u.test(g) && !/פרוטוקול|סיכום ישיבה|הודעה לעיתונות/u.test(g);
+}
+
+/** Official post-sitting materials (press note / protocol) — may carry outcome tone. */
+function isOutcomeDoc(doc) {
+  const g = String(doc.GroupTypeDesc || "");
+  return /הודעה לעיתונות|סיכום ישיבה|פרוטוקול ועדה/u.test(g);
 }
 
 function isTorDoc(doc) {
   const g = String(doc.GroupTypeDesc || "");
   const path = String(doc.FilePath || "");
   return /תור מליאה/u.test(g) || /_tor_/i.test(path);
+}
+
+/** FinishDate is local Knesset wall time without Z — compare as Asia/Jerusalem civil clock via Date.parse risk; treat missing TZ as Israel (+02/+03 approx via offset from ISO without Z = UTC wrongly). Prefer: parse as Jerusalem. */
+function parseKnessetLocal(iso) {
+  const raw = String(iso || "").trim();
+  if (!raw) return NaN;
+  // If already has offset/Z, trust it.
+  if (/Z$|[+-]\d{2}:\d{2}$/.test(raw)) return Date.parse(raw);
+  // Knesset OData returns e.g. 2026-12-01T12:00:00 meaning Israel local.
+  const m = raw.match(/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})(?::(\d{2}))?/);
+  if (!m) return Date.parse(raw);
+  const [_, y, mo, d, h, mi, s] = m;
+  // Format as ISO with explicit +02:00 winter; DST +03 roughly Mar–Oct — good enough for "ended?" checks.
+  const month = Number(mo);
+  const offset = month >= 4 && month <= 10 ? "+03:00" : "+02:00";
+  return Date.parse(`${y}-${mo}-${d}T${h}:${mi}:${s || "00"}${offset}`);
+}
+
+function sessionState(session, { hasOutcomeDocs = false, now = new Date() } = {}) {
+  const cancelled = session.StatusID === 193 || session.StatusDesc === "מבוטלת";
+  const finishMs = parseKnessetLocal(session.FinishDate);
+  const finishedByClock = Number.isFinite(finishMs) && finishMs <= now.getTime();
+  const sessionEnded = Boolean(cancelled || finishedByClock || hasOutcomeDocs);
+  return {
+    statusDesc: session.StatusDesc || "",
+    finishDate: session.FinishDate || null,
+    cancelled,
+    sessionEnded,
+  };
 }
 
 function allowlistedUrl(url) {
@@ -136,6 +171,22 @@ export async function fetchKnessetDay({ ymd } = {}) {
         application: d.ApplicationDesc,
         groupTypeDesc: d.GroupTypeDesc,
       }));
+    const outcomeDocs = docs
+      .filter(isOutcomeDoc)
+      .filter((d) => allowlistedUrl(d.FilePath))
+      .filter(
+        (d) =>
+          /PDF|DOCX|WORD|OOXML|DOC/i.test(String(d.ApplicationDesc || "")) ||
+          /\.(pdf|docx?)($|\?)/i.test(d.FilePath)
+      )
+      .slice(0, 3)
+      .map((d) => ({
+        label: String(d.GroupTypeDesc || "הודעה").replace(/\s*-\s*.*$/u, "").trim() || "הודעה",
+        url: d.FilePath.replace(/^http:/, "https:"),
+        application: d.ApplicationDesc,
+        groupTypeDesc: d.GroupTypeDesc,
+      }));
+    const state = sessionState(session, { hasOutcomeDocs: outcomeDocs.length > 0 });
 
     committees.push({
       committeeSessionId: session.CommitteeSessionID,
@@ -146,6 +197,8 @@ export async function fetchKnessetDay({ ymd } = {}) {
       agendaUrl: (session.SessionUrl || "").replace(/^http:/, "https:") ||
         `https://main.knesset.gov.il/Activity/committees/Pages/AllCommitteesAgenda.aspx?Tab=3&ItemID=${session.CommitteeSessionID}`,
       background,
+      outcomeDocs,
+      ...state,
       items: [],
     });
   }
