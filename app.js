@@ -1,40 +1,6 @@
 (() => {
   const WEEKDAYS = ["יום ראשון", "יום שני", "יום שלישי", "יום רביעי", "יום חמישי", "יום שישי", "יום שבת"];
   const INTEREST_STORAGE_KEY = "tadrikh-interest-topics";
-  const GLOSSARY = [
-    {
-      term: "קריאה טרומית",
-      def: "הצבעה ראשונה במליאה: בודקים אם יש רוב בסיסי כדי להמשיך לדון בחוק.",
-    },
-    {
-      term: "קריאה שנייה־שלישית",
-      def: "השלבים האחרונים לפני שהחוק נכנס לספר החוקים, אחרי עבודת הוועדה.",
-    },
-    {
-      term: "קריאה שנייה ושלישית",
-      def: "השלבים האחרונים לפני שהחוק נכנס לספר החוקים, אחרי עבודת הוועדה.",
-    },
-    {
-      term: "הוועדה",
-      def: "פורום קטן יותר של ח״כים שמכין ומעמיק בהצעת חוק או בנושא לפני או אחרי הצבעות במליאה.",
-    },
-    {
-      term: "בוועדה",
-      def: "פורום קטן יותר של ח״כים שמכין ומעמיק בהצעת חוק או בנושא לפני או אחרי הצבעות במליאה.",
-    },
-    {
-      term: "ועדה",
-      def: "פורום קטן יותר של ח״כים שמכין ומעמיק בהצעת חוק או בנושא לפני או אחרי הצבעות במליאה.",
-    },
-    {
-      term: "סיעה",
-      def: "קבוצת ח״כים ממפלגה או רשימה אחת בכנסת.",
-    },
-    {
-      term: "קואליציה",
-      def: "המפלגות שמרכיבות את הממשלה; בדרך כלל יש להן רוב בכנסת.",
-    },
-  ];
   const TOPICS = [
     {
       id: "security",
@@ -413,32 +379,9 @@
     return { news, plenary, committees };
   }
 
-  function annotateGlossary(text) {
-    const escaped = escapeHtml(text);
-    const terms = [...GLOSSARY].sort((a, b) => b.term.length - a.term.length);
-    // Annotate plain-text segments only so we never wrap inside tags/attributes.
-    return escaped
-      .split(/(<[^>]+>)/g)
-      .map((chunk) => {
-        if (!chunk || chunk.startsWith("<")) return chunk;
-        let segment = chunk;
-        for (const entry of terms) {
-          const needle = escapeHtml(entry.term);
-          if (!needle || !segment.includes(needle)) continue;
-          const pattern = new RegExp(`(?<![\\u0590-\\u05FF])${needle.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?![\\u0590-\\u05FF])`, "g");
-          segment = segment.replace(
-            pattern,
-            `<button type="button" class="glossary-term" aria-label="הסבר: ${needle}" data-term="${needle}" data-def="${escapeHtml(entry.def)}">${needle}</button>`
-          );
-        }
-        return segment;
-      })
-      .join("");
-  }
-
   function renderPlainLine(plainHe) {
     if (!plainHe) return "";
-    return `<p class="plain-he"><span class="plain-label">במילים פשוטות</span> ${annotateGlossary(plainHe)}</p>`;
+    return `<p class="plain-he"><span class="plain-label">במילים פשוטות</span> ${escapeHtml(plainHe)}</p>`;
   }
 
   function renderFigures(figures) {
@@ -462,7 +405,7 @@
         <h2 id="takeaways-title">3 נקודות חשובות</h2>
         <ol class="takeaway-list">
           ${lines
-            .map((line) => `<li>${annotateGlossary(line)}</li>`)
+            .map((line) => `<li>${escapeHtml(line)}</li>`)
             .join("")}
         </ol>
       </section>`;
@@ -474,39 +417,11 @@
       <section class="section day-map" aria-labelledby="day-map-title">
         <h2 id="day-map-title">מפת היום</h2>
         <ul class="day-map-list">
-          <li><span class="map-label">חדשות</span> ${annotateGlossary(map.news)}</li>
-          <li><span class="map-label">מליאה</span> ${annotateGlossary(map.plenary)}</li>
-          <li><span class="map-label">ועדות</span> ${annotateGlossary(map.committees)}</li>
+          <li><span class="map-label">חדשות</span> ${escapeHtml(map.news)}</li>
+          <li><span class="map-label">מליאה</span> ${escapeHtml(map.plenary)}</li>
+          <li><span class="map-label">ועדות</span> ${escapeHtml(map.committees)}</li>
         </ul>
       </section>`;
-  }
-
-  function hideGlossaryPop() {
-    const pop = document.getElementById("glossary-pop");
-    if (pop) pop.hidden = true;
-  }
-
-  function showGlossaryPop(anchor) {
-    let pop = document.getElementById("glossary-pop");
-    if (!pop) {
-      pop = document.createElement("div");
-      pop.id = "glossary-pop";
-      pop.className = "glossary-pop";
-      pop.setAttribute("role", "tooltip");
-      document.body.appendChild(pop);
-    }
-    pop.textContent = anchor.getAttribute("data-def") || "";
-    pop.hidden = false;
-    const rect = anchor.getBoundingClientRect();
-    const width = Math.min(280, window.innerWidth - 24);
-    pop.style.width = `${width}px`;
-    const left = Math.min(
-      Math.max(12, rect.left + rect.width / 2 - width / 2),
-      window.innerWidth - width - 12
-    );
-    const top = rect.bottom + 8 + window.scrollY;
-    pop.style.left = `${left}px`;
-    pop.style.top = `${top}px`;
   }
 
   function jerusalemNow() {
@@ -849,10 +764,10 @@
           <details class="item${matched ? " topic-match" : ""}">
             <summary>
               <span class="rank">${i + 1}</span>
-              <span class="sum">${annotateGlossary(story.title)}${renderTopicTags(text)}</span>
+              <span class="sum">${escapeHtml(story.title)}${renderTopicTags(text)}</span>
             </summary>
             <div class="body">
-              <p>${annotateGlossary(story.body)}</p>
+              <p>${escapeHtml(story.body)}</p>
               ${renderFigures(story.figures)}
               ${renderSources(story.sources)}
             </div>
@@ -1279,9 +1194,9 @@
         const matched = matchesSelection(text);
         const plain = plainHeFromBillClient(b);
         const process = b.gist
-          ? `<details class="nested process"><summary>פרטים</summary><p class="process-line">${annotateGlossary(b.gist)}</p></details>`
+          ? `<details class="nested process"><summary>פרטים</summary><p class="process-line">${escapeHtml(b.gist)}</p></details>`
           : "";
-        return `<li class="${matched ? "topic-match" : ""}"><strong>${annotateGlossary(b.name)}</strong>${renderTopicTags(text)}${renderPlainLine(plain)}${process}</li>`;
+        return `<li class="${matched ? "topic-match" : ""}"><strong>${escapeHtml(b.name)}</strong>${renderTopicTags(text)}${renderPlainLine(plain)}${process}</li>`;
       })
       .join("");
     const other = otherBills
@@ -1292,17 +1207,17 @@
           const parts = line.split(/\s+·\s+/u);
           const main = parts[0] || line;
           const plain = parts[1] || plainHeFromBillClient(line);
-          return `<li class="${matched ? "topic-match" : ""}">${annotateGlossary(main)}${renderTopicTags(text)}${renderPlainLine(plain)}</li>`;
+          return `<li class="${matched ? "topic-match" : ""}">${escapeHtml(main)}${renderTopicTags(text)}${renderPlainLine(plain)}</li>`;
         }
         const plain = plainHeFromBillClient(line);
-        return `<li class="${matched ? "topic-match" : ""}"><strong>${annotateGlossary(line.name)}</strong>${renderTopicTags(text)}${renderPlainLine(plain)}</li>`;
+        return `<li class="${matched ? "topic-match" : ""}"><strong>${escapeHtml(line.name)}</strong>${renderTopicTags(text)}${renderPlainLine(plain)}</li>`;
       })
       .join("");
     return `
       <details class="item knesset${plenaryMatched ? " topic-match" : ""}" open>
         <summary>
           <span class="when">${escapeHtml(plenary.time)}</span>
-          <span class="sum">${annotateGlossary(plenary.title || "מליאה")}</span>
+          <span class="sum">${escapeHtml(plenary.title || "מליאה")}</span>
         </summary>
         <div class="body">
           <p class="knesset-lead">מה יעלה להצבעה ומה זה ישנה לאנשים — לא רק שמות הצעות.</p>
@@ -1358,13 +1273,13 @@
           !/^עדיין אין מסמכים/u.test(summary) &&
           !/^אין חומרי רקע/u.test(summary);
         const processBlock = procedural
-          ? `<details class="nested process"><summary>פרטים</summary><p class="${emptyClass}">${annotateGlossary(summary)}</p></details>`
-          : `<p class="${emptyClass}">${annotateGlossary(summary || "")}</p>`;
+          ? `<details class="nested process"><summary>פרטים</summary><p class="${emptyClass}">${escapeHtml(summary)}</p></details>`
+          : `<p class="${emptyClass}">${escapeHtml(summary || "")}</p>`;
         return `
         <details class="item knesset${matched ? " topic-match" : ""}">
           <summary>
             <span class="when">${escapeHtml(c.time)}</span>
-            <span class="sum">${annotateGlossary(c.title)}${renderTopicTags(text)}</span>
+            <span class="sum">${escapeHtml(c.title)}${renderTopicTags(text)}</span>
           </summary>
           <div class="body">
             ${renderPlainLine(plain)}
@@ -1397,7 +1312,7 @@
       <section class="day-part" aria-labelledby="part-knesset-title">
         ${renderPartHeader("היום", knessetDate, "part-knesset-title")}
         <p class="part-lead">מה יקרה היום בכנסת</p>
-        <p class="part-lead-sub">${annotateGlossary([map.plenary, map.committees].filter(Boolean).join(" "))}</p>
+        <p class="part-lead-sub">${escapeHtml([map.plenary, map.committees].filter(Boolean).join(" "))}</p>
         <div class="refresh-row">
           <button type="button" id="refresh-knesset" class="refresh">רענון סדר היום</button>
           <p id="refresh-status" class="refresh-status" aria-live="polite"></p>
@@ -1457,14 +1372,6 @@
   });
 
   app.addEventListener("click", (event) => {
-    const glossaryTerm = event.target.closest(".glossary-term");
-    if (glossaryTerm) {
-      event.preventDefault();
-      event.stopPropagation();
-      showGlossaryPop(glossaryTerm);
-      return;
-    }
-    hideGlossaryPop();
     const topicChip = event.target.closest(".topic-chip");
     if (topicChip) {
       const topicId = topicChip.getAttribute("data-topic");
@@ -1490,12 +1397,6 @@
     if (!button || button.disabled) return;
     refreshKnesset();
   });
-
-  document.addEventListener("click", (event) => {
-    if (event.target.closest(".glossary-term") || event.target.closest("#glossary-pop")) return;
-    hideGlossaryPop();
-  });
-  window.addEventListener("scroll", hideGlossaryPop, { passive: true });
 
   const today = jerusalemNow();
   fillDateSelect(today);
