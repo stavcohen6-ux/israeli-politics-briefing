@@ -35,13 +35,6 @@
       def: "המפלגות שמרכיבות את הממשלה; בדרך כלל יש להן רוב בכנסת.",
     },
   ];
-  const GLOSSARY_HINT_TERMS = [
-    "קריאה טרומית",
-    "קריאה שנייה־שלישית",
-    "ועדה",
-    "סיעה",
-    "קואליציה",
-  ];
   const TOPICS = [
     {
       id: "security",
@@ -486,23 +479,6 @@
           <li><span class="map-label">ועדות</span> ${annotateGlossary(map.committees)}</li>
         </ul>
       </section>`;
-  }
-
-  function renderGlossaryHint() {
-    return `
-      <details class="section glossary-hint">
-        <summary class="glossary-summary">
-          <span class="glossary-title">מילון קצר</span>
-          <span class="glossary-skip">לא חובה · לחיצה על מונח בטקסט גם מסבירה</span>
-        </summary>
-        <dl class="glossary-list">
-          ${GLOSSARY_HINT_TERMS.map((term) => {
-            const entry = GLOSSARY.find((g) => g.term === term);
-            if (!entry) return "";
-            return `<div class="glossary-item"><dt>${escapeHtml(entry.term)}</dt><dd>${escapeHtml(entry.def)}</dd></div>`;
-          }).join("")}
-        </dl>
-      </details>`;
   }
 
   function hideGlossaryPop() {
@@ -1433,7 +1409,6 @@
       ${renderInterestTopics()}
       ${renderTakeaways(data)}
       ${renderDayMap(data)}
-      ${renderGlossaryHint()}
       <section class="day-part" aria-labelledby="part-news-title">
         ${renderPartHeader("אתמול", newsDate, "part-news-title")}
         <p class="part-lead">מה קרה ולמה זה חשוב</p>
