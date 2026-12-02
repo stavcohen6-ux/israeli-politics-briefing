@@ -18,8 +18,8 @@ Workflow: `.github/workflows/daily-briefing.yml`
 
 | | |
 | --- | --- |
-| Schedule | Dual+catch-up GitHub Actions crons **UTC**: `3 5 * * *` (primary), `33 5 * * *` (backup), `3 6 * * *` (late catch-up). Non-:00 minutes + extras mitigate GitHub schedule skips. |
-| Local time | Primary **~07:03** in winter (IST, UTC+2); **~08:03** in summer (IDT, UTC+3) — Actions cron is UTC-only. Backup ~+30m; late catch-up ~+60m from primary. |
+| Schedule | Morning GitHub Actions crons **UTC**: `3 5 * * *` (primary), `13 5 * * *` / `23 5 * * *` (early backups), `33 5 * * *` (30m backup), `3 6 * * *` (late catch-up). Non-:00 minutes + extras mitigate GitHub schedule skips. |
+| Local time | Primary **~07:03** in winter (IST, UTC+2); **~08:03** in summer (IDT, UTC+3) — Actions cron is UTC-only. Early backups ~07:13 / ~07:23; 30m backup ~07:33; late catch-up ~08:03. |
 | What it does | Ingest last ~24h headlines (RSS / Google News) + that day’s Knesset plenary & public committees (OData) + allowlisted PDF snippets → write `data/YYYY-MM-DD.json` → commit & push `main` → Pages redeploys |
 | Manual run | Actions → **Daily briefing refresh** → **Run workflow** (use if the morning file is missing) |
 
