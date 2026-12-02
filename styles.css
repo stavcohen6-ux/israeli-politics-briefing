@@ -241,13 +241,6 @@ body {
   color: var(--accent);
 }
 
-.bullets li.topic-match {
-  background: var(--accent-soft);
-  border-radius: 8px;
-  padding: 0.2rem 0.45rem 0.2rem 0.35rem;
-  margin-right: -0.35rem;
-}
-
 .bills li.topic-match {
   background: var(--accent-soft);
   border-radius: 8px;
@@ -376,20 +369,6 @@ body {
   .refresh {
     width: 100%;
   }
-}
-
-.bullets {
-  margin: 0;
-  padding: 0 1.05rem 0.4rem 0;
-}
-
-.bullets li {
-  margin-bottom: 0.55rem;
-  color: #374151;
-}
-
-.bullets li::marker {
-  color: var(--accent);
 }
 
 .item {

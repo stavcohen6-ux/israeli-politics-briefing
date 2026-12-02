@@ -1382,25 +1382,6 @@
     return `<p class="empty-bg">לא נמצאו ישיבות פתוחות להיום.</p>`;
   }
 
-  function renderIkarBullets(changed) {
-    // Always preserve JSON/source order — highlight only, never sort/prioritize.
-    // Drop legacy בכנסת status lines; those belong under היום.
-    const lines = Array.isArray(changed) ? changed : [];
-    let html = "";
-    let shown = 0;
-    for (let i = 0; i < lines.length; i += 1) {
-      let line = String(lines[i] ?? "").replace(/^(?:במרכז|גם)\s*:\s*/u, "");
-      if (/^בכנסת\s*:/u.test(line)) continue;
-      const matched = matchesSelection(line);
-      html += `<li class="${matched ? "topic-match" : ""}" data-source-index="${i}">${annotateGlossary(line)}${renderTopicTags(line)}</li>`;
-      shown += 1;
-    }
-    if (!shown) {
-      html = `<li class="empty-bg">אין עיקר חדשות לחלון אתמול.</li>`;
-    }
-    return html;
-  }
-
   function renderBriefing(data) {
     const knessetDate = data.date || jerusalemNow();
     const newsDate = newsDateFor(data);
@@ -1411,10 +1392,6 @@
       ${renderDayMap(data)}
       <section class="day-part" aria-labelledby="part-news-title">
         ${renderPartHeader("אתמול", newsDate, "part-news-title")}
-        <section class="section">
-          <h3>עיקר</h3>
-          <ul class="bullets">${renderIkarBullets(data.changed)}</ul>
-        </section>
         ${renderStories(data.stories)}
       </section>
       <section class="day-part" aria-labelledby="part-knesset-title">

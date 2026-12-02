@@ -60,5 +60,5 @@ Briefings live under `data/YYYY-MM-DD.json`. Missing dates show "אין תדרי
 
 Phone layout (Asia/Jerusalem civil dates):
 
-1. **אתמול** — labeled with `newsDate` (prior day): עיקר + סיפורים מרכזיים from the morning news window  
+1. **אתמול** — labeled with `newsDate` (prior day): סיפורים מרכזיים from the morning news window  
 2. **היום** — labeled with `date` (selected / Knesset day): רענון סדר היום + הכנסת היום (plenary, committees, רקע חיצוני)
