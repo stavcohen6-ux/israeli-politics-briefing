@@ -3,7 +3,11 @@
 import { weekdayHeFromYmd, previousJerusalemYmd } from "./jerusalem.mjs";
 import { summarizeSnippets } from "./pdf-extract.mjs";
 import { mergeCommitteeText } from "./agenda-subject.mjs";
-import { clusterSameEventItems, mergeNearDuplicateStories } from "./story-merge.mjs";
+import {
+  clusterSameEventItems,
+  ensureDistinctStoryBodies,
+  mergeNearDuplicateStories,
+} from "./story-merge.mjs";
 import { attachExternalNotes } from "./external-note.mjs";
 import {
   buildDayMap,
@@ -12,6 +16,7 @@ import {
   enrichCommittee,
   enrichStoryWho,
   plainHeFromBill,
+  pickDistinctBlurb,
   stripOutletSuffix,
 } from "./plain-language.mjs";
 
@@ -43,12 +48,11 @@ function storyFromCluster(cluster) {
   // Prefer a direct publisher over Google News so titles/attribution aren't all "כאן 11".
   const primary = items.find((it) => isDirectOutletUrl(it.url)) || items[0];
   const title = stripOutletSuffix(primary.title).slice(0, 140);
-  // One short blurb from the lead item — sources carry the other outlets.
-  const body = stripOutletSuffix(
-    String(primary.description || primary.title || "")
-      .replace(/\s+/g, " ")
-      .trim()
-  ).slice(0, 280);
+  // Blurb: best distinct description across the cluster (never title-echo / never body===title).
+  const body = pickDistinctBlurb(
+    title,
+    items.flatMap((it) => [it.description, it.title])
+  );
   const sources = [];
   const seen = new Set();
   // Direct outlets first in the source list.
@@ -63,7 +67,7 @@ function storyFromCluster(cluster) {
     sources.push({ label: it.sourceLabel, url: it.url });
     if (sources.length >= 4) break;
   }
-  return { title: title || String(primary.title || "").slice(0, 140), body: body || title, sources };
+  return { title: title || String(primary.title || "").slice(0, 140), body, sources };
 }
 
 function buildChanged({ stories, previous }) {
@@ -194,7 +198,9 @@ export async function maybeLaunchCursorPolish({ ymd, repoUrl = "https://github.c
 
 export function composeBriefing({ ymd, news, knesset, extracts, previousBriefing }) {
   const clusters = clusterItems(news.items || []);
-  const stories = mergeNearDuplicateStories(clusters.map(storyFromCluster)).map(enrichStoryWho);
+  const stories = ensureDistinctStoryBodies(
+    mergeNearDuplicateStories(clusters.map(storyFromCluster)).map(enrichStoryWho)
+  );
   const changed = buildChanged({ stories, previous: previousBriefing });
   const committees = buildCommittees(knesset, extracts, news.items || []);
   const plenary = stripInternal(knesset.plenary);
