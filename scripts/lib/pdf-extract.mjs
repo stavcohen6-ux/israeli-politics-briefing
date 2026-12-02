@@ -132,6 +132,62 @@ function isMostlyReversed(text) {
   return reversed.length >= 3 || (tokens.length > 30 && singles / tokens.length > 0.06);
 }
 
+/** Scraped PDF blobs that read as word-salad / wrong-topic junk (actors, scripts, lighting…). */
+export function looksLikeGibberish(text) {
+  const flat = String(text || "")
+    .replace(/\s+/g, " ")
+    .trim();
+  if (!flat) return true;
+  if (isMostlyReversed(flat)) return true;
+  // Classic reversed / scrambled production-definition scrapes from broadcast PDFs.
+  if (/שחקנ|תסריט|תאורן|מקור הפקת|הפקה ישראלית|ליצירה שותפים/u.test(flat)) return true;
+  if (/רק לא היא|שעליהם האנשים|את אליה ומביאים/u.test(flat)) return true;
+  const tokens = flat.split(/\s+/).filter(Boolean);
+  if (tokens.length >= 12) {
+    const shorties = tokens.filter((t) => /^[\p{Script=Hebrew}]{1,2}$/u.test(t)).length;
+    if (shorties / tokens.length > 0.22) return true;
+  }
+  // Too few sentence stops for the length → often one long scrambled blob.
+  const stops = (flat.match(/[.!?…]|׃/g) || []).length;
+  if (flat.length > 180 && stops === 0 && !/^עדיין אין מסמכים|^אין חומרי רקע|^הכנה לקריאה/u.test(flat)) {
+    return true;
+  }
+  return false;
+}
+
+function topicTokens(text) {
+  return String(text || "")
+    .toLowerCase()
+    .replace(/[״"']/g, "")
+    .replace(/[^\p{L}\p{N}\s]/gu, " ")
+    .split(/\s+/u)
+    .map((t) => t.trim())
+    .filter((t) => t.length >= 3)
+    .filter(
+      (t) =>
+        !/^(הוועדה|ועדה|המיוחדת|הזמנית|לדיון|הצעת|תיקון|ענייני|התשפ|פ)$/u.test(t)
+    );
+}
+
+/** Require PDF summary to share substance with the committee title / agenda. */
+export function pdfMatchesTopic(pdfSummary, title) {
+  const summary = String(pdfSummary || "");
+  const titled = String(title || "");
+  if (!summary || !titled) return false;
+  if (looksLikeGibberish(summary)) return false;
+  if (/ביטול/u.test(titled) && /ביטול/u.test(summary)) return true;
+  const titleToks = new Set(topicTokens(titled));
+  const sumToks = topicTokens(summary);
+  let hit = 0;
+  for (const t of sumToks) {
+    if (titleToks.has(t)) hit += 1;
+  }
+  // At least one meaningful shared token beyond noise, or clear legal-stage language.
+  if (hit >= 1) return true;
+  if (/קריאה|הסתייג|הצבע|חוק|תקציב|תקנות/u.test(summary) && titleToks.size) return true;
+  return false;
+}
+
 function stripContactNoise(text) {
   return text
     .replace(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi, " ")
@@ -198,12 +254,13 @@ function summarizeDocument(raw) {
     .replace(/\s+/g, " ")
     .replace(/היקף (הפשיעה|האלימות|החיים)/g, "היקף. $1")
     .trim();
-  if (!flat) return null;
+  if (!flat || looksLikeGibberish(flat.slice(0, 500))) return null;
   const subject = subjectSentence(flat);
   const pieces = flat
     .split(/(?<=[\.!?])\s+|(?:\s{2,})/u)
     .map(usableSentence)
-    .filter(Boolean);
+    .filter(Boolean)
+    .filter((piece) => !looksLikeGibberish(piece));
   const unique = [];
   for (const piece of pieces) {
     if (subject && (piece.includes(subject.slice(0, 24)) || subject.includes(piece.slice(0, 24)))) continue;
@@ -212,7 +269,9 @@ function summarizeDocument(raw) {
     if (!unique.some((have) => have.slice(0, 40) === piece.slice(0, 40))) unique.push(piece);
   }
   const chosen = [];
-  if (subject) chosen.push(subject.endsWith(".") ? subject : `${subject}.`);
+  if (subject && !looksLikeGibberish(subject)) {
+    chosen.push(subject.endsWith(".") ? subject : `${subject}.`);
+  }
   for (const piece of unique) {
     if (chosen.length >= 3) break;
     chosen.push(piece);
@@ -225,6 +284,7 @@ function summarizeDocument(raw) {
     .replace(/,(\p{Script=Hebrew})/gu, ", $1")
     .trim();
   if (hebrewLetters(summary).length < 40) return null;
+  if (looksLikeGibberish(summary)) return null;
   if (summary.length <= 460) return summary;
   const cut = summary.slice(0, 460);
   const lastStop = cut.lastIndexOf(". ");

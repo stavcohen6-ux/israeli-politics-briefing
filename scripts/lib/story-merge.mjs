@@ -1,5 +1,7 @@
 /** Near-duplicate / same-event clustering for news items and briefing stories. */
 
+import { stripOutletSuffix } from "./plain-language.mjs";
+
 const STOP = new Set([
   "כי",
   "על",
@@ -238,15 +240,12 @@ export function mergeNearDuplicateStories(stories) {
       out.push(primary);
       continue;
     }
-    const title = String(primary.title || "")
-      .replace(/\s*-\s*(ynet|וואלה|מעריב|JPost|Haaretz|כאן\s*11?).*$/i, "")
-      .trim()
-      .slice(0, 140);
-    const body = mergeBodies(group.map((s) => s.body || s.title));
+    const title = stripOutletSuffix(primary.title).slice(0, 140);
+    const body = stripOutletSuffix(mergeBodies(group.map((s) => s.body || s.title)));
     const sources = dedupeSources(group.flatMap((s) => s.sources || []));
     out.push({
-      title: title || primary.title,
-      body: body || primary.body,
+      title: title || stripOutletSuffix(primary.title) || primary.title,
+      body: body || stripOutletSuffix(primary.body) || primary.body,
       sources,
     });
   }

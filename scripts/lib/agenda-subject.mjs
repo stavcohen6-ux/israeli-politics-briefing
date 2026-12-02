@@ -1,5 +1,7 @@
 /** Turn official committee agenda items into a short Hebrew subject line. */
 
+import { looksLikeGibberish, pdfMatchesTopic } from "./pdf-extract.mjs";
+
 function balanceParens(text) {
   const open = (text.match(/\(/g) || []).length;
   const close = (text.match(/\)/g) || []).length;
@@ -103,15 +105,21 @@ export function agendaText({ title, items, note }) {
 
 export function mergeCommitteeText({ title, items, note, pdfSummary }) {
   const agenda = agendaText({ title, items, note });
-  let summary = pdfSummary || agenda.summary || "אין חומרי רקע";
+  const usablePdf =
+    pdfSummary && !looksLikeGibberish(pdfSummary) && pdfMatchesTopic(pdfSummary, title)
+      ? pdfSummary
+      : null;
+  let summary = usablePdf || agenda.summary || "אין חומרי רקע";
   if (
-    pdfSummary &&
+    usablePdf &&
     agenda.summary &&
     /ביטול החוק/u.test(agenda.summary) &&
-    !/ביטול/u.test(pdfSummary) &&
+    !/ביטול/u.test(usablePdf) &&
     !/ביטול/u.test(title || "")
   ) {
-    summary = `${agenda.summary} ${pdfSummary}`.replace(/\s+/g, " ").trim();
+    summary = `${agenda.summary} ${usablePdf}`.replace(/\s+/g, " ").trim();
   }
+  // Prefer agenda substance over off-topic / scrambled PDF scrapes.
+  if (!usablePdf && agenda.summary) summary = agenda.summary;
   return { summary, agendaNote: agenda.agendaNote };
 }

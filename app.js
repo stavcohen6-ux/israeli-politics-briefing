@@ -247,12 +247,92 @@
       .slice(0, 90);
   }
 
+  function looksLikeGibberish(text) {
+    const flat = String(text || "")
+      .replace(/\s+/g, " ")
+      .trim();
+    if (!flat) return true;
+    if (/שחקנ|תסריט|תאורן|מקור הפקת|הפקה ישראלית|ליצירה שותפים|רק לא היא/u.test(flat)) {
+      return true;
+    }
+    const tokens = flat.split(/\s+/).filter(Boolean);
+    if (tokens.length >= 12) {
+      const shorties = tokens.filter((t) => /^[\p{Script=Hebrew}]{1,2}$/u.test(t)).length;
+      if (shorties / tokens.length > 0.22) return true;
+    }
+    const stops = (flat.match(/[.!?…]|׃/g) || []).length;
+    if (
+      flat.length > 180 &&
+      stops === 0 &&
+      !/^עדיין אין מסמכים|^אין חומרי רקע|^הכנה לקריאה/u.test(flat)
+    ) {
+      return true;
+    }
+    return false;
+  }
+
   function softEmptySummary(committee) {
     const prev = String(committee?.summary || "").trim();
     const subject = committeeSubjectFromTitle(committee?.title);
-    if (prev && !/^אין חומרי רקע/u.test(prev)) return prev;
+    if (prev && !/^אין חומרי רקע/u.test(prev) && !looksLikeGibberish(prev)) return prev;
     if (subject) return `עדיין אין מסמכים רשמיים; הנושא בסדר היום הוא ${subject}.`;
     return "אין חומרי רקע";
+  }
+
+  /** One coherent committee blurb — no במילים פשוטות / פרטים split. */
+  function coherentCommitteeSummary(committee) {
+    const raw = String(committee?.summary || "").trim();
+    const junk = looksLikeGibberish(raw);
+    const summary = softEmptySummary({ ...committee, summary: junk ? "" : raw });
+    const plain = plainHeFromCommitteeClient({ ...committee, summary, plainHe: undefined });
+    const logisticsOnly =
+      summary && /^(הכנה לקריאה|הישיבה תתקיים|בכפוף לאישור)/u.test(summary);
+    const softOnly = /^עדיין אין מסמכים|^אין חומרי רקע/u.test(summary);
+    const weak = logisticsOnly || junk || softOnly || summary.length < 40;
+    if (plain && weak) {
+      if (committee?.agendaNote && /הסתייג|הצבע/u.test(committee.agendaNote)) {
+        return `${plain} הישיבה מוקדשת להנמקת הסתייגויות ולהצבעות.`;
+      }
+      return plain;
+    }
+    if (summary.length > 420) {
+      const cut = summary.slice(0, 420);
+      const stop = cut.lastIndexOf(". ");
+      return stop > 120 ? cut.slice(0, stop + 1).trim() : `${cut.replace(/[,\s]+$/u, "")}.`;
+    }
+    return summary || plain;
+  }
+
+  const OUTLET_SUFFIX_RE =
+    /(?:\s*[-–—|]\s*|\s+)(?:ynet|Ynet|וואלה|walla|Walla|מעריב|JPost|Jerusalem\s*Post|Haaretz|הארץ|גלובס|כאן(?:\s*11)?|Kan|Kan\s*11|ToI|Times\s*of\s*Israel|N12|חדשות\s*13|i24(?:news)?)\s*$/iu;
+
+  function stripOutletSuffix(text) {
+    let out = String(text || "")
+      .replace(/\s+/g, " ")
+      .trim();
+    for (let i = 0; i < 3; i += 1) {
+      const next = out.replace(OUTLET_SUFFIX_RE, "").trim();
+      if (next === out) break;
+      out = next;
+    }
+    return out;
+  }
+
+  function outletLabelFromUrl(url, fallback) {
+    try {
+      const host = new URL(url).hostname.toLowerCase();
+      if (host.includes("ynet.co.il")) return "ynet";
+      if (host.includes("walla.co.il")) return "walla";
+      if (host.includes("maariv.co.il")) return "מעריב";
+      if (host.includes("haaretz.")) return "הארץ";
+      if (host.includes("globes.co.il")) return "גלובס";
+      if (host.includes("jpost.com")) return "JPost";
+      if (host.includes("timesofisrael.com")) return "ToI";
+      if (host.includes("kan.org.il")) return "כאן";
+    } catch {
+      /* keep fallback */
+    }
+    return fallback || "מקור";
   }
 
   function plainHeFromBillClient(bill) {
@@ -302,8 +382,11 @@
     if (/תקומה|נגב|גליל|שיקום/u.test(hay) && /קיצוץ|תקציב/u.test(hay)) {
       return "נאבקים על תקציבי שיקום בנגב ובגליל — מה יישאר לתושבים.";
     }
-    if (/תוכנית\s*550|תקאדום|שוויון\s+חברתי/u.test(hay)) {
+    if (/תוכנית\s*550|תקאדום|(?:שוויון\s+חברתי.*(?:תקציב|חומש)|(?:תקציב|חומש).*שוויון\s+חברתי)/u.test(hay)) {
       return "עוקבים אחרי תקציבי תוכנית החומש לחברה הערבית — לאן הולך הכסף.";
+    }
+    if (/צווי\s+הריסה|פינויים|בדוא/u.test(hay)) {
+      return "דיון בצווי הריסה ופינויים ביישובים בדואיים בנגב — מה קורה לתושבים.";
     }
     if (summary && !/^אין חומרי רקע/u.test(summary) && !/^עדיין אין מסמכים/u.test(summary)) {
       const first = String(summary)
@@ -324,10 +407,7 @@
     }
     const out = [];
     const push = (raw) => {
-      const line = String(raw || "")
-        .replace(/\s*-\s*(ynet|וואלה|מעריב|JPost|Haaretz|כאן\s*11?).*$/i, "")
-        .replace(/\s+/g, " ")
-        .trim();
+      const line = stripOutletSuffix(String(raw || "")).trim();
       if (!line || /^בכנסת\s*:/u.test(line) || /אין digest/u.test(line)) return;
       if (out.includes(line)) return;
       out.push(line.length > 110 ? `${line.slice(0, 107)}…` : line);
@@ -380,8 +460,9 @@
   }
 
   function renderPlainLine(plainHe) {
+    // Plenary bills still get a short gloss; no "במילים פשוטות" badge (committee cards use one block).
     if (!plainHe) return "";
-    return `<p class="plain-he"><span class="plain-label">במילים פשוטות</span> ${escapeHtml(plainHe)}</p>`;
+    return `<p class="plain-he">${escapeHtml(plainHe)}</p>`;
   }
 
   function renderFigures(figures) {
@@ -411,17 +492,9 @@
       </section>`;
   }
 
-  function renderDayMap(data) {
-    const map = ensureDayMap(data);
-    return `
-      <section class="section day-map" aria-labelledby="day-map-title">
-        <h2 id="day-map-title">מפת היום</h2>
-        <ul class="day-map-list">
-          <li><span class="map-label">חדשות</span> ${escapeHtml(map.news)}</li>
-          <li><span class="map-label">מליאה</span> ${escapeHtml(map.plenary)}</li>
-          <li><span class="map-label">ועדות</span> ${escapeHtml(map.committees)}</li>
-        </ul>
-      </section>`;
+  function renderDayMap() {
+    // מפת היום removed — phone UI is only אתמול + היום (plus optional top takeaways).
+    return "";
   }
 
   function jerusalemNow() {
@@ -537,9 +610,19 @@
 
   function renderSources(sources) {
     if (!sources?.length) return "";
-    return `<ul class="sources">${sources
-      .map((s) => `<li>${link(s.label, s.url)}</li>`)
-      .join("")}</ul>`;
+    const seen = new Set();
+    const items = [];
+    for (const s of sources) {
+      if (!s?.url) continue;
+      const label = outletLabelFromUrl(s.url, s.label);
+      const key = `${label}|${s.url}`;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      items.push(`<li>${link(label, s.url)}</li>`);
+      if (items.length >= 6) break;
+    }
+    if (!items.length) return "";
+    return `<ul class="sources">${items.join("")}</ul>`;
   }
 
   /** Client-side same-event merge so published JSON (and future days) collapse near-duplicates. */
@@ -678,21 +761,18 @@
         }
       }
       if (group.length === 1) {
-        out.push(primary);
+        out.push({
+          ...primary,
+          title: stripOutletSuffix(primary.title).slice(0, 140) || primary.title,
+          body: stripOutletSuffix(primary.body || primary.title).slice(0, 280) || primary.body,
+        });
         continue;
       }
-      const title = String(primary.title || "")
-        .replace(/\s*-\s*(ynet|וואלה|מעריב|JPost|Haaretz|כאן\s*11?).*$/i, "")
-        .trim()
-        .slice(0, 140);
+      const title = stripOutletSuffix(primary.title).slice(0, 140);
       const bodies = group
-        .map((s) =>
-          String(s.body || s.title || "")
-            .replace(/\s+/g, " ")
-            .trim()
-        )
+        .map((s) => stripOutletSuffix(s.body || s.title || ""))
         .filter(Boolean);
-      let body = bodies[0] || primary.body || "";
+      let body = bodies[0] || stripOutletSuffix(primary.body) || "";
       const short = [...bodies].sort((a, b) => a.length - b.length)[0];
       if (body.length > 320 && short && short.length >= 40 && short.length < body.length * 0.7) {
         body = short;
@@ -700,17 +780,22 @@
       body = String(body).slice(0, 280).trim();
       const sources = [];
       const seenUrl = new Set();
-      for (const s of group) {
-        for (const src of s.sources || []) {
-          if (!src?.url || seenUrl.has(src.url)) continue;
-          seenUrl.add(src.url);
-          sources.push({ label: src.label || "מקור", url: src.url });
-          if (sources.length >= 6) break;
-        }
+      const flatSources = group.flatMap((s) => s.sources || []);
+      const orderedSources = [
+        ...flatSources.filter((src) => src?.url && !/news\.google\.com/i.test(src.url)),
+        ...flatSources.filter((src) => src?.url && /news\.google\.com/i.test(src.url)),
+      ];
+      for (const src of orderedSources) {
+        if (!src?.url || seenUrl.has(src.url)) continue;
+        seenUrl.add(src.url);
+        sources.push({
+          label: outletLabelFromUrl(src.url, src.label || "מקור"),
+          url: src.url,
+        });
         if (sources.length >= 6) break;
       }
       const mergedStory = {
-        title: title || primary.title,
+        title: title || stripOutletSuffix(primary.title) || primary.title,
         body: body || primary.body,
         sources,
       };
@@ -985,6 +1070,7 @@
   function isDocumentSummary(text) {
     const prev = String(text || "");
     if (!prev || prev.startsWith("אין חומרי רקע") || prev.startsWith("תקציר:") || prev.startsWith("חומרי רקע מצורפים")) return false;
+    if (looksLikeGibberish(prev)) return false;
     if (/@/.test(prev)) return false;
     if ((prev.match(/\d{4,}-\d{2}-\d{2}/g) || []).length >= 2) return false;
     if (/^(הכנה לקריאה|הצעת |יתרות |החלטת |תמונת |סטאטוס |דיון )/u.test(prev)) return false;
@@ -1064,9 +1150,9 @@
         ...(externalNote ? { externalNote } : {}),
         ...(previous?.plainHe ? { plainHe: previous.plainHe } : {}),
       };
-      draft.summary = softEmptySummary(draft);
       const plainHe = draft.plainHe || plainHeFromCommitteeClient(draft);
       if (plainHe) draft.plainHe = plainHe;
+      draft.summary = coherentCommitteeSummary(draft);
       return draft;
     });
 
@@ -1255,9 +1341,8 @@
   function renderCommittees(committees) {
     return (committees || [])
       .map((c) => {
-        const summary = softEmptySummary(c);
-        const plain = plainHeFromCommitteeClient({ ...c, summary });
-        const text = `${committeeText(c)} ${plain}`;
+        const blurb = coherentCommitteeSummary(c);
+        const text = `${committeeText(c)} ${blurb}`;
         const matched = matchesSelection(text);
         const bg =
           c.background?.length > 0
@@ -1265,16 +1350,7 @@
             : "";
         const note = c.agendaNote ? ` · ${escapeHtml(c.agendaNote)}` : "";
         const emptyClass =
-          /^אין חומרי רקע/u.test(summary) || /^עדיין אין מסמכים/u.test(summary) ? "empty-bg" : "";
-        const procedural =
-          summary &&
-          plain &&
-          summary !== plain &&
-          !/^עדיין אין מסמכים/u.test(summary) &&
-          !/^אין חומרי רקע/u.test(summary);
-        const processBlock = procedural
-          ? `<details class="nested process"><summary>פרטים</summary><p class="${emptyClass}">${escapeHtml(summary)}</p></details>`
-          : `<p class="${emptyClass}">${escapeHtml(summary || "")}</p>`;
+          /^אין חומרי רקע/u.test(blurb) || /^עדיין אין מסמכים/u.test(blurb) ? "empty-bg" : "";
         return `
         <details class="item knesset${matched ? " topic-match" : ""}">
           <summary>
@@ -1282,8 +1358,7 @@
             <span class="sum">${escapeHtml(c.title)}${renderTopicTags(text)}</span>
           </summary>
           <div class="body">
-            ${renderPlainLine(plain)}
-            ${processBlock}
+            <p class="committee-summary ${emptyClass}">${escapeHtml(blurb || "")}</p>
             <p class="doc-note">${link("סדר יום", c.agendaUrl)}${note}${bg}</p>
             ${renderExternalNote(c.externalNote)}
           </div>
@@ -1304,7 +1379,6 @@
     return `
       ${renderInterestTopics()}
       ${renderTakeaways(data)}
-      ${renderDayMap(data)}
       <section class="day-part" aria-labelledby="part-news-title">
         ${renderPartHeader("אתמול", newsDate, "part-news-title")}
         ${renderStories(data.stories)}
