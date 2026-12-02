@@ -54,7 +54,10 @@ function clipOneLine(text, max = 120) {
 const OUTLET_SUFFIX_RE =
   /(?:\s*[-–—|]\s*|\s+)(?:ynet|Ynet|וואלה|walla|Walla|מעריב|JPost|Jerusalem\s*Post|Haaretz|הארץ|גלובס|כאן(?:\s*11)?|Kan|Kan\s*11|ToI|Times\s*of\s*Israel|N12|חדשות\s*13|i24(?:news)?)\s*$/iu;
 
-/** Strip trailing outlet / Google News source names from titles and blurbs. */
+const OUTLET_INLINE_RE =
+  /(?:^|[\s\-–—|])(?:ynet|Ynet|וואלה|walla|Walla|מעריב|JPost|Jerusalem\s*Post|Haaretz|הארץ|גלובס|כאן(?:\s*11)?|Kan|Kan\s*11|ToI|Times\s*of\s*Israel)(?=[\s\-–—|.,:;]|$)/giu;
+
+/** Strip trailing (and mid-blurb) outlet / Google News source names. */
 export function stripOutletSuffix(text) {
   let out = String(text || "").replace(/\s+/g, " ").trim();
   for (let i = 0; i < 3; i += 1) {
@@ -62,7 +65,95 @@ export function stripOutletSuffix(text) {
     if (next === out) break;
     out = next;
   }
+  // Drop inline outlet tokens left in the middle of title-echo descriptions.
+  out = out.replace(OUTLET_INLINE_RE, " ").replace(/\s+/g, " ").trim();
   return out;
+}
+
+function normBlurbCompare(text) {
+  return stripOutletSuffix(text)
+    .replace(/[״"׳']/g, "")
+    .replace(/[^\p{L}\p{N}\s]/gu, " ")
+    .replace(/\s+/g, " ")
+    .trim()
+    .toLowerCase();
+}
+
+/** True when body is empty or merely repeats the title (exact / near / title+outlet). */
+export function isTitleEcho(title, body) {
+  const t = normBlurbCompare(title);
+  const b = normBlurbCompare(body);
+  if (!b) return true;
+  if (!t) return false;
+  if (b === t) return true;
+  if (b.startsWith(t) && b.length <= t.length + 28) return true;
+  if (t.startsWith(b) && t.length - b.length <= 28) return true;
+  // Body is title with a few filler words only / near-paraphrase reorder.
+  const tTok = new Set(t.split(" ").filter((w) => w.length > 2));
+  const bTok = b.split(" ").filter((w) => w.length > 2);
+  if (tTok.size >= 4 && bTok.length >= 3) {
+    let hit = 0;
+    for (const w of bTok) if (tTok.has(w)) hit += 1;
+    const coverage = hit / Math.max(tTok.size, bTok.length);
+    if (bTok.length <= tTok.size + 2 && hit / bTok.length >= 0.92) return true;
+    if (coverage >= 0.85 && Math.abs(bTok.length - tTok.size) <= 4 && b.length <= t.length + 40) {
+      return true;
+    }
+  }
+  return false;
+}
+
+/** If blurb starts with the title, return the leftover substance (if any). */
+function remainderAfterTitle(title, body) {
+  const rawTitle = stripOutletSuffix(title);
+  const rawBody = stripOutletSuffix(String(body || "").replace(/\s+/g, " ").trim());
+  if (!rawTitle || !rawBody) return "";
+  if (rawBody === rawTitle) return "";
+  // Exact prefix strip (common when description echoes the headline then continues).
+  if (rawBody.startsWith(rawTitle)) {
+    return rawBody.slice(rawTitle.length).replace(/^[\s:–—\-.,]+/u, "").trim();
+  }
+  const t = normBlurbCompare(rawTitle);
+  const b = normBlurbCompare(rawBody);
+  if (b.startsWith(t) && b.length > t.length + 36) {
+    // Approximate cut by character ratio on the raw body.
+    const approx = Math.min(rawBody.length, Math.ceil((t.length / b.length) * rawBody.length) + 8);
+    return rawBody.slice(approx).replace(/^[\s:–—\-.,]+/u, "").trim();
+  }
+  return "";
+}
+
+/**
+ * Pick one short distinct blurb (~280 chars). Never returns a title echo.
+ * Prefers real RSS/description substance; omits body if nothing distinct exists.
+ */
+export function pickDistinctBlurb(title, candidates, max = 280) {
+  const pool = [];
+  for (const raw of candidates || []) {
+    const cleaned = stripOutletSuffix(String(raw || "").replace(/\s+/g, " ").trim());
+    if (!cleaned) continue;
+    if (!isTitleEcho(title, cleaned)) {
+      pool.push(cleaned);
+      continue;
+    }
+    const rest = remainderAfterTitle(title, cleaned);
+    if (rest && rest.length >= 36 && !isTitleEcho(title, rest)) pool.push(rest);
+  }
+  if (!pool.length) return "";
+  // Prefer the densest distinct copy, not a concatenated mash.
+  pool.sort((a, b) => b.length - a.length || a.localeCompare(b, "he"));
+  let pick = pool[0];
+  // Prefer a mid-length blurb when the longest is a dump (>320) and a shorter good one exists.
+  const short = [...pool].filter((p) => p.length >= 48 && p.length <= 280).sort((a, b) => b.length - a.length)[0];
+  if (pick.length > 320 && short) pick = short;
+  pick = pick.slice(0, max).trim();
+  if (pick.length > max - 10) {
+    const cut = pick.slice(0, max);
+    const stop = Math.max(cut.lastIndexOf(". "), cut.lastIndexOf(" "));
+    pick = (stop > 80 ? cut.slice(0, stop) : cut).replace(/[,\s]+$/u, "");
+    if (!/[.!?…]$/u.test(pick)) pick = `${pick}.`;
+  }
+  return isTitleEcho(title, pick) ? "" : pick;
 }
 
 function subjectFromCommitteeTitle(title) {
@@ -306,11 +397,7 @@ function whyTodayFromStory(text, name) {
  */
 export function enrichStoryWho({ title, body, sources }) {
   const cleanTitle = stripOutletSuffix(title).slice(0, 140);
-  const cleanBody = stripOutletSuffix(
-    String(body || "")
-      .replace(/\s+/g, " ")
-      .trim()
-  ).slice(0, 280);
+  const cleanBody = pickDistinctBlurb(cleanTitle, [body, title]);
   const text = `${cleanTitle} ${cleanBody}`;
   const figures = [];
   const seen = new Set();
@@ -328,7 +415,8 @@ export function enrichStoryWho({ title, body, sources }) {
   }
   const out = {
     title: cleanTitle || String(title || "").slice(0, 140),
-    body: cleanBody || cleanTitle || String(body || ""),
+    // Never ship a title-echo body — omit rather than repeat.
+    body: cleanBody,
     sources,
   };
   if (figures.length) out.figures = figures;

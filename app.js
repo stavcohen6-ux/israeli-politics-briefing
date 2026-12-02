@@ -318,6 +318,69 @@
     return out;
   }
 
+  function normBlurbCompare(text) {
+    return stripOutletSuffix(text)
+      .replace(/[״"׳']/g, "")
+      .replace(/[^\p{L}\p{N}\s]/gu, " ")
+      .replace(/\s+/g, " ")
+      .trim()
+      .toLowerCase();
+  }
+
+  function isTitleEcho(title, body) {
+    const t = normBlurbCompare(title);
+    const b = normBlurbCompare(body);
+    if (!b) return true;
+    if (!t) return false;
+    if (b === t) return true;
+    if (b.startsWith(t) && b.length <= t.length + 28) return true;
+    if (t.startsWith(b) && t.length - b.length <= 28) return true;
+    const tTok = new Set(t.split(" ").filter((w) => w.length > 2));
+    const bTok = b.split(" ").filter((w) => w.length > 2);
+    if (tTok.size >= 4 && bTok.length >= 3) {
+      let hit = 0;
+      for (const w of bTok) if (tTok.has(w)) hit += 1;
+      const coverage = hit / Math.max(tTok.size, bTok.length);
+      if (bTok.length <= tTok.size + 2 && hit / bTok.length >= 0.92) return true;
+      if (coverage >= 0.85 && Math.abs(bTok.length - tTok.size) <= 4 && b.length <= t.length + 40) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  function remainderAfterTitle(title, body) {
+    const rawTitle = stripOutletSuffix(title);
+    const rawBody = stripOutletSuffix(String(body || "").replace(/\s+/g, " ").trim());
+    if (!rawTitle || !rawBody || rawBody === rawTitle) return "";
+    if (rawBody.startsWith(rawTitle)) {
+      return rawBody.slice(rawTitle.length).replace(/^[\s:–—\-.,]+/u, "").trim();
+    }
+    return "";
+  }
+
+  function pickDistinctBlurb(title, candidates, max = 280) {
+    const pool = [];
+    for (const raw of candidates || []) {
+      const cleaned = stripOutletSuffix(String(raw || "").replace(/\s+/g, " ").trim());
+      if (!cleaned) continue;
+      if (!isTitleEcho(title, cleaned)) {
+        pool.push(cleaned);
+        continue;
+      }
+      const rest = remainderAfterTitle(title, cleaned);
+      if (rest && rest.length >= 36 && !isTitleEcho(title, rest)) pool.push(rest);
+    }
+    if (!pool.length) return "";
+    pool.sort((a, b) => b.length - a.length || a.localeCompare(b, "he"));
+    let pick = pool[0];
+    const short = [...pool].filter((p) => p.length >= 48 && p.length <= 280).sort((a, b) => b.length - a.length)[0];
+    if (pick.length > 320 && short) pick = short;
+    pick = pick.slice(0, max).trim();
+    if (isTitleEcho(title, pick)) return "";
+    return pick;
+  }
+
   function outletLabelFromUrl(url, fallback) {
     try {
       const host = new URL(url).hostname.toLowerCase();
@@ -761,23 +824,16 @@
         }
       }
       if (group.length === 1) {
-        out.push({
-          ...primary,
-          title: stripOutletSuffix(primary.title).slice(0, 140) || primary.title,
-          body: stripOutletSuffix(primary.body || primary.title).slice(0, 280) || primary.body,
-        });
+        const title = stripOutletSuffix(primary.title).slice(0, 140) || primary.title;
+        const body = pickDistinctBlurb(title, [primary.body, primary.title]);
+        out.push({ ...primary, title, body });
         continue;
       }
       const title = stripOutletSuffix(primary.title).slice(0, 140);
-      const bodies = group
-        .map((s) => stripOutletSuffix(s.body || s.title || ""))
-        .filter(Boolean);
-      let body = bodies[0] || stripOutletSuffix(primary.body) || "";
-      const short = [...bodies].sort((a, b) => a.length - b.length)[0];
-      if (body.length > 320 && short && short.length >= 40 && short.length < body.length * 0.7) {
-        body = short;
-      }
-      body = String(body).slice(0, 280).trim();
+      const body = pickDistinctBlurb(
+        title,
+        group.flatMap((s) => [s.body, s.title])
+      );
       const sources = [];
       const seenUrl = new Set();
       const flatSources = group.flatMap((s) => s.sources || []);
@@ -796,7 +852,7 @@
       }
       const mergedStory = {
         title: title || stripOutletSuffix(primary.title) || primary.title,
-        body: body || primary.body,
+        body,
         sources,
       };
       if (primary.figures?.length) mergedStory.figures = primary.figures;
@@ -843,16 +899,20 @@
         <h3>סיפורים מרכזיים</h3>
         ${merged
           .map((story, i) => {
-            const text = storyText(story);
+            const title = stripOutletSuffix(story.title).slice(0, 140) || story.title;
+            const body = pickDistinctBlurb(title, [story.body]);
+            const text = storyText({ ...story, title, body });
             const matched = matchesSelection(text);
+            const bodyHtml =
+              body && !isTitleEcho(title, body) ? `<p>${escapeHtml(body)}</p>` : "";
             return `
           <details class="item${matched ? " topic-match" : ""}">
             <summary>
               <span class="rank">${i + 1}</span>
-              <span class="sum">${escapeHtml(story.title)}${renderTopicTags(text)}</span>
+              <span class="sum">${escapeHtml(title)}${renderTopicTags(text)}</span>
             </summary>
             <div class="body">
-              <p>${escapeHtml(story.body)}</p>
+              ${bodyHtml}
               ${renderFigures(story.figures)}
               ${renderSources(story.sources)}
             </div>

@@ -1,6 +1,6 @@
 /** Near-duplicate / same-event clustering for news items and briefing stories. */
 
-import { stripOutletSuffix } from "./plain-language.mjs";
+import { isTitleEcho, pickDistinctBlurb, stripOutletSuffix } from "./plain-language.mjs";
 
 const STOP = new Set([
   "כי",
@@ -194,23 +194,9 @@ function dedupeSources(sources) {
   return out;
 }
 
-/** Keep one short blurb — do not concatenate every outlet's copy. */
-function mergeBodies(bodies) {
-  const cleaned = (bodies || [])
-    .map((raw) =>
-      String(raw || "")
-        .replace(/\s+/g, " ")
-        .trim()
-    )
-    .filter(Boolean);
-  if (!cleaned.length) return "";
-  // Prefer the first (rank-keeping) body; fall back to the shortest if it is junk-echo.
-  let pick = cleaned[0];
-  const short = [...cleaned].sort((a, b) => a.length - b.length)[0];
-  if (pick.length > 320 && short.length >= 40 && short.length < pick.length * 0.7) {
-    pick = short;
-  }
-  return pick.slice(0, 280).trim();
+/** Keep one short blurb — do not concatenate every outlet's copy; never a title echo. */
+function mergeBodies(title, bodies) {
+  return pickDistinctBlurb(title, bodies || [], 280);
 }
 
 /**
@@ -237,17 +223,33 @@ export function mergeNearDuplicateStories(stories) {
       }
     }
     if (group.length === 1) {
-      out.push(primary);
+      const title = stripOutletSuffix(primary.title).slice(0, 140) || primary.title;
+      const body = pickDistinctBlurb(title, [primary.body, primary.title]);
+      out.push({ ...primary, title, body });
       continue;
     }
     const title = stripOutletSuffix(primary.title).slice(0, 140);
-    const body = stripOutletSuffix(mergeBodies(group.map((s) => s.body || s.title)));
+    const body = mergeBodies(
+      title,
+      group.flatMap((s) => [s.body, s.title])
+    );
     const sources = dedupeSources(group.flatMap((s) => s.sources || []));
     out.push({
       title: title || stripOutletSuffix(primary.title) || primary.title,
-      body: body || stripOutletSuffix(primary.body) || primary.body,
+      body,
       sources,
     });
   }
   return out;
+}
+
+/** Ensure published stories never keep a title-echo body (client + patch path). */
+export function ensureDistinctStoryBodies(stories) {
+  return (stories || []).map((story) => {
+    const title = stripOutletSuffix(story?.title).slice(0, 140) || story?.title || "";
+    let body = pickDistinctBlurb(title, [story?.body, story?.title]);
+    if (isTitleEcho(title, body)) body = "";
+    const out = { ...story, title, body };
+    return out;
+  });
 }
