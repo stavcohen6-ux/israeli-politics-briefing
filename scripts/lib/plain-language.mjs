@@ -51,10 +51,18 @@ function clipOneLine(text, max = 120) {
   return `${last > 40 ? cut.slice(0, last) : cut}…`;
 }
 
-function stripOutletSuffix(text) {
-  return String(text || "")
-    .replace(/\s*-\s*(ynet|וואלה|מעריב|JPost|Haaretz|כאן\s*11?).*$/i, "")
-    .trim();
+const OUTLET_SUFFIX_RE =
+  /(?:\s*[-–—|]\s*|\s+)(?:ynet|Ynet|וואלה|walla|Walla|מעריב|JPost|Jerusalem\s*Post|Haaretz|הארץ|גלובס|כאן(?:\s*11)?|Kan|Kan\s*11|ToI|Times\s*of\s*Israel|N12|חדשות\s*13|i24(?:news)?)\s*$/iu;
+
+/** Strip trailing outlet / Google News source names from titles and blurbs. */
+export function stripOutletSuffix(text) {
+  let out = String(text || "").replace(/\s+/g, " ").trim();
+  for (let i = 0; i < 3; i += 1) {
+    const next = out.replace(OUTLET_SUFFIX_RE, "").trim();
+    if (next === out) break;
+    out = next;
+  }
+  return out;
 }
 
 function subjectFromCommitteeTitle(title) {
@@ -75,6 +83,27 @@ function subjectFromCommitteeTitle(title) {
   return clipOneLine(bare || t, 90);
 }
 
+/** Detect scrambled PDF scrapes (actors/scripts etc.) so they never ship as summary. */
+function summaryLooksLikeJunk(text) {
+  const flat = String(text || "")
+    .replace(/\s+/g, " ")
+    .trim();
+  if (!flat) return true;
+  if (/שחקנ|תסריט|תאורן|מקור הפקת|הפקה ישראלית|ליצירה שותפים|רק לא היא/u.test(flat)) {
+    return true;
+  }
+  const tokens = flat.split(/\s+/).filter(Boolean);
+  if (tokens.length >= 12) {
+    const shorties = tokens.filter((t) => /^[\p{Script=Hebrew}]{1,2}$/u.test(t)).length;
+    if (shorties / tokens.length > 0.22) return true;
+  }
+  const stops = (flat.match(/[.!?…]|׃/g) || []).length;
+  if (flat.length > 180 && stops === 0 && !/^עדיין אין מסמכים|^אין חומרי רקע|^הכנה לקריאה/u.test(flat)) {
+    return true;
+  }
+  return false;
+}
+
 /**
  * Soft empty copy when uploads are missing but agenda subject exists.
  * Hard empty only when there is truly no subject.
@@ -82,7 +111,7 @@ function subjectFromCommitteeTitle(title) {
 export function softEmptySummary({ title, summary, agendaSubject }) {
   const prev = String(summary || "").trim();
   const subject = String(agendaSubject || subjectFromCommitteeTitle(title) || "").trim();
-  if (prev && !/^אין חומרי רקע/u.test(prev)) return prev;
+  if (prev && !/^אין חומרי רקע/u.test(prev) && !summaryLooksLikeJunk(prev)) return prev;
   if (subject) {
     return `עדיין אין מסמכים רשמיים; הנושא בסדר היום הוא ${subject}.`;
   }
@@ -150,8 +179,11 @@ export function plainHeFromCommittee({ title, summary, agendaNote }) {
   if (/תקומה|נגב|גליל|שיקום/u.test(hay) && /קיצוץ|תקציב/u.test(hay)) {
     return "נאבקים על תקציבי שיקום בנגב ובגליל — מה יישאר לתושבים.";
   }
-  if (/תוכנית\s*550|תקאדום|שוויון\s+חברתי/u.test(hay)) {
+  if (/תוכנית\s*550|תקאדום|(?:שוויון\s+חברתי.*(?:תקציב|חומש)|(?:תקציב|חומש).*שוויון\s+חברתי)/u.test(hay)) {
     return "עוקבים אחרי תקציבי תוכנית החומש לחברה הערבית — לאן הולך הכסף.";
+  }
+  if (/צווי\s+הריסה|פינויים|בדוא/u.test(hay)) {
+    return "דיון בצווי הריסה ופינויים ביישובים בדואיים בנגב — מה קורה לתושבים.";
   }
   if (/מס\s+חברות|השקעות\s+הון|צו\s+לעידוד/u.test(hay)) {
     return `דיון בוועדה בכסף ובמיסוי: ${clipOneLine(subject || summary, 80)}.`;
@@ -273,7 +305,13 @@ function whyTodayFromStory(text, name) {
  * Enrich a story with first-mention role + optional why-today (when context is enough).
  */
 export function enrichStoryWho({ title, body, sources }) {
-  const text = `${title || ""} ${body || ""}`;
+  const cleanTitle = stripOutletSuffix(title).slice(0, 140);
+  const cleanBody = stripOutletSuffix(
+    String(body || "")
+      .replace(/\s+/g, " ")
+      .trim()
+  ).slice(0, 280);
+  const text = `${cleanTitle} ${cleanBody}`;
   const figures = [];
   const seen = new Set();
   for (const entry of ROLE_BY_NAME) {
@@ -288,7 +326,11 @@ export function enrichStoryWho({ title, body, sources }) {
       ...(whyToday ? { whyToday } : {}),
     });
   }
-  const out = { title, body, sources };
+  const out = {
+    title: cleanTitle || String(title || "").slice(0, 140),
+    body: cleanBody || cleanTitle || String(body || ""),
+    sources,
+  };
   if (figures.length) out.figures = figures;
   return out;
 }
@@ -304,9 +346,45 @@ export function enrichBills(bills) {
   });
 }
 
+/**
+ * One coherent committee blurb for storage/UI — stakes first, no junk PDF scrapes.
+ * Prefer plainHe when the scraped summary is logistics-only or garbage.
+ */
+export function coherentCommitteeSummary(committee) {
+  const raw = String(committee?.summary || "").trim();
+  const junk = summaryLooksLikeJunk(raw);
+  const summary = softEmptySummary({
+    ...committee,
+    summary: junk ? "" : raw,
+  });
+  // Recompute plainHe from cleaned inputs so stale wrong glosses don't stick.
+  const plainHe = plainHeFromCommittee({
+    ...committee,
+    summary,
+    plainHe: undefined,
+  });
+  const logisticsOnly =
+    summary && /^(הכנה לקריאה|הישיבה תתקיים|בכפוף לאישור)/u.test(summary);
+  const softOnly = /^עדיין אין מסמכים|^אין חומרי רקע/u.test(summary);
+  const weak = logisticsOnly || junk || softOnly || summary.length < 40;
+  if (plainHe && weak) {
+    if (committee?.agendaNote && /הסתייג|הצבע/u.test(committee.agendaNote)) {
+      return `${plainHe} הישיבה מוקדשת להנמקת הסתייגויות ולהצבעות.`;
+    }
+    return plainHe;
+  }
+  // Good agenda/PDF substance already states topic + stakes — keep one block.
+  if (summary.length > 420) {
+    const cut = summary.slice(0, 420);
+    const stop = cut.lastIndexOf(". ");
+    return stop > 120 ? cut.slice(0, stop + 1).trim() : `${cut.replace(/[,\s]+$/u, "")}.`;
+  }
+  return summary || plainHe;
+}
+
 export function enrichCommittee(committee) {
-  const summary = softEmptySummary(committee);
-  const plainHe = committee.plainHe || plainHeFromCommittee({ ...committee, summary });
+  const summary = coherentCommitteeSummary(committee);
+  const plainHe = plainHeFromCommittee({ ...committee, summary, plainHe: undefined });
   return {
     ...committee,
     summary,

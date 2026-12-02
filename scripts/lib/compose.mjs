@@ -12,6 +12,7 @@ import {
   enrichCommittee,
   enrichStoryWho,
   plainHeFromBill,
+  stripOutletSuffix,
 } from "./plain-language.mjs";
 
 const POLITICAL_RE =
@@ -28,25 +29,41 @@ function clusterItems(items) {
   return clusterSameEventItems(pool, { maxClusters: 8 });
 }
 
+function isDirectOutletUrl(url) {
+  try {
+    const host = new URL(url).hostname.toLowerCase();
+    return host && !host.includes("news.google.com");
+  } catch {
+    return false;
+  }
+}
+
 function storyFromCluster(cluster) {
   const items = [...cluster.items].sort((a, b) => (b.publishedMs || 0) - (a.publishedMs || 0));
-  const primary = items[0];
-  const title = primary.title.replace(/\s*-\s*(ynet|וואלה|מעריב|JPost|Haaretz).*$/i, "").trim();
+  // Prefer a direct publisher over Google News so titles/attribution aren't all "כאן 11".
+  const primary = items.find((it) => isDirectOutletUrl(it.url)) || items[0];
+  const title = stripOutletSuffix(primary.title).slice(0, 140);
   // One short blurb from the lead item — sources carry the other outlets.
-  const body = String(primary.description || primary.title || "")
-    .replace(/\s+/g, " ")
-    .trim()
-    .slice(0, 280);
+  const body = stripOutletSuffix(
+    String(primary.description || primary.title || "")
+      .replace(/\s+/g, " ")
+      .trim()
+  ).slice(0, 280);
   const sources = [];
   const seen = new Set();
-  for (const it of items) {
+  // Direct outlets first in the source list.
+  const ordered = [
+    ...items.filter((it) => isDirectOutletUrl(it.url)),
+    ...items.filter((it) => !isDirectOutletUrl(it.url)),
+  ];
+  for (const it of ordered) {
     const key = it.url;
     if (seen.has(key)) continue;
     seen.add(key);
     sources.push({ label: it.sourceLabel, url: it.url });
     if (sources.length >= 4) break;
   }
-  return { title: title.slice(0, 140), body: body || title, sources };
+  return { title: title || String(primary.title || "").slice(0, 140), body: body || title, sources };
 }
 
 function buildChanged({ stories, previous }) {
@@ -140,8 +157,8 @@ export async function maybeLaunchCursorPolish({ ymd, repoUrl = "https://github.c
     `- Committees with uploads: 2–3 Hebrew sentences from allowlisted PDF text. If there is no usable upload, summarize the official agenda item (keep "ביטול החוק" when that is the bill). Use "אין חומרי רקע" only when neither exists.`,
     `- Keep optional committees[].externalNote { text, sources[] } when present (allowlisted non-Knesset blurb for the UI button). Notes must explain the discussion topic/bill background, not narrate a sitting that already started. Do not invent notes; preserve לא מכנסת labeling in the client.`,
     `- Name glosses for non-famous figures + optional figures[].whyToday when context is enough (no speculation); no open-questions / source-limitations sections.`,
-    `- Ordinary-reader fields: takeaways[] (≤3 plain Hebrew from news/changed/stories), dayMap {news,plenary,committees}, bills/committees plainHe (“במילים פשוטות”), softer empty summaries when agenda subject exists.`,
-    `- Preserve JSON schema used by app.js (date, newsDate, weekdayHe, changed, stories[], takeaways, dayMap, plenary, committees[], optional externalNote / plainHe / figures).`,
+    `- Ordinary-reader fields: takeaways[] (≤3 plain Hebrew from news/changed/stories), optional dayMap (not shown in phone UI), bills/committees plainHe for composer; phone UI shows one coherent committee summary (no במילים פשוטות/פרטים split). Strip outlet names from story titles.`,
+    `- Preserve JSON schema used by app.js (date, newsDate, weekdayHe, changed, stories[], takeaways, plenary, committees[], optional externalNote / plainHe / figures).`,
     `Commit and push to main so GitHub Pages redeploys. Do not open a PR.`,
   ].join("\n");
 
