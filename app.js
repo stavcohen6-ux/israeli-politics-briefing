@@ -125,6 +125,9 @@
         /ליכוד/u,
         /יהדות התורה/u,
         /ש["״']?ס/u,
+        /יש עתיד/u,
+        /ישר[!！]?/u,
+        /חלוקת התיק/u,
         /גוש/u,
         /השבע/u,
         /ח["״']?כים/u,
@@ -541,6 +544,26 @@
       .join("")}</ul>`;
   }
 
+  /** Match takeaways using linked story text so short bullets highlight like their סיפור. */
+  function takeawayTopicText(line, data) {
+    const texts = [String(line || "")];
+    const needle = stripOutletSuffix(line);
+    if (!needle) return texts.join(" ");
+    for (const story of data?.stories || []) {
+      const title = stripOutletSuffix(story?.title || "");
+      const full = storyText(story);
+      if (!title && !full) continue;
+      const linked =
+        (title &&
+          (needle === title ||
+            needle.startsWith(title.slice(0, 36)) ||
+            title.startsWith(needle.slice(0, 36)))) ||
+        sameEventStories(needle, full);
+      if (linked) texts.push(full);
+    }
+    return texts.join(" ");
+  }
+
   function renderTakeaways(data) {
     const lines = ensureTakeaways(data);
     if (!lines.length) return "";
@@ -550,8 +573,9 @@
         <ol class="takeaway-list">
           ${lines
             .map((line) => {
-              const matched = matchesSelection(line);
-              return `<li class="${matched ? "topic-match" : ""}">${escapeHtml(line)}${renderTopicTags(line)}</li>`;
+              const text = takeawayTopicText(line, data);
+              const matched = matchesSelection(text);
+              return `<li class="${matched ? "topic-match" : ""}">${escapeHtml(line)}${renderTopicTags(text)}</li>`;
             })
             .join("")}
         </ol>
