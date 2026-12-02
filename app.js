@@ -549,7 +549,10 @@
         <h2 id="takeaways-title">3 נקודות חשובות</h2>
         <ol class="takeaway-list">
           ${lines
-            .map((line) => `<li>${escapeHtml(line)}</li>`)
+            .map((line) => {
+              const matched = matchesSelection(line);
+              return `<li class="${matched ? "topic-match" : ""}">${escapeHtml(line)}${renderTopicTags(line)}</li>`;
+            })
             .join("")}
         </ol>
       </section>`;
@@ -1445,7 +1448,6 @@
       </section>
       <section class="day-part" aria-labelledby="part-knesset-title">
         ${renderPartHeader("היום", knessetDate, "part-knesset-title")}
-        <p class="part-lead">מה יקרה היום בכנסת</p>
         <p class="part-lead-sub">${escapeHtml([map.plenary, map.committees].filter(Boolean).join(" "))}</p>
         <div class="refresh-row">
           <button type="button" id="refresh-knesset" class="refresh">רענון סדר היום</button>
