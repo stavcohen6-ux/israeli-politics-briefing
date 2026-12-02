@@ -1411,8 +1411,6 @@
       ${renderDayMap(data)}
       <section class="day-part" aria-labelledby="part-news-title">
         ${renderPartHeader("אתמול", newsDate, "part-news-title")}
-        <p class="part-lead">מה קרה ולמה זה חשוב</p>
-        <p class="part-lead-sub">${annotateGlossary(map.news)}</p>
         <section class="section">
           <h3>עיקר</h3>
           <ul class="bullets">${renderIkarBullets(data.changed)}</ul>
