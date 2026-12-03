@@ -634,13 +634,11 @@
 
   function renderFigures(figures) {
     if (!figures?.length) return "";
+    // Name + role only — never show whyToday / «למה זה חשוב היום» even if JSON still has it.
     return `<ul class="figures" aria-label="מי זה">${figures
       .map((fig) => {
         const role = fig.role ? ` — ${escapeHtml(fig.role)}` : "";
-        const why = fig.whyToday
-          ? `<span class="why-today">למה זה חשוב היום: ${escapeHtml(fig.whyToday)}</span>`
-          : "";
-        return `<li><strong>${escapeHtml(fig.name)}</strong>${role}${why}</li>`;
+        return `<li><strong>${escapeHtml(fig.name)}</strong>${role}</li>`;
       })
       .join("")}</ul>`;
   }
