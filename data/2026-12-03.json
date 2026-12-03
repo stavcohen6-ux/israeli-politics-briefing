@@ -4,133 +4,119 @@
   "weekdayHe": "יום חמישי",
   "newsWeekdayHe": "יום רביעי",
   "takeaways": [
-    "למרות חילופי ההאשמות, בסביבת איזנקוט מאותתים לנתניהו: אם זה יקרה - נמשיך לדון בממשלת אחדות",
-    "בסביבת איזנקוט מחפשים \"עריקים\" ממפלגתו של בנט שיתמכו בממשלת מיעוט",
-    "בליכוד תוקפים את איזנקוט: \"ממשיך לסרב לאחדות, נתניהו קרא לו להאיץ את התהליך\""
+    "נפתלי בנט הודיע שלא יתמוך בממשלה שנשענת על הרשימה המשותפת, ויאיר גולן קרא לשישה חברי ביחד לעבור לגוש השינוי.",
+    "גדי איזנקוט נפגש שוב עם בנימין נתניהו על ממשלת אחדות, והם החליפו האשמות. המנדט להרכבת הממשלה פוקע ביום ראשון.",
+    "הכנסת בחרה בשופט בדימוס יוסף אלרון למבקר המדינה, והוועדה אישרה את ביטול רפורמת השידורים."
   ],
   "dayMap": {
-    "news": "למרות חילופי ההאשמות, בסביבת איזנקוט מאותתים לנתניהו: אם זה יקרה - נמשיך לדון בממשלת אחדות",
+    "news": "בנט סגר את הדלת לממשלה עם הרשימה המשותפת, ואיזנקוט ונתניהו החליפו האשמות אחרי פגישה נוספת.",
     "plenary": "אין מליאה פתוחה ברשומות להיום.",
-    "committees": "4 ועדות פתוחות על הפרק. בין השאר: חוק התקשורת; לענייני כספים"
+    "committees": "4 דיונים על סדר היום, אחד בוטל. בין השאר: ביטול חוק השידורים; ביטול חוק היועמ״ש."
   },
   "changed": [
-    "למרות חילופי ההאשמות, בסביבת איזנקוט מאותתים לנתניהו: אם זה יקרה - נמשיך לדון בממשלת אחדות",
-    "בסביבת איזנקוט מחפשים \"עריקים\" ממפלגתו של בנט שיתמכו בממשלת מיעוט",
-    "בליכוד תוקפים את איזנקוט: \"ממשיך לסרב לאחדות, נתניהו קרא לו להאיץ את התהליך\"",
-    "הפיצוץ בגוש השינוי והמרוץ נגד השעון של איזנקוט"
+    "בנט הודיע שלא יתמוך בממשלה שנשענת על הרשימה המשותפת, ולא פסל את רע״מ.",
+    "איזנקוט נפגש שוב עם נתניהו על אחדות והאשים אותו שנשאר בסיסמאות.",
+    "גורם חרדי דיווח על פריצת דרך בגיוס; נתניהו ניסה לעכב את יהדות התורה.",
+    "הכנסת בחרה ביוסף אלרון למבקר המדינה, 106 מול 6."
   ],
   "stories": [
     {
-      "title": "למרות חילופי ההאשמות, בסביבת איזנקוט מאותתים לנתניהו: אם זה יקרה - נמשיך לדון בממשלת אחדות",
-      "body": "למרות חילופי ההאשמות בין נתניהו לאיזנקוט, בישר אינם שוללים את הקמתה של ממשלת אחדות, בכפוף להתגמשות נתניהו בסוגיות הליבה. בסביבת רה\"מ טוענים כי איזנקוט הסכים בפגישתם האחרונה לחידוש השיחות",
+      "title": "בנט סגר את הדלת לממשלה שנשענת על הרשימה המשותפת",
+      "body": "יו״ר ביחד הבהיר שלא ייתן יד לממשלה שנשענת על הרשימה המשותפת, ולא פסל את רע״מ או את המפלגות החרדיות. לפיד אמר שלא יישב עם הליכוד ושאין מו״מ עם המשותפת. טיבי וג׳בארין האשימו אותו בסיכול החלפת השלטון, ועינב צנגאוקר כתבה שתקע סכין בגב למשפחות.",
       "sources": [
         {
-          "label": "מעריב",
-          "url": "https://www.maariv.co.il/news/politics/article-1394803"
+          "label": "ynet",
+          "url": "https://www.ynet.co.il/news/article/sylj010jml"
         },
         {
           "label": "ynet",
+          "url": "https://www.ynet.co.il/news/article/byxxslc17e"
+        },
+        {
+          "label": "מעריב",
+          "url": "https://www.maariv.co.il/news/politics/article-1394771"
+        },
+        {
+          "label": "כאן",
+          "url": "https://news.google.com/rss/articles/CBMiZ0FVX3lxTE1qTUJqTTFFU3FIQUw5cGJMWnFERF9NckhxNGtiTWdaR1psMEd2SENWQktaUU9wUHhSYTJFNW90X2UyaVY3V3g2RDdzTE52M2hlZ0lmeVVEdDVqMFY1T3l1cTRJTGdFcEE?oc=5"
+        }
+      ],
+      "figures": [
+        {
+          "name": "עינב צנגאוקר",
+          "role": "אמו של שורד השבי מתן צנגאוקר",
+          "whyToday": "הגיבה להצהרת בנט וכתבה שהפר הבטחה למשפחות 7 באוקטובר."
+        },
+        {
+          "name": "יוסף ג׳בארין",
+          "role": "יו״ר הרשימה המשותפת",
+          "whyToday": "האשים את בנט שההצהרה היא מסך עשן לרצון בכיסא ראש הממשלה."
+        }
+      ]
+    },
+    {
+      "title": "איזנקוט נפגש שוב עם נתניהו והאשים אותו בסיסמאות על אחדות",
+      "body": "נתניהו זימן את יו״ר ישר לעדכון ביטחוני בקריה, ובסיום העדכון עלה נושא האחדות. איזנקוט אמר שנתניהו סירב להיכנס לסוגיות ליבה ונשאר בסיסמאות. בליכוד טענו שהסכים לחדש את המגעים, ונתניהו חזר על הצעה שאיזנקוט יכהן ראשון ברוטציה. המנדט פוקע ביום ראשון.",
+      "sources": [
+        {
+          "label": "ynet",
           "url": "https://www.ynet.co.il/news/article/s1e004a6yqx"
-        },
-        {
-          "label": "כאן",
-          "url": "https://news.google.com/rss/articles/CBMiggFBVV95cUxOY3hJZUI0aGlrVjZ2SU0wSFlFSGhNamNxU0lTWktjLXFpd0doLUc0Y3h3a0Y0a3lNbmEtVXI4OENQaDFOWG5LY2tReUhWbjhMQjQ0cnBiZGlkekxfVktNcThTLWhXNHhBM0NBSzFHQ1NNWXg1RGx3MldnbndBNTBRM2x3?oc=5"
-        },
-        {
-          "label": "הארץ",
-          "url": "https://news.google.com/rss/articles/CBMinAFBVV95cUxONXoyREVRMHNkU1BXV3liUUppNGdfSnprU3RFcFhxaW9pTUl0OGZXZmlpQ0lEN3M4b3cydmd3SnUycjhCekExeTBKU0M1WGdOUjI1ZWRNZ1k3Zl9SZ21RMVgybElEVVd0UDVCWFNiSzhmZlhyamJJX0lsdkNMeFB6Tkd2VmhQMWgxU3hsSTdPeG5mNmNLR2xfNjFTdE8?oc=5"
-        }
-      ]
-    },
-    {
-      "title": "בסביבת איזנקוט מחפשים \"עריקים\" ממפלגתו של בנט שיתמכו בממשלת מיעוט",
-      "body": "בנט ניסה לשכנע ח\"כים בגוש איזנקוט להתנגד לממשלת מיעוט, הם דיווחו על כך לבכירים בגוש",
-      "sources": [
-        {
-          "label": "כאן",
-          "url": "https://news.google.com/rss/articles/CBMiggFBVV95cUxPeDFLc051WV9TbXM0Zk5EZTBkb2Z3TnpxU2Z0R2J1SXRaU2V5cWJxaXdtYUk3aUJXLXp4bUpfcUZtaUUxaXktWkVRZVlaX0NHclhfcHpiSjVVV0lBZjNZWVJvU01CRHlLTld6d1ZEUVhHVFZYVGZVT3U4dXFtNExWUXF3?oc=5"
-        },
-        {
-          "label": "הארץ",
-          "url": "https://news.google.com/rss/articles/CBMiqAFBVV95cUxQU010VS12aEJYSVZpS0hULTlzNDdJLVFtX0gzbXppakMyQXR6eDNhU3h0WS15TmR1NkRXMXhMdzlteWJLajNMV3BFYXZYal9wOWV1Ykl0dUgxX2hkcFdMNThvYm1iYm90SnhyWl9mWW50SFpmU2c2aHpHVHZKNHhjUUJmYTQ1QnFhZnJsX2pKdmJ6NlZtYkpHN1V3Q3Q3ZDAwd04zZTFmbDg?oc=5"
-        },
-        {
-          "label": "הארץ",
-          "url": "https://news.google.com/rss/articles/CBMioAFBVV95cUxQblQwVi1zV1VOOElZR3lQaWNTQ09LYmZzSnJwSVFCQWU1Z25NdXVrUlFDMnY5WFJEQXgwYzFDU2NoanFuZlh5WlFkcHp6dWdqR1VfdDJIaVpNYmRjY0h6cXJSQU5EM3VRRHlwcVRSY0d6YzVEaWJKSUstZnpIU2Mtb2dtUHl0OWpsRmhyZnF6NXZETU1lekljeVBxY0RyVE05?oc=5"
-        },
-        {
-          "label": "כאן",
-          "url": "https://news.google.com/rss/articles/CBMibkFVX3lxTE1RUFNuQTVlOWFZRFBzWmVrNmtwREZWQkZnQkFvQUE2ZlB0UEUtSG05ZzdialJrbEpLZXVlVHZDZFhURjRJWnRWUnIzaDAyd091alprX3AweDZRUnNnRXdVSi00STFiZ09nMDE0ajJn?oc=5"
-        }
-      ]
-    },
-    {
-      "title": "בליכוד תוקפים את איזנקוט: \"ממשיך לסרב לאחדות, נתניהו קרא לו להאיץ את התהליך\"",
-      "body": "נתניהו שוחח עם בכירים ביהדות התורה - ומעריך שהצליח לעכב את ההסכמות עם איזנקוט",
-      "sources": [
-        {
-          "label": "כאן",
-          "url": "https://news.google.com/rss/articles/CBMiggFBVV95cUxPSnlITVJfZkRpazJRYlNQRFRCQzJGeFlmYUJrZTdEcGxPaEFhT0pRMUQwN05UWTlwMm9QTDRWaHVqanQtckYzbVcxRjF6UUc3OUJZdHJyVUMybDJGZURUZ1FjaUlIUHBHRmphMFJyYWVaLTBDWWNER3JHSGcxNzRYMmNn?oc=5"
-        },
-        {
-          "label": "כאן",
-          "url": "https://news.google.com/rss/articles/CBMiggFBVV95cUxQTmVwdnhSbjF5UUxCWkdsTkhINnRDLWRKcUJzRDNnSHFUZzlRcVhUaG8wYTRHSmR2RURFb3F4STE2VzBEcTlJQU1tRENaZl9hTVJha0pIMkNycU9RUm1jUUY4SUdoSkZWV2VFbUZVOThoN3lZMWVvVVdlVjJvRjIzUlB3?oc=5"
-        },
-        {
-          "label": "הארץ",
-          "url": "https://news.google.com/rss/articles/CBMirAFBVV95cUxNdkRFODRrNXQ4Z0lDcjZEVmw2cHJvVUdsRHBJSWdmMmFCTWhHOXQ5UDc5djUtcHNPZklEbG5wNzliLWtaQmhKemFRcW94TDMwaDFISmxkcjdFVWlMVllmek03TzVSYmVsNXNpNG1ia0xsR0VKcEs4N3B2d1BlOFFmRWw3aVhDd0RCN1lKV0UzdzEwZ3J2bzFBWXNfWmkySXdaWTJlX3JUd2RjODRm?oc=5"
-        }
-      ]
-    },
-    {
-      "title": "הפיצוץ בגוש השינוי והמרוץ נגד השעון של איזנקוט",
-      "body": "פרסום ראשון: בצל הקשיים במו\"מ עם יהדות התורה וגם ההסתייגויות לממשלת מיעוט בתוך גוש השינוי, נבחן תרחיש שבו תוקם ממשלה זמנית לכ-30 יום בלבד. המטרה: איזנקוט יחליף את נתניהו על כס ראש הממשלה - וישראל תצא לסבב בחירות נוסף",
-      "sources": [
-        {
-          "label": "walla",
-          "url": "https://www.walla.co.il/news/politics/383964328"
         },
         {
           "label": "מעריב",
           "url": "https://www.maariv.co.il/news/politics/article-1394741"
         },
         {
-          "label": "ynet",
-          "url": "https://www.ynet.co.il/news/article/sjyfcpaymg"
-        }
-      ]
-    },
-    {
-      "title": "בגדה תיבחן סבלנות העולם לממשלת איזנקוט",
-      "body": "מותר להיות חמוצים: גם לממשלת איזנקוט אין חזון",
-      "sources": [
-        {
-          "label": "הארץ",
-          "url": "https://news.google.com/rss/articles/CBMirwFBVV95cUxOSmdjeDFOZFFzRGZIMFBlVVRuZ1FEY0hrVTg0anpFbmY5eUl2bkRod0lGd2tFZ1Y5TXRqM3pnZF9TdnlwejU2TFNkalRJODdIZFVSNF9UUlZRY2dDRzE5X3YxWlVSMlhpY25fNW12aGdCNEx3UWptVklOMFR3b0p6S0cwUWZaSHdoNU9wVjBKaG5OZElpcHhxYmRwRjFwd1ZGa3hnc2J1OXI5VUUteVdJ?oc=5"
+          "label": "מעריב",
+          "url": "https://www.maariv.co.il/news/politics/article-1394803"
         },
         {
-          "label": "הארץ",
-          "url": "https://news.google.com/rss/articles/CBMirwFBVV95cUxNS01RQ2dHWkx0d242cVREam1hVndiRG16YzhMeGNHV2ZwaklyNnlGUldpNlZsQ3ZTSVZaSk1RdU9tMExCWkRjT0dYSG0wTllfVGFBbVZkN1ZNSkN2RU1vc3lQZGtzUW54RnJ2NUI2WkZoNFVQUnhlaXJFc3JrbGV5bks3UHkzUDN5TlpNMzJ3QzBFWlZzaWFGRFBKMXVOVmFaSGpKb0dEaHliLTR6ei1r?oc=5"
+          "label": "כאן",
+          "url": "https://news.google.com/rss/articles/CBMiggFBVV95cUxOY3hJZUI0aGlrVjZ2SU0wSFlFSGhNamNxU0lTWktjLXFpd0doLUc0Y3h3a0Y0a3lNbmEtVXI4OENQaDFOWG5LY2tReUhWbjhMQjQ0cnBiZGlkekxfVktNcThTLWhXNHhBM0NBSzFHQ1NNWXg1RGx3MldnbndBNTBRM2x3?oc=5"
+        },
+        {
+          "label": "כאן",
+          "url": "https://news.google.com/rss/articles/CBMiggFBVV95cUxPSnlITVJfZkRpazJRYlNQRFRCQzJGeFlmYUJrZTdEcGxPaEFhT0pRMUQwN05UWTlwMm9QTDRWaHVqanQtckYzbVcxRjF6UUc3OUJZdHJyVUMybDJGZURUZ1FjaUlIUHBHRmphMFJyYWVaLTBDWWNER3JHSGcxNzRYMmNn?oc=5"
         }
       ]
     },
     {
-      "title": "התשובה של הרשימה המשותפת - וזעם משפחות 7/10 | התגובות להצהרת בנט",
-      "body": "יו\"ר ביחד הבהיר כי לא ייתן את ידו להקמת ממשלה שתישען על הרשימה המשותפת, ובכך הפך את יהדות התורה ללשון המאזניים במאמצים להקמת ממשלת שינוי ללא הליכוד. בנט הדף את הטענות כי הוא מסכל את הקמת הממשלה בראשות איזנקוט: \"הלכתי כברת דרך שהייתה כרוכה בוויתורים ערכיים קשים\". לפיד:.",
+      "title": "דיווח על פריצת דרך בגיוס מול יהדות התורה, ונתניהו מנסה לעכב",
+      "body": "גורם חרדי מסר על פריצת דרך בחוק הגיוס מול יהדות התורה. במקביל דווח שנתניהו פנה לבכירי המפלגה ולרב משה הלל הירש כדי לבלום הצטרפות לממשלת השינוי. בערב תקף יעקב אשר, יו״ר יהדות התורה, את דברי בנט על הגיוס.",
       "sources": [
         {
-          "label": "ynet",
-          "url": "https://www.ynet.co.il/news/article/byxxslc17e"
+          "label": "כאן",
+          "url": "https://news.google.com/rss/articles/CBMiggFBVV95cUxNMFFvUGdkV2xOVXk1Nks5Y052cHhERnQxaXJOOGVjSjdVWTNLTXBlbENKRU45X3NXbmxlYzBlTTlUYkVTUmt3Y1FCeGVWT3RYbF9LNVFpOG5yZm03S0xrd0lFUVBGVHF0SDJ4dkpYSzFFclJMZkxQREpUSktvUjE4Wmln?oc=5"
+        },
+        {
+          "label": "כאן",
+          "url": "https://news.google.com/rss/articles/CBMiggFBVV95cUxQTmVwdnhSbjF5UUxCWkdsTkhINnRDLWRKcUJzRDNnSHFUZzlRcVhUaG8wYTRHSmR2RURFb3F4STE2VzBEcTlJQU1tRENaZl9hTVJha0pIMkNycU9RUm1jUUY4SUdoSkZWV2VFbUZVOThoN3lZMWVvVVdlVjJvRjIzUlB3?oc=5"
+        },
+        {
+          "label": "כאן",
+          "url": "https://news.google.com/rss/articles/CBMiggFBVV95cUxPUTdnYkthTHdkS3F3bFZ4MWJUQlA4amsycXNLMWRFbkF5N0s0YVJubWg4WmxDajVDLXlSOUlqT0RSZWhVMm9kektSSkJ6UDBaeXk5UkxXMlpUdnQzWUFHUmJQazhteUlVZXVCLVRZR2J5SFhUSDVjbzVuZ2Y0WVVQZlpn?oc=5"
         },
         {
           "label": "ynet",
-          "url": "https://www.ynet.co.il/news/article/sylj010jml"
+          "url": "https://www.ynet.co.il/news/article/ryumzbakxe"
+        }
+      ],
+      "figures": [
+        {
+          "name": "הרב משה הלל הירש",
+          "role": "המנהיג הרוחני של דגל התורה",
+          "whyToday": "לפי הדיווח, נתניהו פנה אליו כדי לשכנע את יהדות התורה לא להצטרף לממשלת השינוי."
+        },
+        {
+          "name": "יעקב אשר",
+          "role": "יו״ר יהדות התורה",
+          "whyToday": "תקף בערב את דברי בנט על הגיוס ועל ממשלת אחדות."
         }
       ]
     },
     {
-      "title": "גולן קורא לח\"כים של בנט לערוק: \"הישארו נאמנים לבוחר\" | 6 חברי ביחד שעל הכוונת",
-      "body": "בעקבות הצהרת יו\"ר ביחד, שפסל הקמת ממשלה שתישען על הרשימה המשותפת, יו\"ר הדמוקרטים פנה ישירות לכל ששת חברי הכנסת ממפלגתו של בנט - וקרא להם לעבור לאחת מסיעות גוש השינוי. \"נבחרתם בקולות של ציבור שביקש שינוי. בואו נקים יחד ממשלת הצלה שתשים סוף לשלטון נתניהו\"",
+      "title": "גולן קרא לח״כים של בנט לעבור לגוש השינוי",
+      "body": "אחרי שיו״ר ביחד פסל הישענות על הרשימה המשותפת, יו״ר הדמוקרטים פנה לשישה חברי הסיעה וקרא להם לעבור לסיעה בגוש השינוי כדי להחליף את השלטון. במקביל דווח שסביבת ישר מחפשת תמיכה מתוך מפלגת בנט.",
       "sources": [
         {
           "label": "ynet",
@@ -138,21 +124,93 @@
         },
         {
           "label": "מעריב",
-          "url": "https://www.maariv.co.il/news/politics/article-1394788"
+          "url": "https://www.maariv.co.il/news/politics/article-1394717"
+        },
+        {
+          "label": "כאן",
+          "url": "https://news.google.com/rss/articles/CBMiggFBVV95cUxPeDFLc051WV9TbXM0Zk5EZTBkb2Z3TnpxU2Z0R2J1SXRaU2V5cWJxaXdtYUk3aUJXLXp4bUpfcUZtaUUxaXktWkVRZVlaX0NHclhfcHpiSjVVV0lBZjNZWVJvU01CRHlLTld6d1ZEUVhHVFZYVGZVT3U4dXFtNExWUXF3?oc=5"
         }
       ]
     },
     {
-      "title": "בנט הכניס מקל בגלגלים, איזנקוט משדר עסקים כרגיל: \"סבלנות, השינוי בדרך\"",
-      "body": "אם לא יושגו הסכמות עם יהדות התורה עד הערב, השבעת ממשלת איזנקוט תידחה לשבוע הבא והחתימה על ההסכמים הקואליציוניים צפויה להידחות למוצאי שבת. המחלוקות סביב מתווה הגיוס נמשכות, ובנט טרם נתן את הסכמתו",
+      "title": "בגוש השינוי בוחנים ממשלה קצרה של כחודש ואז בחירות",
+      "body": "פורסם כי בגוש נבחן תרחיש של ממשלת מעבר לכ-30 יום, בהישענות על מפלגות ערביות, ואז סבב בחירות — אם לא ייסגר הסכם עם החרדים. יו״ר הכנסת מתן כהנא הסתייג מממשלת מיעוט שתישען על המשותפת.",
       "sources": [
         {
           "label": "ynet",
-          "url": "https://www.ynet.co.il/news/article/ryumzbakxe"
-        },
+          "url": "https://www.ynet.co.il/news/article/sjyfcpaymg"
+        }
+      ],
+      "figures": [
+        {
+          "name": "מתן כהנא",
+          "role": "יו״ר הכנסת, חבר מפלגת ישר",
+          "whyToday": "הביע הסתייגות מממשלת מיעוט שתישען על הרשימה המשותפת."
+        }
+      ]
+    },
+    {
+      "title": "הוועדה אישרה את ביטול רפורמת השידורים אחרי פיליבסטר של קרעי",
+      "body": "אחרי נאום רצוף של כ-12 שעות הוצא השר שלמה קרעי מהדיון, בשלוש קריאות לסדר. הוועדה אישרה את ביטול החוק ברוב של שישה בלי מתנגדים, ומאות הסתייגויות עברו להכרעת המליאה.",
+      "sources": [
         {
           "label": "מעריב",
-          "url": "https://www.maariv.co.il/news/politics/article-1394527"
+          "url": "https://www.maariv.co.il/news/politics/article-1394743"
+        },
+        {
+          "label": "כאן",
+          "url": "https://news.google.com/rss/articles/CBMiggFBVV95cUxPcmFGUDBIeHNhY2RPRF9kdzkwT3FDbFgxQUtwbkVJcnRwRElhN1NKaUJnZjBpb0RjVXZveUhQSUdrSEhQaGVGVTZ2S1VhcnNyYnk4bVBUX2p3M3p5akVHSWQwamNINFFja3pyQURMQUdMemk3YkFpNy1CUDBibF96eU5B?oc=5"
+        }
+      ],
+      "figures": [
+        {
+          "name": "מירב בן ארי",
+          "role": "יו״ר הוועדה שדנה בביטול חוק השידורים",
+          "whyToday": "הוציאה את קרעי מהדיון אחרי שלוש קריאות לסדר, והוועדה אישרה את ביטול החוק."
+        }
+      ]
+    },
+    {
+      "title": "יוסף אלרון נבחר למבקר המדינה",
+      "body": "השופט בדימוס יוסף אלרון נבחר למבקר המדינה ולנציב תלונות הציבור: 106 תמכו, 6 התנגדו, והוא הצהיר אמונים. המועמד הקודם, מיכאל ראבילו, פרש אחרי שבג״ץ פסל בחירה קודמת בשל פגיעה בחשאיות.",
+      "sources": [
+        {
+          "label": "מעריב",
+          "url": "https://www.maariv.co.il/news/politics/article-1394550"
+        },
+        {
+          "label": "ynet",
+          "url": "https://www.ynet.co.il/news/article/bjtsct6k7x"
+        }
+      ],
+      "figures": [
+        {
+          "name": "יוסף אלרון",
+          "role": "שופט בית המשפט העליון בדימוס",
+          "whyToday": "נבחר אתמול למבקר המדינה ולנציב תלונות הציבור ברוב של 106 מול 6."
+        },
+        {
+          "name": "מיכאל ראבילו",
+          "role": "המועמד שפרש מהמירוץ למבקר המדינה",
+          "whyToday": "פרש אחרי שבג״ץ ביטל בחירה קודמת בשל פגיעה בחשאיות ההצבעה."
+        }
+      ]
+    },
+    {
+      "title": "כוחות הביטחון פינו מאחזים בשטחי B; עצורים שוחררו ומתנחלים שבו",
+      "body": "במבצע לילי פינו כוחות הביטחון מאחזים בשטחי B. שמונה עצורים שוחררו בערבות לדיון בבית המשפט היום, ומתנחלים החלו להקים מחדש לפחות מאחז אחד שפונה, באדמות אבו פלאח שליד רמאללה.",
+      "sources": [
+        {
+          "label": "ynet",
+          "url": "https://www.ynet.co.il/news/article/skh1143py7e"
+        },
+        {
+          "label": "כאן",
+          "url": "https://news.google.com/rss/articles/CBMiggFBVV95cUxQWmNPQk1POG9kS0UzX3Q0ZWU2eHY2MV81MXdzTVB6TWxhLVJRNzl0eC0zNncxem44Z0N5SDFKX01wbFhsNkdCZjBuMmxiQ3JDblluWmFOOVhyeGtPTm1CamVLRk9CRGNobGRkb2dEbG5WQlFvUjl3bXo4dzUyMWhFRnpn?oc=5"
+        },
+        {
+          "label": "כאן",
+          "url": "https://news.google.com/rss/articles/CBMiggFBVV95cUxPUEhVRXc4SkFoRDEtN2NVZVk4cDN2WG9OUTJkOWxPQy1iUTZUTUxxOEw0M3h3b2tvZjEwNzV6YjFDLWVKWVNEX1M2Tzc3NFp1N25yQ0pjS0ZVbmJDaXhTSk9mRmtVNGlDZzUxdm9fampVaEtSV2NHQnRYa0N5aXRVMjhR?oc=5"
         }
       ]
     }
@@ -162,7 +220,7 @@
     {
       "time": "09:00",
       "title": "הוועדה המיוחדת לדיון בהצעת חוק התקשורת (שידורים) (תיקון -ביטול החוק), התשפ\"ז-2026 (פ/10/26)",
-      "summary": "הנושא בסדר היום הוא חוק התקשורת.",
+      "summary": "סדר היום הוא ביטול חוק התקשורת (שידורים), הרפורמה שקידם השר קרעי. הישיבה תוכננה להנמקת הסתייגויות ולהצבעות עד 16:00, והיא מסומנת מבוטלת.",
       "agendaUrl": "https://main.knesset.gov.il/Activity/committees/Pages/AllCommitteesAgenda.aspx?Tab=3&ItemID=2247856",
       "agendaNote": "הישיבה תמשך עד שעה 16:00 הישיבה תוקדש להנמקת הסתייגויות והצבעות",
       "background": [],
@@ -170,51 +228,43 @@
       "cancelled": true,
       "statusDesc": "מבוטלת",
       "externalNote": {
-        "text": "בשל פיליבסטר של 12 שעות: בוטלו הדיונים לביטול חוק השידורים כאן 11",
+        "text": "ההצעה שעל סדר היום מבטלת את רפורמת השידורים שקידם השר שלמה קרעי.",
         "sources": [
           {
-            "label": "כאן",
-            "url": "https://news.google.com/rss/articles/CBMiggFBVV95cUxPcmFGUDBIeHNhY2RPRF9kdzkwT3FDbFgxQUtwbkVJcnRwRElhN1NKaUJnZjBpb0RjVXZveUhQSUdrSEhQaGVGVTZ2S1VhcnNyYnk4bVBUX2p3M3p5akVHSWQwamNINFFja3pyQURMQUdMemk3YkFpNy1CUDBibF96eU5B?oc=5"
+            "label": "מעריב",
+            "url": "https://www.maariv.co.il/news/politics/article-1394743"
           }
         ]
       },
-      "plainHe": "הנושא בסדר היום הוא חוק התקשורת."
+      "plainHe": "הישיבה על ביטול חוק השידורים מסומנת כמבוטלת. אתמול הוועדה אישרה את נוסח הביטול בדרך למליאה."
     },
     {
       "time": "10:00",
       "title": "הוועדה הזמנית לענייני כספים",
-      "summary": "הצעת צו לעידוד השקעות הון (קביעת תחומי אזורים מיוחדים לעניין מפעלי התיירות (הוראת שעה)).",
+      "summary": "על סדר היום הצעת צו לעידוד השקעות הון, שמגדירה את תחומי האזורים המיוחדים לעניין מפעלי תיירות, כהוראת שעה.",
       "agendaUrl": "https://main.knesset.gov.il/Activity/committees/Pages/AllCommitteesAgenda.aspx?Tab=3&ItemID=2248011",
       "background": [],
       "statusDesc": "פעילה",
-      "plainHe": "דיון בוועדה בכסף ובמיסוי: לענייני כספים."
+      "plainHe": "הוועדה דנה בצו שקובע אילו אזורים ייחשבו מיוחדים למפעלי תיירות, כהוראת שעה."
     },
     {
       "time": "10:15",
       "title": "הוועדה הזמנית לענייני כספים",
-      "summary": "שינויים בתקציב לשנת 2026",
+      "summary": "על סדר היום שינויים בתקציב המדינה לשנת 2026. בסדר היום אין פירוט של הסעיפים.",
       "agendaUrl": "https://main.knesset.gov.il/Activity/committees/Pages/AllCommitteesAgenda.aspx?Tab=3&ItemID=2248012",
       "background": [],
       "statusDesc": "פעילה",
-      "plainHe": "שינויים בתקציב לשנת 2026"
+      "plainHe": "הוועדה דנה בשינויים בתקציב המדינה לשנת 2026."
     },
     {
       "time": "11:30",
       "title": "הוועדה המיוחדת לדיון בהצעת חוק היועץ המשפטי לממשלה (חוות דעת, ייצוג ופיקוח) (תיקון - ביטול החוק), התשפ\"ז-2026 פ/ 48/26",
-      "summary": "בוועדה מכינים את ביטול חוק פיצול היועמ״ש לשלבים הבאים בכנסת.",
+      "summary": "הוועדה מכינה לקריאה שנייה ושלישית את ביטול החוק שפיצל את תפקיד היועץ המשפטי לממשלה לחוות דעת, ייצוג ופיקוח. הישיבה מוקדשת להנמקת הסתייגויות ולהצבעות.",
       "agendaUrl": "https://main.knesset.gov.il/Activity/committees/Pages/AllCommitteesAgenda.aspx?Tab=3&ItemID=2248009",
+      "agendaNote": "הכנה לקריאה שנייה ושלישית - הנמקת הסתייגויות והצבעות",
       "background": [],
       "statusDesc": "פעילה",
-      "externalNote": {
-        "text": "הממונה על התקציבים: פניתי לייעוץ המשפטי כדי לעקוף את הנחיית סמוטריץ' הארץ",
-        "sources": [
-          {
-            "label": "הארץ",
-            "url": "https://news.google.com/rss/articles/CBMioAFBVV95cUxOVEZuelZGT2xwWEhEaGMxcjZreTRSZVZYTnlFQmVjalNHd2pDMnlqejZWUHV0bmlCZVRRajRIWDAzUDhlWE81SEpUM2xUUTdoRmRzVHBTd2dLQmJSNGpzazhiQVpOSnlUZE5xbWNuZGR0TkpFSVpial8xLVVUZ0thaTlXWWxNSlE4U1NiNDhGMVEyWEhXaUJ6TDg2a3JMcnRL?oc=5"
-          }
-        ]
-      },
-      "plainHe": "בוועדה מכינים את ביטול חוק פיצול היועמ״ש לשלבים הבאים בכנסת."
+      "plainHe": "בוועדה מכינים את ביטול החוק שפיצל את תפקיד היועמ״ש, לקראת קריאה שנייה ושלישית."
     }
   ]
 }
