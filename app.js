@@ -634,13 +634,11 @@
 
   function renderFigures(figures) {
     if (!figures?.length) return "";
+    // Name + role only — never show whyToday / «למה זה חשוב היום» even if JSON still has it.
     return `<ul class="figures" aria-label="מי זה">${figures
       .map((fig) => {
         const role = fig.role ? ` — ${escapeHtml(fig.role)}` : "";
-        const why = fig.whyToday
-          ? `<span class="why-today">למה זה חשוב היום: ${escapeHtml(fig.whyToday)}</span>`
-          : "";
-        return `<li><strong>${escapeHtml(fig.name)}</strong>${role}${why}</li>`;
+        return `<li><strong>${escapeHtml(fig.name)}</strong>${role}</li>`;
       })
       .join("")}</ul>`;
   }
@@ -1575,11 +1573,11 @@
 
   function renderExternalNote(note) {
     if (!note?.text || !note?.sources?.length) return "";
+    // Toggle stays «רקע חיצוני»; revealed box = body + sources only (no «לא מכנסת» line).
     return `
       <div class="external-wrap">
         <button type="button" class="external-toggle" aria-expanded="false">רקע חיצוני</button>
         <div class="external-panel" hidden>
-          <p class="external-label">רקע חיצוני · לא מכנסת</p>
           <p class="external-text">${escapeHtml(note.text)}</p>
           ${renderSources(note.sources)}
         </div>

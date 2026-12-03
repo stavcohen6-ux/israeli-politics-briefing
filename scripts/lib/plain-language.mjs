@@ -377,34 +377,6 @@ export function buildDayMap({ stories, changed, plenary, committees }) {
   };
 }
 
-function whyTodayFromStory(text, name) {
-  const t = String(text || "");
-  if (!t || !name) return "";
-  // Only when the surrounding copy already states today's stake — no speculation.
-  if (/מגעים\s+להקמת\s+ממשלה|הקמת\s+ממשלה/u.test(t) && /איזנקוט|בנט|טראמפ/u.test(name + t)) {
-    if (/שוחח|שיח|דנ[ויו]/u.test(t)) {
-      return "שיחה שנוגעת למגעים הפוליטיים ולסוגיות ביטחון שעל הפרק כעת.";
-    }
-  }
-  if (
-    (/מפקד(?:ו|ה)\s+לשעבר/u.test(t) || /גיורא\s+לוי/u.test(name)) &&
-    /בנט/u.test(t) &&
-    /איזנקוט/u.test(t)
-  ) {
-    return "מדברים על התיאום בין בנט לאיזנקוט במגעים הפוליטיים.";
-  }
-  if (/שגריר/u.test(name) && /עזה|התחייבות/u.test(t)) {
-    return "לחץ אמריקאי פומבי שקשור להתחייבויות ישראל בעזה.";
-  }
-  if (/תיבון|בן ברק/u.test(name) && /תיק|שר|סגן\s+שר|יש\s+עתיד/u.test(t)) {
-    return "חלק מחלוקת התפקידים לקראת הממשלה המסתמנת.";
-  }
-  if (/בן\s*שטרית/u.test(name) && /איומ|רדיפ|שכול/u.test(t)) {
-    return "דיווח על איומים על ח״כ שכול על רקע המאבק הפוליטי.";
-  }
-  return "";
-}
-
 /** Detect whether official copy already narrates what happened (not just agenda). */
 export function looksLikeOutcomeText(text) {
   const t = String(text || "").replace(/\s+/g, " ").trim();
@@ -437,7 +409,7 @@ export function agendaSubjectFraming(committee) {
 }
 
 /**
- * Enrich a story with first-mention role + optional why-today (when context is enough).
+ * Enrich a story with first-mention role only (no whyToday / «למה זה חשוב היום»).
  */
 export function enrichStoryWho({ title, body, sources }) {
   const cleanTitle = stripOutletSuffix(title).slice(0, 140);
@@ -450,11 +422,9 @@ export function enrichStoryWho({ title, body, sources }) {
     if (WELL_KNOWN.has(entry.name)) continue;
     if (seen.has(entry.name)) continue;
     seen.add(entry.name);
-    const whyToday = whyTodayFromStory(text, entry.name);
     figures.push({
       name: entry.name,
       role: entry.role,
-      ...(whyToday ? { whyToday } : {}),
     });
   }
   const out = {
