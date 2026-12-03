@@ -1573,11 +1573,11 @@
 
   function renderExternalNote(note) {
     if (!note?.text || !note?.sources?.length) return "";
+    // Toggle stays «רקע חיצוני»; revealed box = body + sources only (no «לא מכנסת» line).
     return `
       <div class="external-wrap">
         <button type="button" class="external-toggle" aria-expanded="false">רקע חיצוני</button>
         <div class="external-panel" hidden>
-          <p class="external-label">רקע חיצוני · לא מכנסת</p>
           <p class="external-text">${escapeHtml(note.text)}</p>
           ${renderSources(note.sources)}
         </div>
