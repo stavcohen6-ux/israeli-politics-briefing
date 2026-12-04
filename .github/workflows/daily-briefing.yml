@@ -1,9 +1,11 @@
 name: Daily briefing refresh
 
+# PRIMARY starter: external cron → workflow_dispatch (see store docs/
+# external-morning-kick.md). In-repo schedule crons below are backup only —
+# GH has silently skipped every cron in this file before (2026-12-02, 2026-12-04).
 # ~07:03 Asia/Jerusalem in winter (IST, UTC+2); ~08:03 in summer (IDT, UTC+3).
-# Non-:00 minutes reduce GitHub Actions schedule misses. Cron is UTC-only.
-# Dense morning slots (~07:03–08:03 IST winter). A sibling catch-up workflow
-# covers later slots — GH has silently skipped every cron in this file before.
+# Non-:00 minutes reduce schedule misses. Cron is UTC-only.
+# Dense morning slots (~07:03–08:03 IST winter). Sibling catch-up covers later.
 on:
   schedule:
     - cron: "3 5 * * *"
@@ -17,6 +19,12 @@ on:
     - cron: "53 5 * * *"
     - cron: "3 6 * * *"
   workflow_dispatch:
+    inputs:
+      force:
+        description: "Regenerate even if today's data/YYYY-MM-DD.json already exists"
+        required: false
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -39,19 +47,26 @@ jobs:
       - name: Log Jerusalem date / trigger
         run: |
           echo "event=${{ github.event_name }}"
+          echo "force=${{ github.event.inputs.force || 'n/a' }}"
           echo "jerusalem=$(TZ=Asia/Jerusalem date -Is)"
           echo "utc=$(date -u -Is)"
           echo "workflow=${{ github.workflow }}"
 
-      - name: Skip if today's file already exists (schedule only)
+      # Idempotent for schedule + external workflow_dispatch kicks: no-op once
+      # today's JSON exists. Manual UI re-run: set force=true to regenerate.
+      - name: Skip if today's file already exists
         id: gate
         run: |
           DATE=$(TZ=Asia/Jerusalem date +%F)
           echo "jerusalem_date=${DATE}" >> "$GITHUB_OUTPUT"
-          if [ "${{ github.event_name }}" = "schedule" ] && [ -f "data/${DATE}.json" ]; then
-            echo "Already have data/${DATE}.json — skipping regenerate."
+          FORCE="${{ github.event.inputs.force }}"
+          if [ -f "data/${DATE}.json" ] && [ "$FORCE" != "true" ]; then
+            echo "Already have data/${DATE}.json — skipping regenerate (idempotent)."
             echo "skip=true" >> "$GITHUB_OUTPUT"
           else
+            if [ -f "data/${DATE}.json" ] && [ "$FORCE" = "true" ]; then
+              echo "Force regenerate: overwriting data/${DATE}.json"
+            fi
             echo "skip=false" >> "$GITHUB_OUTPUT"
           fi
 

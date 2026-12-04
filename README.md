@@ -18,10 +18,12 @@ Workflow: `.github/workflows/daily-briefing.yml`
 
 | | |
 | --- | --- |
-| Schedule | Two workflows (hedge against GH silently skipping one file’s crons). **Primary** (`daily-briefing.yml`) UTC ~every 5–10m from `3 5`–`3 6`. **Catch-up** (`daily-briefing-catchup.yml`) UTC `13 6`…`3 8`. Non-:00 minutes + a second workflow mitigate schedule skips (seen 2026-12-02 / 2026-12-04). Scheduled runs no-op once `data/YYYY-MM-DD.json` exists. |
-| Local time | Primary window **~07:03–08:03** in winter (IST, UTC+2); catch-ups **~08:13–10:03**. In summer (IDT, UTC+3) add +1h — Actions cron is UTC-only. |
+| Primary kick | **External cron** → GitHub `workflow_dispatch` on `daily-briefing.yml` (cron-job.org + fine-grained PAT). Setup steps live in the project store doc `docs/external-morning-kick.md` — never put the PAT in this repo. |
+| In-repo backup | Two workflows hedge GH silently skipping one file’s crons. `daily-briefing.yml` UTC ~every 5–10m from `3 5`–`3 6`; catch-up `daily-briefing-catchup.yml` UTC `13 6`…`3 8`. Non-:00 minutes + a second workflow mitigate schedule skips (seen 2026-12-02 / 2026-12-04). |
+| Idempotent | Any run (schedule or dispatch) **no-ops** once `data/YYYY-MM-DD.json` exists. Manual UI re-run: check **force** to regenerate. |
+| Local time | Backup window **~07:03–08:03** in winter (IST, UTC+2); catch-ups **~08:13–10:03**. External primary target **~07:03** (+ optional ~07:23 / ~08:03). In summer (IDT, UTC+3) add +1h for UTC crons — Actions cron is UTC-only. |
 | What it does | Ingest last ~24h headlines (RSS / Google News) + that day’s Knesset plenary & public committees (OData) + allowlisted PDF snippets → write `data/YYYY-MM-DD.json` → commit & push `main` → Pages redeploys |
-| Manual run | Actions → **Daily briefing refresh** or **Daily briefing catch-up** → **Run workflow** (backup only; prefer the automatic slots) |
+| Manual run | Actions → **Daily briefing refresh** → **Run workflow** (optional **force**) |
 
 ### Secrets (optional but recommended for Hebrew polish)
 
