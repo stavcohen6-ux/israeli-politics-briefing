@@ -312,7 +312,8 @@ function takeawayFromText(text) {
 }
 
 /**
- * Up to 3 short plain-Hebrew takeaways from changed[]/news (source order).
+ * Candidate plain-Hebrew takeaways from changed[]/news (source order).
+ * Exact-line dedupe only here; compose applies collapseTakeaways → ≤3, one per arc.
  */
 export function buildTakeaways({ changed, stories }) {
   const out = [];
@@ -327,11 +328,9 @@ export function buildTakeaways({ changed, stories }) {
     if (/^בכנסת\s*:/u.test(String(line || ""))) continue;
     if (/אין digest/u.test(String(line || ""))) continue;
     push(line);
-    if (out.length >= 3) return out;
   }
   for (const story of stories || []) {
     push(story?.title || story?.body);
-    if (out.length >= 3) return out;
   }
   return out;
 }

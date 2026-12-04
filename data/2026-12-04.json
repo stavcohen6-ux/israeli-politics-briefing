@@ -5,8 +5,7 @@
   "newsWeekdayHe": "יום חמישי",
   "takeaways": [
     "ראשי גוש השינוי נפגשו ללא בנט - המו\"מ נמשך",
-    "אחרי ששרד את המכשולים של בנט ונתניהו, על איזנקוט להתמודד עם אתגר משלו",
-    "החלה פגישת ראשי גוש איזנקוט"
+    "למה בבורסה כל כך שמחו מהפוטש על בנט ומי המניות שירוויחו?"
   ],
   "dayMap": {
     "news": "ראשי גוש השינוי נפגשו ללא בנט - המו\"מ נמשך",
@@ -14,10 +13,7 @@
     "committees": "אין ועדות פתוחות ברשומות להיום."
   },
   "changed": [
-    "ראשי גוש השינוי נפגשו ללא בנט - המו\"מ נמשך",
-    "אחרי ששרד את המכשולים של בנט ונתניהו, על איזנקוט להתמודד עם אתגר משלו",
-    "החלה פגישת ראשי גוש איזנקוט",
-    "איזנקוט לח\"כים שמרדו בבנט: ותרו על האוצר - תמורת מספר תיקים קטנים"
+    "ראשי גוש השינוי נפגשו ללא בנט - המו\"מ נמשך"
   ],
   "stories": [
     {
@@ -39,13 +35,7 @@
         {
           "label": "ynet",
           "url": "https://www.ynet.co.il/news/article/h1pgwgylxl"
-        }
-      ]
-    },
-    {
-      "title": "אחרי ששרד את המכשולים של בנט ונתניהו, על איזנקוט להתמודד עם אתגר משלו",
-      "body": "כשבנט מצפה מהמשותפת להציל את הגוש ולהיעלם, הוא מדבר בשפה של נתניהו",
-      "sources": [
+        },
         {
           "label": "הארץ",
           "url": "https://news.google.com/rss/articles/CBMirwFBVV95cUxQV3RkLWlwdlJIOXhfXzB1R0cycm9jdkFIRGtaaGx3TlFsNGlCT3VnYW5UdnZYQlZCLS1uSkZOMjBqWGNEUjl0QjgwakVPX2Q5Q0NQbU1IeVBfSEZBQ3BtS2hjQ2Fxck43QU5GMEQ0MlF4a3p3ZFpuNzc5Y1ZudUhsejVpYUhISTQ1bkxGWUJlbF9UbGxxN0NseDRnYmR5NmZxSW05YUlndXNnVkpNdmc4?oc=5"
@@ -53,84 +43,6 @@
         {
           "label": "הארץ",
           "url": "https://news.google.com/rss/articles/CBMivwFBVV95cUxQV2hRc29qX1JEZTNMbldsbGI1cEhPYnE3MTc3Wk9oU1prTEhDOURETG04MlhySDc3RzlpWVZVNzVXdEVQQW5JMU5INVpPUjA1c0FSOTNvMHNyU1lRbWthcHVzVklpQW9DYjhyR0lCNG1RZHZpTEhUVmVjZ1pWdWc4WWY2N21zdHRQaDlCS3VLMTVtVC1FN3BpQWpOYko2N05fTFU3aWFUMFpVcEgxM2NZcXpWR1pRX2cwMVZ5Wi1GTQ?oc=5"
-        },
-        {
-          "label": "כאן",
-          "url": "https://news.google.com/rss/articles/CBMidkFVX3lxTE1MQVhPamdXMVg1NmRnVUxGNkVBTDRuRElhU3d6U000dkx2Ulk0ZWVsM2tBcHdLNVptLW5jcF9sc1F2UEk4UE9vcmExVHJoWHhfd1owNnptdW0xV1ptaWZkRjlGNXZsdWxwWHpsN3NBRTBybkxnVUE?oc=5"
-        },
-        {
-          "label": "הארץ",
-          "url": "https://news.google.com/rss/articles/CBMioAFBVV95cUxPV3NWdXhKQm02aHRKWG9ZbEdkX05SWmZsODBtR3dud2hjM2pIbWYwUloyWnZYNHQtWmFNMmxUWWVEWktPZkdYT2RhT0JzaXl2ajlBZDA4SE5FX1o0REhhRG95TXlTZWl4OVJwZkhMaGlVQVhCZkdQQkZScVNpbmVZUEMtczNzdzRUZEZiSzdNQVlHS0ZiQU15eVl0bGcwQ2pr?oc=5"
-        },
-        {
-          "label": "הארץ",
-          "url": "https://news.google.com/rss/articles/CBMirwFBVV95cUxOekN5T1ZUZk9kRm5OYlM1SnFZb1M5dlhUVkFTaGtqVDNIQ3NLZzVSYXU4N2pWUDhBVFRBd29MT0hWT19jbVNsbVRYekxBWFBETlVTbjhpOUJta0FOeVotczlIZEc0U2p0bnE3T3gzemltM09fdUMybGJXTDRJSlNQaXM2eWYzcWtXZHFJMy1EN1RmMjg4elpzZjJHVkdEMXZCdGJDY3JKUGhoUDh3ajRF?oc=5"
-        },
-        {
-          "label": "הארץ",
-          "url": "https://news.google.com/rss/articles/CBMiugFBVV95cUxPNlg3VmpXZFZOcEswaGlkNE5WVTBYelBTVnRiZzZaNHhSTk1WaElaazdUQXhsZE9hQmJpbVlQWS15TWlxY3pfZGhrZWotS1dHYnpzY1ZSNi1ZeHVvUjdVZUxuajJ4VXFSbHhVS3dMeFR1VUlISTJrWE1LaHh2R3JhZVpyemFkZlNkSE1QREdWSHdVa3BDNHB0RkxJdXk1bGV3VmhoRU0wSUtGZVBfTlpfY0ZEdmxRM1IyM3c?oc=5"
-        }
-      ]
-    },
-    {
-      "title": "החלה פגישת ראשי גוש איזנקוט",
-      "body": "גורם המעורה בפרטי פגישת ראשי גוש השינוי: איזנקוט מחכה לתשובת הרבנים - שתגיע במוצ\"ש",
-      "sources": [
-        {
-          "label": "כאן",
-          "url": "https://news.google.com/rss/articles/CBMiggFBVV95cUxQcE9tMHUxdjRYcFF5eVV0OEhERGxRS0NxVGctUzVSUE5ZTF9DcnpMelVZLWZBa1FnSFU3eXNTaEUzWldBcWlEaV93R19yWWhuZTNxbkxBaVZMSTM2SjhZNElSZzFPOHk0Z2xjQ0NKMHJCR3J0UjREV1QtQ3pCUnRuVEVn?oc=5"
-        },
-        {
-          "label": "כאן",
-          "url": "https://news.google.com/rss/articles/CBMiggFBVV95cUxPUHBtYmpxSXlyeksxMXRCVk4tRGw4eHNXLXpOUTk5ZjdaYWh0Y2NQRUNIWTBRZjV0T1c5OTM0eWgwWndTSTFFUXpXc29HdFcyUWZZNWVkbUsxaU1wMzVkOWYyTkF2aGJzYmdkbjRONnkxeVNrTmdoUHg2dzU2YkV5YXhn?oc=5"
-        },
-        {
-          "label": "הארץ",
-          "url": "https://news.google.com/rss/articles/CBMiqAFBVV95cUxNSlA2YUVURURfbFlMblRrU21ZeU5OR2FOOG1Tb2RZUXpnYmNCclR3dFlwMUNhNWlyVEdJMzRxM1JudE9oTjkzNXFGX1BIbWV4bTBUVWRkUFBPZXNOeXV5cjNLelJVR2h3NGdpbHU3RGZwaFVpbjEzSkNaZ2ZPdHM5Z2d1bEVobldNOVNpYmFDbTNMb1FkZ2l6WkRFR3UzbVpnOWZWckZYaTM?oc=5"
-        }
-      ]
-    },
-    {
-      "title": "איזנקוט לח\"כים שמרדו בבנט: ותרו על האוצר - תמורת מספר תיקים קטנים",
-      "body": "לאחר ששישה חברי כנסת ממפלגתו של נפתלי בנט מרדו בו והודיעו כי ימשיכו לנהל משא ומתן עצמאי מול ישר להקמת ממשלת שינוי בראשות איזנקוט, כעת מתבהר כיצד התפוצצה הסיעה, ומה זה אומר על עתידו הפוליטי",
-      "sources": [
-        {
-          "label": "כאן",
-          "url": "https://news.google.com/rss/articles/CBMiZ0FVX3lxTE0zVm1jcklEZ0V5ZFBvYTlEaHk0OHZwT0pmMHRfUVhRNGhRT2xoTVdHZW0xWTVpSkpweUhodXBDVzR0ZVNuOU5CVFJ2ZDhuZDFhOUVzWmZpNllnYmZVRHo5blBoNk1YaW8?oc=5"
-        },
-        {
-          "label": "גלובס",
-          "url": "https://news.google.com/rss/articles/CBMiaEFVX3lxTE1wX19pMmtMWHFuRHdkbFpSWVROdVZtcTIxV3N5RWU4VHltSGJiRTRlWThEZGRJem1qTmhCMFh1X3ZxQTRlQ1BXXzJvS2cwWDBOd29uYTRLMHpjTUwzNV9RWjRLX3l2SDN4?oc=5"
-        },
-        {
-          "label": "כאן",
-          "url": "https://news.google.com/rss/articles/CBMiggFBVV95cUxQRElsWUVLcXM3TXM1akVLeWh5N3AxMFRCa09zS2RHU1JFV0RHVHktRTZmbndicU0tYTB0RzJPOXhGZWVtT1otSnJQcWJacUdpMjQzTk53X1FHS21sNmllMVJoVDB5cWxuTnNicXg2eGF5UXRmMVlGbjZSZjVUZ2JIaERR?oc=5"
-        },
-        {
-          "label": "מעריב",
-          "url": "https://www.maariv.co.il/news/politics/article-1395241"
-        },
-        {
-          "label": "מעריב",
-          "url": "https://www.maariv.co.il/news/politics/article-1394868"
-        }
-      ]
-    },
-    {
-      "title": "ששת חברי סיעת ביחד נפגשו עם איזנקוט: \"פועלים באופן עצמאי\"",
-      "body": "חברי מפלגת ביחד: ממשיכים במשא ומתן עצמאי מול מפלגת ישר כדי להקים ממשלה",
-      "sources": [
-        {
-          "label": "כאן",
-          "url": "https://news.google.com/rss/articles/CBMiggFBVV95cUxNY0ctNUplLUlVNGFUc3N4alBfbVRSbnZpaVVKYm1JbDJFRVNYM0otdnNqX3dCajFIM0JEbXhBQjlLMEl6ZEN6UEg5UHBMMFUxWjVTM0FfUGk2Z0drRzV4VW5NWDZneHRqdzRrQl9mdkJ4YnZFSGZqUGR5WGVhaGl1OXFR?oc=5"
-        },
-        {
-          "label": "הארץ",
-          "url": "https://news.google.com/rss/articles/CBMiqAFBVV95cUxQUFZQemo3MGoxbklfSkpJdUVmTDkxZGpfc0hzUnBiT0lVSDJlcVBaU3BaR005S1dYZngwMnFCRkxiQlR6VExYMEtDajlwX21MZ2FCT2RHYkhveVE1V0E2cUYxZV9ScDF5Z0V0SFNrbmRnSjhtQlFfMXhCb19EOGsySXlnczRLdlRWY2h6ZTdINURCMEdLMm1aR3NMSV9vLW5TQk5BSlRVN3k?oc=5"
-        },
-        {
-          "label": "הארץ",
-          "url": "https://news.google.com/rss/articles/CBMirAFBVV95cUxPTkJiV2xKd2hwTG9nQTYtMWZwQUQtdlBEeTF5SHRUWEhfbnpoblB3SGxjeEl0Nl81bllWWTZ0cVg2RnhqT2U4ZXZ0b1ZmX2oxZC1GbFFTaTdJVTdfMW5KZEV2RXJKM0xuQnplY3pxVEYtQ0JXcWtfakl3aEhvd0V5bWNOX2RSTGJEUnRiaFM0SGRtYXVJQnRQZ1ZZclJGalFWYW92dUhCM1hyUGNK?oc=5"
         }
       ]
     },

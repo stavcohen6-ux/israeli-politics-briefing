@@ -9,7 +9,7 @@
     "הכנסת בחרה בשופט בדימוס יוסף אלרון למבקר המדינה, והוועדה אישרה את ביטול רפורמת השידורים."
   ],
   "dayMap": {
-    "news": "בנט סגר את הדלת לממשלה עם הרשימה המשותפת, ואיזנקוט ונתניהו החליפו האשמות אחרי פגישה נוספת.",
+    "news": "נפתלי בנט הודיע שלא יתמוך בממשלה שנשענת על הרשימה המשותפת, ויאיר גולן קרא לשישה חברי ביחד לעבור לגוש השינוי.",
     "plenary": "אין מליאה פתוחה ברשומות להיום.",
     "committees": "4 דיונים על סדר היום, אחד בוטל. בין השאר: ביטול חוק השידורים; ביטול חוק היועמ״ש."
   },
@@ -39,6 +39,14 @@
         {
           "label": "כאן",
           "url": "https://news.google.com/rss/articles/CBMiZ0FVX3lxTE1qTUJqTTFFU3FIQUw5cGJMWnFERF9NckhxNGtiTWdaR1psMEd2SENWQktaUU9wUHhSYTJFNW90X2UyaVY3V3g2RDdzTE52M2hlZ0lmeVVEdDVqMFY1T3l1cTRJTGdFcEE?oc=5"
+        },
+        {
+          "label": "ynet",
+          "url": "https://www.ynet.co.il/news/article/skv2lwc1xx"
+        },
+        {
+          "label": "מעריב",
+          "url": "https://www.maariv.co.il/news/politics/article-1394717"
         }
       ],
       "figures": [
@@ -107,40 +115,6 @@
         {
           "name": "יעקב אשר",
           "role": "יו״ר יהדות התורה"
-        }
-      ]
-    },
-    {
-      "title": "גולן קרא לח״כים של בנט לעבור לגוש השינוי",
-      "body": "אחרי שיו״ר ביחד פסל הישענות על הרשימה המשותפת, יו״ר הדמוקרטים פנה לשישה חברי הסיעה וקרא להם לעבור לסיעה בגוש השינוי כדי להחליף את השלטון. במקביל דווח שסביבת ישר מחפשת תמיכה מתוך מפלגת בנט.",
-      "sources": [
-        {
-          "label": "ynet",
-          "url": "https://www.ynet.co.il/news/article/skv2lwc1xx"
-        },
-        {
-          "label": "מעריב",
-          "url": "https://www.maariv.co.il/news/politics/article-1394717"
-        },
-        {
-          "label": "כאן",
-          "url": "https://news.google.com/rss/articles/CBMiggFBVV95cUxPeDFLc051WV9TbXM0Zk5EZTBkb2Z3TnpxU2Z0R2J1SXRaU2V5cWJxaXdtYUk3aUJXLXp4bUpfcUZtaUUxaXktWkVRZVlaX0NHclhfcHpiSjVVV0lBZjNZWVJvU01CRHlLTld6d1ZEUVhHVFZYVGZVT3U4dXFtNExWUXF3?oc=5"
-        }
-      ]
-    },
-    {
-      "title": "בגוש השינוי בוחנים ממשלה קצרה של כחודש ואז בחירות",
-      "body": "פורסם כי בגוש נבחן תרחיש של ממשלת מעבר לכ-30 יום, בהישענות על מפלגות ערביות, ואז סבב בחירות — אם לא ייסגר הסכם עם החרדים. יו״ר הכנסת מתן כהנא הסתייג מממשלת מיעוט שתישען על המשותפת.",
-      "sources": [
-        {
-          "label": "ynet",
-          "url": "https://www.ynet.co.il/news/article/sjyfcpaymg"
-        }
-      ],
-      "figures": [
-        {
-          "name": "מתן כהנא",
-          "role": "יו״ר הכנסת, חבר מפלגת ישר"
         }
       ]
     },
