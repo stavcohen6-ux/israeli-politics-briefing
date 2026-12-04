@@ -2,13 +2,19 @@ name: Daily briefing refresh
 
 # ~07:03 Asia/Jerusalem in winter (IST, UTC+2); ~08:03 in summer (IDT, UTC+3).
 # Non-:00 minutes reduce GitHub Actions schedule misses. Cron is UTC-only.
-# Primary + early backups (~+10m/+20m) + 30m backup + late catch-up (~08:03 IST winter).
+# Dense morning slots (~07:03–08:03 IST winter). A sibling catch-up workflow
+# covers later slots — GH has silently skipped every cron in this file before.
 on:
   schedule:
     - cron: "3 5 * * *"
+    - cron: "8 5 * * *"
     - cron: "13 5 * * *"
+    - cron: "18 5 * * *"
     - cron: "23 5 * * *"
+    - cron: "28 5 * * *"
     - cron: "33 5 * * *"
+    - cron: "43 5 * * *"
+    - cron: "53 5 * * *"
     - cron: "3 6 * * *"
   workflow_dispatch:
 
@@ -35,21 +41,38 @@ jobs:
           echo "event=${{ github.event_name }}"
           echo "jerusalem=$(TZ=Asia/Jerusalem date -Is)"
           echo "utc=$(date -u -Is)"
+          echo "workflow=${{ github.workflow }}"
+
+      - name: Skip if today's file already exists (schedule only)
+        id: gate
+        run: |
+          DATE=$(TZ=Asia/Jerusalem date +%F)
+          echo "jerusalem_date=${DATE}" >> "$GITHUB_OUTPUT"
+          if [ "${{ github.event_name }}" = "schedule" ] && [ -f "data/${DATE}.json" ]; then
+            echo "Already have data/${DATE}.json — skipping regenerate."
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "skip=false" >> "$GITHUB_OUTPUT"
+          fi
 
       - name: Setup Node
+        if: steps.gate.outputs.skip != 'true'
         uses: actions/setup-node@v4
         with:
           node-version: "22"
 
       - name: Setup Python (PDF extract)
+        if: steps.gate.outputs.skip != 'true'
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
 
       - name: Install pypdf
+        if: steps.gate.outputs.skip != 'true'
         run: pip install --quiet pypdf
 
       - name: Generate today's briefing JSON
+        if: steps.gate.outputs.skip != 'true'
         env:
           # Optional. If set, after writing data/YYYY-MM-DD.json the job asks
           # Cursor Cloud Agents to polish Hebrew clustering on main.
@@ -62,6 +85,7 @@ jobs:
         run: node scripts/run-daily.mjs
 
       - name: Commit and push if changed
+        if: steps.gate.outputs.skip != 'true'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
