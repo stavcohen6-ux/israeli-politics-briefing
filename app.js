@@ -371,15 +371,25 @@
     return ((stripped.match(/"/g) || []).length) % 2 === 1;
   }
 
-  /** Clip to last complete sentence within ~max; never mid-sentence / mid-quote. */
-  function clipToSentenceBudget(text, max = 280) {
-    const clean = String(text || "").replace(/\s+/g, " ").trim();
-    if (!clean) return "";
-    const over = clean.length > max;
-    const broken = hasUnbalancedNarrativeQuote(clean);
-    if (!over && !broken) return clean;
+  const DANGLING_TAIL_RE =
+    /(?:^|\s)(?:של|כי|על|עם|את|או|אם|בין|אחרי|לפני|כמו|בלי|ללא|אל|מן|מאת|נגד|לצד|בפני|כלפי|אצל|לגבי|עבור|כדי|לאחר|תוך|מול|כל|רק|גם|עוד|אלא|אך|אבל|וגם|וכן|ש|ו)$/u;
 
-    const window = clean.slice(0, Math.min(clean.length, max));
+  /** True when blurb ends mid-construct (של. / incomplete quote / open clause). */
+  function hasDanglingBlurbEnding(text) {
+    const clean = String(text || "").replace(/\s+/g, " ").trim();
+    if (!clean) return true;
+    if (hasUnbalancedNarrativeQuote(clean)) return true;
+    const core = clean.replace(/[.!?…]+$/u, "").trim();
+    if (!core) return true;
+    if (DANGLING_TAIL_RE.test(core)) return true;
+    if (/[:;–—\-]$/u.test(core)) return true;
+    // \b is ASCII-only — use (^|\s) for Hebrew.
+    if (/(?:^|\s)כי\s+(?:פני[וםןה]|פיה(?:ם|ן)?)(?:\s+של)?$/u.test(core)) return true;
+    if (/(?:^|\s)ש["״'][\p{L}\p{N}]{1,20}$/u.test(core)) return true;
+    return false;
+  }
+
+  function sentencePrefixes(window, minLen = 48) {
     const ends = [];
     const re = /[.!?…](?=["״»)'\]]*(?:\s|$))/gu;
     let m;
@@ -387,20 +397,43 @@
       let i = m.index + 1;
       while (i < window.length && /["״»)'\]]/u.test(window[i])) i += 1;
       const candidate = window.slice(0, i).trim();
-      if (candidate.length < 48) continue;
+      if (candidate.length < minLen) continue;
       if (hasUnbalancedNarrativeQuote(candidate)) continue;
       ends.push(candidate);
     }
-    if (ends.length) return ends[ends.length - 1];
+    return ends;
+  }
+
+  /** Clip to last complete sentence within ~max; never mid-sentence / mid-quote / dangling של. */
+  function clipToSentenceBudget(text, max = 280) {
+    const clean = String(text || "").replace(/\s+/g, " ").trim();
+    if (!clean) return "";
+    const over = clean.length > max;
+    const broken = hasUnbalancedNarrativeQuote(clean);
+    const dangling = hasDanglingBlurbEnding(clean);
+    if (!over && !broken && !dangling) return clean;
+
+    const window = clean.slice(0, Math.min(clean.length, max));
+    const ends = sentencePrefixes(window);
+    for (let i = ends.length - 1; i >= 0; i -= 1) {
+      if (!hasDanglingBlurbEnding(ends[i])) return ends[i];
+    }
 
     const space = window.lastIndexOf(" ");
+    let soft = "";
     if (space > 80) {
-      return window
+      soft = window
         .slice(0, space)
         .replace(/[,:;–—\-.\s]+$/u, "")
         .trim();
+    } else {
+      soft = window.replace(/[,:;–—\-.\s]+$/u, "").trim();
     }
-    return window.replace(/[,:;–—\-.\s]+$/u, "").trim();
+    if (soft && !hasDanglingBlurbEnding(soft) && !hasUnbalancedNarrativeQuote(soft)) {
+      return soft;
+    }
+    // No usable complete sentence — reject rather than ship comma-chopped RSS junk.
+    return "";
   }
 
   function pickDistinctBlurb(title, candidates, max = 280) {
@@ -417,12 +450,22 @@
     }
     if (!pool.length) return "";
     pool.sort((a, b) => b.length - a.length || a.localeCompare(b, "he"));
-    let pick = pool[0];
-    const short = [...pool].filter((p) => p.length >= 48 && p.length <= 280).sort((a, b) => b.length - a.length)[0];
-    if (pick.length > 320 && short) pick = short;
-    pick = clipToSentenceBudget(pick, max);
-    if (isTitleEcho(title, pick)) return "";
-    return pick;
+    const midFirst = [...pool].filter((p) => p.length >= 48 && p.length <= 280);
+    const ordered = [
+      ...midFirst.sort((a, b) => b.length - a.length || a.localeCompare(b, "he")),
+      ...pool.filter((p) => !midFirst.includes(p)),
+    ];
+    const seen = new Set();
+    for (const candidate of ordered) {
+      if (seen.has(candidate)) continue;
+      seen.add(candidate);
+      const pick = clipToSentenceBudget(candidate, max);
+      if (!pick || pick.length < 36) continue;
+      if (hasDanglingBlurbEnding(pick)) continue;
+      if (isTitleEcho(title, pick)) continue;
+      return pick;
+    }
+    return "";
   }
 
   function cleanSourceLabel(label, url) {

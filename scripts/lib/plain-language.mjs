@@ -142,17 +142,31 @@ function hasUnbalancedNarrativeQuote(text) {
 }
 
 /**
- * Clip to the last complete sentence within ~max chars.
- * Never cuts mid-sentence or mid-quote; never invents a trailing period on a fragment.
+ * Hebrew tails that look like a finished sentence (…של.) but are RSS truncation junk.
+ * Prefers rejecting / shortening over shipping dangling constructs.
  */
-export function clipToSentenceBudget(text, max = 280) {
-  const clean = String(text || "").replace(/\s+/g, " ").trim();
-  if (!clean) return "";
-  const over = clean.length > max;
-  const broken = hasUnbalancedNarrativeQuote(clean);
-  if (!over && !broken) return clean;
+const DANGLING_TAIL_RE =
+  /(?:^|\s)(?:של|כי|על|עם|את|או|אם|בין|אחרי|לפני|כמו|בלי|ללא|אל|מן|מאת|נגד|לצד|בפני|כלפי|אצל|לגבי|עבור|כדי|לאחר|תוך|מול|כל|רק|גם|עוד|אלא|אך|אבל|וגם|וכן|ש|ו)$/u;
 
-  const window = clean.slice(0, Math.min(clean.length, max));
+/** True when blurb ends mid-construct (של. / incomplete quote / open clause). */
+export function hasDanglingBlurbEnding(text) {
+  const clean = String(text || "").replace(/\s+/g, " ").trim();
+  if (!clean) return true;
+  if (hasUnbalancedNarrativeQuote(clean)) return true;
+  const core = clean.replace(/[.!?…]+$/u, "").trim();
+  if (!core) return true;
+  if (DANGLING_TAIL_RE.test(core)) return true;
+  // Open clause markers with nothing after.
+  if (/[:;–—\-]$/u.test(core)) return true;
+  // "כי פניו" / "כי פניו של" after stripping של — \b is ASCII-only, so use (^|\s).
+  if (/(?:^|\s)כי\s+(?:פני[וםןה]|פיה(?:ם|ן)?)(?:\s+של)?$/u.test(core)) return true;
+  // Truncated open quote fragment: …ש"הניסוי (unbalanced quote usually catches; keep belt).
+  if (/(?:^|\s)ש["״'][\p{L}\p{N}]{1,20}$/u.test(core)) return true;
+  return false;
+}
+
+/** Collect sentence prefixes inside a window (balanced quotes only). */
+function sentencePrefixes(window, { minLen = 48 } = {}) {
   const ends = [];
   const re = /[.!?…](?=["״»)'\]]*(?:\s|$))/gu;
   let m;
@@ -160,27 +174,56 @@ export function clipToSentenceBudget(text, max = 280) {
     let i = m.index + 1;
     while (i < window.length && /["״»)'\]]/u.test(window[i])) i += 1;
     const candidate = window.slice(0, i).trim();
-    if (candidate.length < 48) continue;
+    if (candidate.length < minLen) continue;
     if (hasUnbalancedNarrativeQuote(candidate)) continue;
     ends.push(candidate);
   }
-  if (ends.length) return ends[ends.length - 1];
+  return ends;
+}
+
+/**
+ * Clip to the last complete sentence within ~max chars.
+ * Never cuts mid-sentence or mid-quote; never invents a trailing period on a fragment.
+ * Also drops a trailing "sentence" that is still dangling junk (…פניו של.).
+ */
+export function clipToSentenceBudget(text, max = 280) {
+  const clean = String(text || "").replace(/\s+/g, " ").trim();
+  if (!clean) return "";
+  const over = clean.length > max;
+  const broken = hasUnbalancedNarrativeQuote(clean);
+  const dangling = hasDanglingBlurbEnding(clean);
+  if (!over && !broken && !dangling) return clean;
+
+  const window = clean.slice(0, Math.min(clean.length, max));
+  const ends = sentencePrefixes(window);
+  // Prefer the longest non-dangling sentence prefix.
+  for (let i = ends.length - 1; i >= 0; i -= 1) {
+    if (!hasDanglingBlurbEnding(ends[i])) return ends[i];
+  }
 
   // Soft fallback: word boundary only — do not append a fake sentence period.
+  // If the result is still dangling, reject (caller may try another candidate).
   const space = window.lastIndexOf(" ");
+  let soft = "";
   if (space > 80) {
-    return window
+    soft = window
       .slice(0, space)
       .replace(/[,:;–—\-.\s]+$/u, "")
       .trim();
+  } else {
+    soft = window.replace(/[,:;–—\-.\s]+$/u, "").trim();
   }
-  return window.replace(/[,:;–—\-.\s]+$/u, "").trim();
+  if (soft && !hasDanglingBlurbEnding(soft) && !hasUnbalancedNarrativeQuote(soft)) {
+    return soft;
+  }
+  // No usable complete sentence — reject rather than ship comma-chopped RSS junk.
+  return "";
 }
 
 /**
  * Pick one short distinct blurb (~280 chars). Never returns a title echo.
  * Prefers real RSS/description substance; omits body if nothing distinct exists.
- * Truncates at a sentence boundary — never mid-sentence / mid-quote.
+ * Truncates at a sentence boundary — never mid-sentence / mid-quote / dangling של.
  */
 export function pickDistinctBlurb(title, candidates, max = 280) {
   const pool = [];
@@ -195,14 +238,25 @@ export function pickDistinctBlurb(title, candidates, max = 280) {
     if (rest && rest.length >= 36 && !isTitleEcho(title, rest)) pool.push(rest);
   }
   if (!pool.length) return "";
-  // Prefer the densest distinct copy, not a concatenated mash.
+  // Prefer the densest distinct copy, not a concatenated mash — but skip dangling junk.
   pool.sort((a, b) => b.length - a.length || a.localeCompare(b, "he"));
-  let pick = pool[0];
-  // Prefer a mid-length blurb when the longest is a dump (>320) and a shorter good one exists.
-  const short = [...pool].filter((p) => p.length >= 48 && p.length <= 280).sort((a, b) => b.length - a.length)[0];
-  if (pick.length > 320 && short) pick = short;
-  pick = clipToSentenceBudget(pick, max);
-  return isTitleEcho(title, pick) ? "" : pick;
+  const midFirst = [...pool].filter((p) => p.length >= 48 && p.length <= 280);
+  const ordered = [
+    ...midFirst.sort((a, b) => b.length - a.length || a.localeCompare(b, "he")),
+    ...pool.filter((p) => !midFirst.includes(p)),
+  ];
+  // De-dupe while preserving order.
+  const seen = new Set();
+  for (const candidate of ordered) {
+    if (seen.has(candidate)) continue;
+    seen.add(candidate);
+    const pick = clipToSentenceBudget(candidate, max);
+    if (!pick || pick.length < 36) continue;
+    if (hasDanglingBlurbEnding(pick)) continue;
+    if (isTitleEcho(title, pick)) continue;
+    return pick;
+  }
+  return "";
 }
 
 function subjectFromCommitteeTitle(title) {
