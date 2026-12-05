@@ -569,23 +569,24 @@
   }
 
   function ensureTakeaways(data) {
-    if (Array.isArray(data?.takeaways) && data.takeaways.length) {
-      return data.takeaways.slice(0, 3).map((line) => String(line || "").trim()).filter(Boolean);
-    }
-    const out = [];
+    const candidates = [];
     const push = (raw) => {
       const line = stripOutletSuffix(String(raw || "")).trim();
       if (!line || /^בכנסת\s*:/u.test(line) || /אין digest/u.test(line)) return;
-      if (out.includes(line)) return;
-      out.push(line.length > 110 ? `${line.slice(0, 107)}…` : line);
+      if (candidates.includes(line)) return;
+      candidates.push(line.length > 110 ? `${line.slice(0, 107)}…` : line);
     };
-    for (const line of data?.changed || []) {
-      push(line);
-      if (out.length >= 3) break;
+    if (Array.isArray(data?.takeaways) && data.takeaways.length) {
+      for (const line of data.takeaways) push(line);
     }
-    for (const story of data?.stories || []) {
+    for (const line of data?.changed || []) push(line);
+    for (const story of data?.stories || []) push(story?.title);
+    // At most one takeaway per developing arc / same event.
+    const out = [];
+    for (const line of candidates) {
+      if (out.some((prev) => sameStoryGroup(prev, line))) continue;
+      out.push(line);
       if (out.length >= 3) break;
-      push(story?.title);
     }
     return out;
   }
@@ -657,7 +658,7 @@
           (needle === title ||
             needle.startsWith(title.slice(0, 36)) ||
             title.startsWith(needle.slice(0, 36)))) ||
-        sameEventStories(needle, full);
+        sameStoryGroup(needle, full);
       if (linked) texts.push(full);
     }
     return texts.join(" ");
@@ -841,7 +842,7 @@
     return ` · רקע: ${docs.map((d) => link(d.label, d.url)).join(" · ")}`;
   }
 
-  /** Client-side same-event merge so published JSON (and future days) collapse near-duplicates. */
+  /** Client-side same-event + same-arc merge so published JSON collapses progressing duplicates. */
   const STORY_MERGE_STOP = new Set([
     "כי",
     "על",
@@ -892,6 +893,15 @@
   const STORY_NAME_RE =
     /נתניהו|בנט|איזנקוט|אייזנקוט|גנץ|לפיד|סמוטריץ(?:׳|')?|בן[\s\-־]?גביר|טראמפ|ביידן|הרצוג|גולדקנופף|דרעי|חמאס|חיזבאללה|איראן|עזה|וושינגטון|בית[\s\-־]?הלבן/giu;
   const STORY_CALL_RE = /שוחח|שיח[הת]|דנ[ויו]|מסרה?|טלפון|פגישה|שיחת/u;
+  const STORY_SIDEBAR_RE = /בורסה|מניות|שוק\s+ההון/u;
+  const STORY_THREAT_HEAD_RE = /איומ|רדיפה\s+מחפירה|רצח|הצתת/u;
+  const STORY_DIPLO_HEAD_RE = /טראמפ|וושינגטון|בית[\s\-־]?הלבן|F-?35|שגריר\s+ארה/u;
+  const STORY_CHANGE_BLOC_RE =
+    /בנט|גוש\s+(?:השינוי|איזנקוט)|ממשלת\s+שינוי|סיעת\s+ביחד|מפלגת\s+ביחד|ישר[\s\-־]יחד|ראשי\s+(?:ה)?גוש|המשותפת|פוטש|מרד(?:ו|ים)?/u;
+  const STORY_FORMATION_RE =
+    /מו["״]?מ|משא\s*ו\s*מתן|הקמת\s+ממשל|הרכבת\s+ממשל|ממשלת\s+שינוי|קואליצ|ראשי\s+(?:ה)?גוש|פגיש(?:ת|ה)\s+ראשי|תיק(?:ים)?|מנדט|המשותפת|פוטש|מרד|ממשלה\s+ש(?:תישען|נשענת)|להקים\s+ממשל/u;
+  const STORY_DOMESTIC_OVERRIDE_RE =
+    /גוש\s+(?:השינוי|איזנקוט)|ראשי\s+(?:ה)?גוש|סיעת\s+ביחד|מרדו|פוטש|בנט/u;
 
   function normalizeStoryToken(raw) {
     let t = String(raw || "")
@@ -942,6 +952,35 @@
     return union ? inter / union : 0;
   }
 
+  function formationArcId(text) {
+    const t = String(text || "");
+    if (!t.trim()) return null;
+    if (STORY_SIDEBAR_RE.test(t)) return null;
+    const head = t.slice(0, 180);
+    if (STORY_THREAT_HEAD_RE.test(head)) return null;
+    if (STORY_DIPLO_HEAD_RE.test(head) && !STORY_DOMESTIC_OVERRIDE_RE.test(head)) return null;
+    if (!STORY_CHANGE_BLOC_RE.test(t)) return null;
+    if (!STORY_FORMATION_RE.test(t)) return null;
+    return "domestic-coalition-formation";
+  }
+
+  function sameArcStories(textA, textB) {
+    const ta = String(textA || "");
+    const tb = String(textB || "");
+    const a = formationArcId(ta);
+    const b = formationArcId(tb);
+    if (a && b && a === b) return true;
+    // Takeaway-length only — full story bodies need formationArcId on both sides.
+    if (ta.length > 140 || tb.length > 140) return false;
+    if (STORY_SIDEBAR_RE.test(ta) || STORY_SIDEBAR_RE.test(tb)) return false;
+    if (!STORY_CHANGE_BLOC_RE.test(ta) || !STORY_CHANGE_BLOC_RE.test(tb)) return false;
+    const namesA = storyMergeNames(ta);
+    const namesB = storyMergeNames(tb);
+    const shareKey = ["איזנקוט", "בנט"].some((k) => namesA.has(k) && namesB.has(k));
+    if (!shareKey) return false;
+    return Boolean(a || b || STORY_FORMATION_RE.test(ta) || STORY_FORMATION_RE.test(tb));
+  }
+
   function sameEventStories(textA, textB) {
     const a = String(textA || "");
     const b = String(textB || "");
@@ -955,6 +994,34 @@
     if (shared.length >= 1 && j >= 0.22) return true;
     if (j >= 0.28) return true;
     return false;
+  }
+
+  function sameStoryGroup(textA, textB) {
+    return sameEventStories(textA, textB) || sameArcStories(textA, textB);
+  }
+
+  function storySubstanceScore(story) {
+    const title = String(story?.title || "");
+    const body = String(story?.body || "");
+    const hay = `${title} ${body}`;
+    let score = body.length;
+    if (story?.publishedMs) score += 200;
+    if (/נמשך|התבהר|כעת|עודכן|אחרי\s+ש/u.test(hay)) score += 80;
+    if (/^החל[הת]|^החלה\s/u.test(title)) score -= 50;
+    return score;
+  }
+
+  function pickLeadStory(group) {
+    const list = group || [];
+    if (!list.length) return null;
+    const withMs = list.filter((s) => s?.publishedMs);
+    if (withMs.length) {
+      return [...withMs].sort((a, b) => (b.publishedMs || 0) - (a.publishedMs || 0))[0];
+    }
+    const progressed = [...list].sort((a, b) => storySubstanceScore(b) - storySubstanceScore(a))[0];
+    const first = list[0];
+    if ((first?.body || "").length >= 48) return first;
+    return progressed || first;
   }
 
   function mergeNearDuplicateStories(stories) {
@@ -971,7 +1038,7 @@
         if (used.has(j)) continue;
         const other = stories[j];
         const otherText = `${other.title || ""} ${other.body || ""}`;
-        if (sameEventStories(primaryText, otherText)) {
+        if (sameStoryGroup(primaryText, otherText)) {
           group.push(other);
           used.add(j);
         }
@@ -982,11 +1049,13 @@
         out.push({ ...primary, title, body });
         continue;
       }
-      const title = stripOutletSuffix(primary.title).slice(0, 140);
-      const body = pickDistinctBlurb(
-        title,
-        group.flatMap((s) => [s.body, s.title])
-      );
+      const lead = pickLeadStory(group) || primary;
+      const title = stripOutletSuffix(lead.title).slice(0, 140);
+      const body = pickDistinctBlurb(title, [
+        lead.body,
+        lead.title,
+        ...group.flatMap((s) => [s.body, s.title]),
+      ]);
       const sources = [];
       const seenUrl = new Set();
       const flatSources = group.flatMap((s) => s.sources || []);
@@ -1009,8 +1078,8 @@
         sources,
       };
       const figures =
-        primary.figures?.length
-          ? primary.figures
+        lead.figures?.length
+          ? lead.figures
           : group.map((s) => s.figures).find((f) => f?.length);
       if (figures?.length) mergedStory.figures = figures;
       out.push(mergedStory);

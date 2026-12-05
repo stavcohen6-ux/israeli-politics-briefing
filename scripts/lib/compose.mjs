@@ -5,6 +5,7 @@ import { summarizeSnippets } from "./pdf-extract.mjs";
 import { mergeCommitteeText } from "./agenda-subject.mjs";
 import {
   clusterSameEventItems,
+  collapseTakeaways,
   ensureDistinctStoryBodies,
   mergeNearDuplicateStories,
 } from "./story-merge.mjs";
@@ -222,7 +223,8 @@ export function composeBriefing({ ymd, news, knesset, extracts, previousBriefing
   const changed = buildChanged({ stories, previous: previousBriefing });
   const committees = buildCommittees(knesset, extracts, news.items || []);
   const plenary = stripInternal(knesset.plenary);
-  const takeaways = buildTakeaways({ changed, stories });
+  // At most one takeaway per developing arc (don't emit 3 מו"מ variants).
+  const takeaways = collapseTakeaways(buildTakeaways({ changed, stories }), { max: 3 });
   const dayMap = buildDayMap({ stories, changed, plenary, committees });
   const newsDate = previousJerusalemYmd(ymd);
   return {

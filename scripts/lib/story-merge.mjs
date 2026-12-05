@@ -58,6 +58,58 @@ const NAME_RE =
 
 const CALL_RE = /שוחח|שיח[הת]|דנ[ויו]|מסרה?|טלפון|פגישה|שיחת/u;
 
+/** Markets / analysis sidebars — not the political negotiation arc. */
+const SIDEBAR_RE = /בורסה|מניות|שוק\s+ההון/u;
+/** Threat / crime headlines — keep out of coalition-formation collapse. */
+const THREAT_HEAD_RE = /איומ|רדיפה\s+מחפירה|רצח|הצתת/u;
+/** Foreign/diplomatic lead — do not fold into domestic מו"מ. */
+const DIPLO_HEAD_RE = /טראמפ|וושינגטון|בית[\s\-־]?הלבן|F-?35|שגריר\s+ארה/u;
+/** Change-bloc / Bennett–Eizenkot track markers. */
+const CHANGE_BLOC_RE =
+  /בנט|גוש\s+(?:השינוי|איזנקוט)|ממשלת\s+שינוי|סיעת\s+ביחד|מפלגת\s+ביחד|ישר[\s\-־]יחד|ראשי\s+(?:ה)?גוש|המשותפת|פוטש|מרד(?:ו|ים)?/u;
+/** Negotiation / government-formation substance. */
+const FORMATION_RE =
+  /מו["״]?מ|משא\s*ו\s*מתן|הקמת\s+ממשל|הרכבת\s+ממשל|ממשלת\s+שינוי|קואליצ|ראשי\s+(?:ה)?גוש|פגיש(?:ת|ה)\s+ראשי|תיק(?:ים)?|מנדט|המשותפת|פוטש|מרד|ממשלה\s+ש(?:תישען|נשענת)|להקים\s+ממשל/u;
+const DOMESTIC_OVERRIDE_RE =
+  /גוש\s+(?:השינוי|איזנקוט)|ראשי\s+(?:ה)?גוש|סיעת\s+ביחד|מרדו|פוטש|בנט/u;
+
+/**
+ * Stable id for a developing domestic coalition / change-bloc arc, or null.
+ * Collapses Eizenkot–Bennett rounds without swallowing Trump diplomacy or Netanyahu-only unity beats.
+ */
+export function formationArcId(text) {
+  const t = String(text || "");
+  if (!t.trim()) return null;
+  if (SIDEBAR_RE.test(t)) return null;
+  const head = t.slice(0, 180);
+  if (THREAT_HEAD_RE.test(head)) return null;
+  if (DIPLO_HEAD_RE.test(head) && !DOMESTIC_OVERRIDE_RE.test(head)) return null;
+  if (!CHANGE_BLOC_RE.test(t)) return null;
+  if (!FORMATION_RE.test(t)) return null;
+  return "domestic-coalition-formation";
+}
+
+/** True when both texts are beats of the same developing arc (not merely near-duplicate headlines). */
+export function sameArc(textA, textB) {
+  const ta = String(textA || "");
+  const tb = String(textB || "");
+  const a = formationArcId(ta);
+  const b = formationArcId(tb);
+  if (a && b && a === b) return true;
+  // Takeaway-length lines often omit formation verbs. Do not use this relaxation
+  // on full story bodies (avoids swallowing unrelated בנט mentions into the arc).
+  const shortA = ta.length <= 140;
+  const shortB = tb.length <= 140;
+  if (!shortA || !shortB) return false;
+  if (SIDEBAR_RE.test(ta) || SIDEBAR_RE.test(tb)) return false;
+  if (!CHANGE_BLOC_RE.test(ta) || !CHANGE_BLOC_RE.test(tb)) return false;
+  const namesA = extractNames(ta);
+  const namesB = extractNames(tb);
+  const shareKey = ["איזנקוט", "בנט"].some((k) => namesA.has(k) && namesB.has(k));
+  if (!shareKey) return false;
+  return Boolean(a || b || FORMATION_RE.test(ta) || FORMATION_RE.test(tb));
+}
+
 function normalizeToken(raw) {
   let t = String(raw || "")
     .toLowerCase()
@@ -114,7 +166,8 @@ function sharedNames(a, b) {
 
 /**
  * Same-event decision for two text blobs (title+body or RSS title+description).
- * Tuned so Eizenkot–Trump call variants merge, while Eizenkot–Bennett coordination does not.
+ * Near-duplicate / same discrete event (e.g. one Eizenkot–Trump call across outlets).
+ * Developing multi-beat arcs (coalition rounds) use sameArc / sameStoryGroup.
  */
 export function sameEvent(textA, textB) {
   const a = String(textA || "");
@@ -136,6 +189,38 @@ export function sameEvent(textA, textB) {
   return false;
 }
 
+/** Near-duplicate event OR progressing same-arc beat. */
+export function sameStoryGroup(textA, textB) {
+  return sameEvent(textA, textB) || sameArc(textA, textB);
+}
+
+/** Prefer newest / most progressed substance for merged title+body. */
+function substanceScore(story) {
+  const title = String(story?.title || "");
+  const body = String(story?.body || "");
+  const hay = `${title} ${body}`;
+  let score = body.length;
+  if (story?.publishedMs) score += 200 + Math.min(100, Number(story.publishedMs) / 1e12);
+  if (/נמשך|התבהר|כעת|עודכן|אחרי\s+ש/u.test(hay)) score += 80;
+  if (/^החל[הת]|^החלה\s/u.test(title)) score -= 50;
+  return score;
+}
+
+function pickLeadStory(group) {
+  const list = group || [];
+  if (!list.length) return null;
+  const withMs = list.filter((s) => s?.publishedMs);
+  if (withMs.length) {
+    return [...withMs].sort((a, b) => (b.publishedMs || 0) - (a.publishedMs || 0))[0];
+  }
+  // No timestamps (published JSON): keep first-seen title slot; body picker still
+  // prefers denser/progressed copy via candidate order below.
+  const progressed = [...list].sort((a, b) => substanceScore(b) - substanceScore(a))[0];
+  const first = list[0];
+  if ((first?.body || "").length >= 48) return first;
+  return progressed || first;
+}
+
 function itemText(item) {
   return `${item.title || ""} ${item.description || item.body || ""}`;
 }
@@ -151,10 +236,13 @@ export function clusterSameEventItems(items, { maxClusters = 8 } = {}) {
     let best = null;
     let bestScore = -1;
     for (const c of clusters) {
-      if (!sameEvent(c.seedText, text) && !sameEvent(c.reprText, text)) continue;
+      const seedMatch = sameStoryGroup(c.seedText, text);
+      const reprMatch = sameStoryGroup(c.reprText, text);
+      if (!seedMatch && !reprMatch) continue;
       const score = jaccard(tokensFromText(c.reprText), tokensFromText(text));
       const shared = sharedNames(extractNames(c.reprText), extractNames(text)).length;
-      const combined = score + shared * 0.15;
+      const arcBonus = sameArc(c.reprText, text) || sameArc(c.seedText, text) ? 0.35 : 0;
+      const combined = score + shared * 0.15 + arcBonus;
       if (combined > bestScore) {
         bestScore = combined;
         best = c;
@@ -200,8 +288,9 @@ function mergeBodies(title, bodies) {
 }
 
 /**
- * Merge near-duplicate briefing stories (JSON schema) into one item each,
- * keeping the first occurrence's place in the list and combining sources.
+ * Merge near-duplicate + same-arc briefing stories into one item each,
+ * keeping the first occurrence's place in the list. Title/body from newest
+ * substance; sources combined.
  */
 export function mergeNearDuplicateStories(stories) {
   if (!Array.isArray(stories) || stories.length < 2) return stories || [];
@@ -217,7 +306,7 @@ export function mergeNearDuplicateStories(stories) {
       if (used.has(j)) continue;
       const other = stories[j];
       const otherText = `${other.title || ""} ${other.body || ""}`;
-      if (sameEvent(primaryText, otherText)) {
+      if (sameStoryGroup(primaryText, otherText)) {
         group.push(other);
         used.add(j);
       }
@@ -228,17 +317,41 @@ export function mergeNearDuplicateStories(stories) {
       out.push({ ...primary, title, body });
       continue;
     }
-    const title = stripOutletSuffix(primary.title).slice(0, 140);
+    const lead = pickLeadStory(group) || primary;
+    const title = stripOutletSuffix(lead.title).slice(0, 140);
     const body = mergeBodies(
       title,
-      group.flatMap((s) => [s.body, s.title])
+      // Prefer lead body first so pickDistinctBlurb keeps newest substance when tied.
+      [lead.body, lead.title, ...group.flatMap((s) => [s.body, s.title])]
     );
     const sources = dedupeSources(group.flatMap((s) => s.sources || []));
-    out.push({
+    const merged = {
       title: title || stripOutletSuffix(primary.title) || primary.title,
       body,
       sources,
-    });
+    };
+    const figures =
+      lead.figures?.length
+        ? lead.figures
+        : group.map((s) => s.figures).find((f) => f?.length);
+    if (figures?.length) merged.figures = figures;
+    out.push(merged);
+  }
+  return out;
+}
+
+/**
+ * At most one takeaway (or changed line) per developing arc / same event.
+ * Preserves first-seen order.
+ */
+export function collapseTakeaways(lines, { max = 3 } = {}) {
+  const out = [];
+  for (const raw of lines || []) {
+    const line = String(raw || "").replace(/\s+/g, " ").trim();
+    if (!line) continue;
+    if (out.some((prev) => sameStoryGroup(prev, line))) continue;
+    out.push(line);
+    if (out.length >= max) break;
   }
   return out;
 }
