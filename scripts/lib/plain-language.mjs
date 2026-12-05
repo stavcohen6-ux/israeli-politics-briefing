@@ -130,9 +130,57 @@ function remainderAfterTitle(title, body) {
   return "";
 }
 
+/** Strip Hebrew gershayim abbreviations (יו"ר, רה"מ) so quote-balance checks stay honest. */
+function stripGershayimForQuotes(text) {
+  return String(text || "").replace(/[\u05D0-\u05EA]{1,6}"[\u05D0-\u05EA]{1,3}(?![\u05D0-\u05EA])/gu, "X");
+}
+
+/** True when a narrative opening quote is still open (mid-quote). */
+function hasUnbalancedNarrativeQuote(text) {
+  const stripped = stripGershayimForQuotes(text).replace(/[«»„“”״]/gu, '"');
+  return ((stripped.match(/"/g) || []).length) % 2 === 1;
+}
+
+/**
+ * Clip to the last complete sentence within ~max chars.
+ * Never cuts mid-sentence or mid-quote; never invents a trailing period on a fragment.
+ */
+export function clipToSentenceBudget(text, max = 280) {
+  const clean = String(text || "").replace(/\s+/g, " ").trim();
+  if (!clean) return "";
+  const over = clean.length > max;
+  const broken = hasUnbalancedNarrativeQuote(clean);
+  if (!over && !broken) return clean;
+
+  const window = clean.slice(0, Math.min(clean.length, max));
+  const ends = [];
+  const re = /[.!?…](?=["״»)'\]]*(?:\s|$))/gu;
+  let m;
+  while ((m = re.exec(window)) !== null) {
+    let i = m.index + 1;
+    while (i < window.length && /["״»)'\]]/u.test(window[i])) i += 1;
+    const candidate = window.slice(0, i).trim();
+    if (candidate.length < 48) continue;
+    if (hasUnbalancedNarrativeQuote(candidate)) continue;
+    ends.push(candidate);
+  }
+  if (ends.length) return ends[ends.length - 1];
+
+  // Soft fallback: word boundary only — do not append a fake sentence period.
+  const space = window.lastIndexOf(" ");
+  if (space > 80) {
+    return window
+      .slice(0, space)
+      .replace(/[,:;–—\-.\s]+$/u, "")
+      .trim();
+  }
+  return window.replace(/[,:;–—\-.\s]+$/u, "").trim();
+}
+
 /**
  * Pick one short distinct blurb (~280 chars). Never returns a title echo.
  * Prefers real RSS/description substance; omits body if nothing distinct exists.
+ * Truncates at a sentence boundary — never mid-sentence / mid-quote.
  */
 export function pickDistinctBlurb(title, candidates, max = 280) {
   const pool = [];
@@ -153,13 +201,7 @@ export function pickDistinctBlurb(title, candidates, max = 280) {
   // Prefer a mid-length blurb when the longest is a dump (>320) and a shorter good one exists.
   const short = [...pool].filter((p) => p.length >= 48 && p.length <= 280).sort((a, b) => b.length - a.length)[0];
   if (pick.length > 320 && short) pick = short;
-  pick = pick.slice(0, max).trim();
-  if (pick.length > max - 10) {
-    const cut = pick.slice(0, max);
-    const stop = Math.max(cut.lastIndexOf(". "), cut.lastIndexOf(" "));
-    pick = (stop > 80 ? cut.slice(0, stop) : cut).replace(/[,\s]+$/u, "");
-    if (!/[.!?…]$/u.test(pick)) pick = `${pick}.`;
-  }
+  pick = clipToSentenceBudget(pick, max);
   return isTitleEcho(title, pick) ? "" : pick;
 }
 
