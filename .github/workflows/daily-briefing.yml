@@ -2,8 +2,9 @@ name: Daily briefing refresh
 
 # ~07:03 Asia/Jerusalem in winter (IST, UTC+2); ~08:03 in summer (IDT, UTC+3).
 # Non-:00 minutes reduce GitHub Actions schedule misses. Cron is UTC-only.
-# Dense morning slots (~07:03–08:03 IST winter). A sibling catch-up workflow
-# covers later slots — GH has silently skipped every cron in this file before.
+# Dense morning slots (~07:03–08:03 IST winter). Sibling catch-up + midday
+# workflows cover later slots — GH has silently skipped every cron in this
+# file (and the catch-up file) before (2026-12-02 / 12-04 / 12-05).
 on:
   schedule:
     - cron: "3 5 * * *"

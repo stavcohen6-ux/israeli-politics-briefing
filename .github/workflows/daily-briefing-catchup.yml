@@ -2,7 +2,8 @@ name: Daily briefing catch-up
 
 # Sibling of daily-briefing.yml. Separate workflow file so GitHub's scheduler
 # can still fire late slots when every cron in the primary file is silently
-# skipped (seen 2026-12-02 and 2026-12-04: 0 morning runs).
+# skipped (seen 2026-12-02, 2026-12-04, and 2026-12-05: 0 morning runs).
+# A third midday sibling covers ~11:03–15:03 when this file is also skipped.
 # Times are UTC → ~08:13–10:03 Asia/Jerusalem in winter (IST, UTC+2).
 on:
   schedule:
