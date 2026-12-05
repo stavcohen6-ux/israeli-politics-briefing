@@ -362,6 +362,47 @@
     return "";
   }
 
+  function stripGershayimForQuotes(text) {
+    return String(text || "").replace(/[\u05D0-\u05EA]{1,6}"[\u05D0-\u05EA]{1,3}(?![\u05D0-\u05EA])/gu, "X");
+  }
+
+  function hasUnbalancedNarrativeQuote(text) {
+    const stripped = stripGershayimForQuotes(text).replace(/[«»„“”״]/gu, '"');
+    return ((stripped.match(/"/g) || []).length) % 2 === 1;
+  }
+
+  /** Clip to last complete sentence within ~max; never mid-sentence / mid-quote. */
+  function clipToSentenceBudget(text, max = 280) {
+    const clean = String(text || "").replace(/\s+/g, " ").trim();
+    if (!clean) return "";
+    const over = clean.length > max;
+    const broken = hasUnbalancedNarrativeQuote(clean);
+    if (!over && !broken) return clean;
+
+    const window = clean.slice(0, Math.min(clean.length, max));
+    const ends = [];
+    const re = /[.!?…](?=["״»)'\]]*(?:\s|$))/gu;
+    let m;
+    while ((m = re.exec(window)) !== null) {
+      let i = m.index + 1;
+      while (i < window.length && /["״»)'\]]/u.test(window[i])) i += 1;
+      const candidate = window.slice(0, i).trim();
+      if (candidate.length < 48) continue;
+      if (hasUnbalancedNarrativeQuote(candidate)) continue;
+      ends.push(candidate);
+    }
+    if (ends.length) return ends[ends.length - 1];
+
+    const space = window.lastIndexOf(" ");
+    if (space > 80) {
+      return window
+        .slice(0, space)
+        .replace(/[,:;–—\-.\s]+$/u, "")
+        .trim();
+    }
+    return window.replace(/[,:;–—\-.\s]+$/u, "").trim();
+  }
+
   function pickDistinctBlurb(title, candidates, max = 280) {
     const pool = [];
     for (const raw of candidates || []) {
@@ -379,7 +420,7 @@
     let pick = pool[0];
     const short = [...pool].filter((p) => p.length >= 48 && p.length <= 280).sort((a, b) => b.length - a.length)[0];
     if (pick.length > 320 && short) pick = short;
-    pick = pick.slice(0, max).trim();
+    pick = clipToSentenceBudget(pick, max);
     if (isTitleEcho(title, pick)) return "";
     return pick;
   }
