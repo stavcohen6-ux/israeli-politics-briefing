@@ -18,10 +18,10 @@ Workflow: `.github/workflows/daily-briefing.yml`
 
 | | |
 | --- | --- |
-| Schedule | Two workflows (hedge against GH silently skipping one file’s crons). **Primary** (`daily-briefing.yml`) UTC ~every 5–10m from `3 5`–`3 6`. **Catch-up** (`daily-briefing-catchup.yml`) UTC `13 6`…`3 8`. Non-:00 minutes + a second workflow mitigate schedule skips (seen 2026-12-02 / 2026-12-04). Scheduled runs no-op once `data/YYYY-MM-DD.json` exists. |
-| Local time | Primary window **~07:03–08:03** in winter (IST, UTC+2); catch-ups **~08:13–10:03**. In summer (IDT, UTC+3) add +1h — Actions cron is UTC-only. |
+| Schedule | Three workflows (hedge against GH silently skipping a whole file’s crons). **Primary** (`daily-briefing.yml`) UTC ~every 5–10m from `3 5`–`3 6`. **Catch-up** (`daily-briefing-catchup.yml`) UTC `13 6`…`3 8`. **Midday** (`daily-briefing-midday.yml`) UTC `3 9`…`3 13`. Non-:00 minutes + sibling workflow files mitigate schedule skips (seen 2026-12-02 / 2026-12-04 / 2026-12-05: 0 morning runs). Scheduled runs no-op once `data/YYYY-MM-DD.json` exists. |
+| Local time | Primary **~07:03–08:03** in winter (IST, UTC+2); morning catch-ups **~08:13–10:03**; midday **~11:03–15:03**. In summer (IDT, UTC+3) add +1h — Actions cron is UTC-only. |
 | What it does | Ingest last ~24h headlines (RSS / Google News) + that day’s Knesset plenary & public committees (OData) + allowlisted PDF snippets → write `data/YYYY-MM-DD.json` → commit & push `main` → Pages redeploys |
-| Manual run | Actions → **Daily briefing refresh** or **Daily briefing catch-up** → **Run workflow** (backup only; prefer the automatic slots) |
+| Manual run | Actions → **Daily briefing refresh**, **Daily briefing catch-up**, or **Daily briefing midday catch-up** → **Run workflow** (backup only; prefer the automatic slots) |
 
 ### Secrets (optional but recommended for Hebrew polish)
 

@@ -1,0 +1,158 @@
+{
+  "date": "2026-12-05",
+  "newsDate": "2026-12-04",
+  "weekdayHe": "יום שבת",
+  "newsWeekdayHe": "יום שישי",
+  "takeaways": [
+    "מחיר כפול: בנט חיסל לעצמו את הקריירה - ופגע בכיס של האזרחים",
+    "טראמפ מינה את השגריר באו\"ם לדובר הבית הלבן: \"אין ספק שיהיה מצוין\"",
+    "טראמפ: המלחמה באיראן תסתיים לפני סוף הכהונה שלי"
+  ],
+  "dayMap": {
+    "news": "מחיר כפול: בנט חיסל לעצמו את הקריירה - ופגע בכיס של האזרחים",
+    "plenary": "אין מליאה פתוחה ברשומות להיום.",
+    "committees": "אין ועדות פתוחות ברשומות להיום."
+  },
+  "changed": [
+    "מחיר כפול: בנט חיסל לעצמו את הקריירה - ופגע בכיס של האזרחים",
+    "טראמפ מינה את השגריר באו\"ם לדובר הבית הלבן: \"אין ספק שיהיה מצוין\"",
+    "טראמפ: המלחמה באיראן תסתיים לפני סוף הכהונה שלי",
+    "נתניהו קרא לאחדות: \"ועדה ממלכתית? עם שופט מוסכם\". בישר טוענים: הוא מטריד הורי ח\"כים"
+  ],
+  "stories": [
+    {
+      "title": "מחיר כפול: בנט חיסל לעצמו את הקריירה - ופגע בכיס של האזרחים",
+      "body": "המשא ומתן הקצר בין גדי לנתניהו והשיחות של נתניהו עם בנט ולצד זה הקמפיין התקשורתי כנגד גוש השינוי, מהלכי ההשפעה על סיעות וחברי כנסת בודדים, הנכונות על שולחן המשא ומתן, רוטציה בהמשך, תחלופה כל שנה, אי הסכמה על נושאי הליבה וכמובן נסיון העבר, הבהירו לגדי ובנט כי פניו של.",
+      "sources": [
+        {
+          "label": "walla",
+          "url": "https://finance.walla.co.il/item/3878301"
+        },
+        {
+          "label": "ynet",
+          "url": "https://www.ynet.co.il/news/article/yokra14978193"
+        },
+        {
+          "label": "walla",
+          "url": "https://www.walla.co.il/news/opinions/383964587"
+        },
+        {
+          "label": "מעריב",
+          "url": "https://www.maariv.co.il/news/politics/article-1395451"
+        }
+      ]
+    },
+    {
+      "title": "טראמפ מינה את השגריר באו\"ם לדובר הבית הלבן: \"אין ספק שיהיה מצוין\"",
+      "body": "נשיא ארצות הברית הודיע על מינויו של מייק וולץ במקום קייטי זכריה שהייתה הדוברת במשך ימים ספורים עד שהתפטרה. טראמפ: \"וולץ מקבל את אחד התפקידים היוקרתיים בעולם\"",
+      "sources": [
+        {
+          "label": "ynet",
+          "url": "https://www.ynet.co.il/news/article/s1iumfzlme"
+        },
+        {
+          "label": "הארץ",
+          "url": "https://news.google.com/rss/articles/CBMisgFBVV95cUxNekwzVkNJNmkxY1ZqZEJiNFMyQ0dzZVNnU2VwSVJFUVhfYU5SMTJLNE5tRkVsSmZ6c3RKVzJkcVYydjBGX0lWbEh1aGNHTnZLVlk5cTE2M0VCc3JzRjlnWXJiQlMtVlZvOXJjR09OLVQtelVMSUdpc3dYdXFXTmM4S3VCb09Ec0tnZ2hPMEVOVFJPVldrRUxsTlV0UDAxeEdkU1JuaWVSbk0tUWI3Y2lSUEZ3?oc=5"
+        },
+        {
+          "label": "כאן",
+          "url": "https://news.google.com/rss/articles/CBMiZkFVX3lxTE9EVHZFYnRTSWtLZ3NfUVdmN041NTZKeGhOWUFYZlBlYmhjWll4TUVPbTBlZFNQLV95SlhVaVR0WkNfbndscExiaWVKQlZnZE02WjhXdUFRNTk0MmpIcmRjaTZWRGk1UQ?oc=5"
+        }
+      ]
+    },
+    {
+      "title": "טראמפ: המלחמה באיראן תסתיים לפני סוף הכהונה שלי",
+      "body": "טראמפ: \"זה יהיה הגיוני שישראל תשוב לתקוף באיראן כשהממשלה החדשה תיכנס לתפקידה\"",
+      "sources": [
+        {
+          "label": "כאן",
+          "url": "https://news.google.com/rss/articles/CBMiggFBVV95cUxPeTNaVFA3X3lRdXZkMGVLcF9aSF9PLWFjWEpscUZ5ZXFtemN0LWV1ZEFacVROSUJ0OHFoQ2hRY2NyYU5TVThSTlBSTnVXQjZpTk9jRDJnNE1YRS1yc3M4QUZSMmZieU84N0RfR0Y5dUc4a1pqSVRDTldvN1FvaXBQa3ZB?oc=5"
+        },
+        {
+          "label": "כאן",
+          "url": "https://news.google.com/rss/articles/CBMibkFVX3lxTE9nemtJdzcxd0FjY1VyMkxJSXlzV1BUMnhnTkV5ZkFsVjZ0VW91SlM5UGQ4YW5VNU9DN2hTekQ0R094YUpKd211WkwxYTR6bmpKNVlKdFEwWnRncUcweGRnTGtYVjlNYmJZRzVBTFBR?oc=5"
+        },
+        {
+          "label": "כאן",
+          "url": "https://news.google.com/rss/articles/CBMiggFBVV95cUxNZFNrNU1hMXQ3STF6ZGV6MGlzV215RGNZQnpvVldGSlhFLUNMU3hYWmYtUXdDYWJqeU1GVjlOUVhCc1psQmZjc3cxLTl5cHM1c2ZRZWVyS0piSFJrWk9fQlMtRkZHVEstOFdNMXpLQkJLMGVnQlF0b1hQMjJTdWk1aE1n?oc=5"
+        }
+      ]
+    },
+    {
+      "title": "נתניהו קרא לאחדות: \"ועדה ממלכתית? עם שופט מוסכם\". בישר טוענים: הוא מטריד הורי ח\"כים",
+      "body": "רגע לפני פקיעת המנדט של איזנקוט, ובניסיון לסכל הקמת ממשלה ללא הליכוד, רה\"מ הביע לראשונה הסכמה לוועדת חקירה ממלכתית ל-7/10 - עם כוכבית. הוא גם הביע נכונות \"להקפיא את הרפורמה\". בישר טענו מנגד שהורים של חברי כנסת מוטרדים באופן אישי על ידיו: \"מפעיל לחץ היסטרי וחסר מעצורים\"",
+      "sources": [
+        {
+          "label": "ynet",
+          "url": "https://www.ynet.co.il/news/article/hkuagnxeqe"
+        },
+        {
+          "label": "כאן",
+          "url": "https://news.google.com/rss/articles/CBMiggFBVV95cUxNSThsQlVoTlIxeXVJODFoUnJYdDFzNkZlOGdzbEV2S0o2d0VHSUhLZnRfZmoxUmtlUUMtY1RManBDeGxZbk9yclpfY004Mnl3MFhELW1sRmN2dHlnZnpnMmhVVHdkXzRYQllKb2F5Z3ZRZzBFZVNtSGQwYXBIVjlnU0FB?oc=5"
+        },
+        {
+          "label": "הארץ",
+          "url": "https://news.google.com/rss/articles/CBMioAFBVV95cUxOcEJ5d0ZqY1ZGLTV5NTVYSVJvNFNMMGhOSVZkX0hNXzZxSXZxckxlRUhYOVotRHBEaEhBOVAxTDBscGRObVNsbHVXaXI3WXZueDJxY3pkTW4wQXh3LVZ6bVJwVmoyRFBMNzRyeFRnV25Ka1E3TjUzNmhieGNXNFFQNUxtRHZlZlg1Qy1zc1ExNTBBanQzdEdEWlhtNzBHLUtF?oc=5"
+        }
+      ]
+    },
+    {
+      "title": "דיווחים סותרים באיראן: מי הפיל את מטוס הקרב האמריקאי?",
+      "body": "דיווח באיראן: מערכת הגנה הפילה מטוס קרב אמריקאי; צבא ארה\"ב: הטייס חולץ",
+      "sources": [
+        {
+          "label": "גלובס",
+          "url": "https://news.google.com/rss/articles/CBMiaEFVX3lxTFBIem9sbDRDRnpjOGFTSXBfZjI2WDhvdlhibHB6SDgxUUV1RmFuWFpmdXJnOUhfelBHVTVaRVNYc1RSTlZWSVRRbWNPVUpQV0FpQk0weGtvNjE3RGRscDIxb1ZCN2VFWmVk?oc=5"
+        },
+        {
+          "label": "הארץ",
+          "url": "https://news.google.com/rss/articles/CBMisgFBVV95cUxNaEx3Yi1nWE5PN3FwczVyenBneEdhWjFXWmNTQ3RTVERFbW5UOWNWQl9sUzVxMkhINGp2cFM2WlZPVFVpREhCdDlQS3RyZlF0V2hwa1JhdnF6VzlDUXRBYUdObE5jWUllZmZLWExzWXYya3JVT0NJTktGZEw2OHhmT0JCSG55SndkMS1qdlJSWlZTTVFUeF9uMWFKWGZCNWhHQmFPZVpBNEg2WVh4ZC11a2tB?oc=5"
+        }
+      ]
+    },
+    {
+      "title": "איזנקוט כבר לא מותיר מקום לספק: המסר לנתניהו - והאיתות ליהדות התורה ולרע\"מ",
+      "body": "יו\"ר ישר מתכנן להשביע ממשלה חדשה בשבוע הקרוב. בהודעה ארוכה שלח מסר ל-47 חברי הכנסת שנותרו לו בגוש, לרה\"מ וגם ליעקב אשר ולעבאס: עם הסכמת הרבנים או בלעדיה - רגע האמת מתקרב. הוא מצדו בטוח: למרות המתיחות בסיעה, אביא 21 אצבעות להצבעה. והתשובה שלו למי שמתריע בפניו ש\"הניסוי.",
+      "sources": [
+        {
+          "label": "ynet",
+          "url": "https://www.ynet.co.il/news/article/rju3tdgxqe"
+        },
+        {
+          "label": "מעריב",
+          "url": "https://www.maariv.co.il/news/politics/article-1395369"
+        }
+      ]
+    },
+    {
+      "title": "התנגדות עזה למתווה הגיוס במפלגתו של איזנקוט: \"זו כניעה מוחלטת לחרדים\"",
+      "body": "איזנקוט על מתווה הגיוס: \"זה לא מתווה מושלם, אבל טוב\"",
+      "sources": [
+        {
+          "label": "כאן",
+          "url": "https://news.google.com/rss/articles/CBMiZ0FVX3lxTE1jZkpHaWFhYXU4M0FveGRYRGhINW93TzFDb2ZET0tNSzVneFREVWsyM2lSV1NTWGNjLWxVOGJPekZNX0xKSWx4TFNIZ0poSmJ1VGNpbnFrdHV0LWswaE54eFlaTGIwOTg?oc=5"
+        },
+        {
+          "label": "כאן",
+          "url": "https://news.google.com/rss/articles/CBMiggFBVV95cUxNZTl5YWpQNTVBOTVGSmVOd3hsUzJhTTJDOUd3UEU1dkFrTy1lbVk3Rkt2aEZxUHJRNjRIb1dVTDJibDdRQWJKdDRBWC1hS1B4Y2MtWUdIXy1RN3Y4SEFBc3FZRUx5cVpST3dOMXEzQUpjWWpXcHN0NF9ZMTBHWHE5cGxR?oc=5"
+        }
+      ]
+    },
+    {
+      "title": "איזנקוט: אם לא אצליח להקים ממשלה רחבה, אקים ממשלת חירום ולא אהסס לצאת לבחירות",
+      "body": "איזנקוט: פועל על מנת להקים ממשלה רחבה ככל הניתן, אם לא אצליח להרחיבה - אצא לבחירות",
+      "sources": [
+        {
+          "label": "הארץ",
+          "url": "https://news.google.com/rss/articles/CBMinAFBVV95cUxPNGhxVjE1M1I4cHVncmFzQlYza2NyWnFPeXQxblhydHdJUDZocFVyUGp1N2lYaWJPT0w2eGtfOFpRZ2xMazRoblJWSU5jbHh1QlNxdENTSWd3WWhJZDladHJQa2dfUUFYaTJfUWJEWTJoMnZsUHJoZWRldDNVX0FqdGVIYTJkc1Mwb2IyeE5LZDdjVG5GZTNLZ2JMcGs?oc=5"
+        },
+        {
+          "label": "כאן",
+          "url": "https://news.google.com/rss/articles/CBMiggFBVV95cUxPZEd2VGxBaFIxQmhzeW92al9fNEUtUkFlWnRuSmN4UDViZHhrZ2czRUhMeDZ4T3VRUVlpV1p0RGtIZmlYcjN1b3MyTExEZ2hkSjFYQVFMZXFfXzZkNnlxcmxrRjBCRERfaHpzYjEySFJhSmJXRlktcDAtci1Sd0UtUy1R?oc=5"
+        }
+      ]
+    }
+  ],
+  "plenary": null,
+  "committees": []
+}
